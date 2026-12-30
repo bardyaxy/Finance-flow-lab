@@ -224,6 +224,8 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .node.dnode.dsmall{padding:10px 7px;gap:4px;text-align:center;border-radius:11px}
 .dsmall .badge{font-size:.76rem;justify-content:center}.dsmall .grip,.dsmall .badge:before{display:none!important}
 .dsmall b{font-size:.91rem}.dsmall small{font-size:.83rem}
+.node.dnode.drow{padding:0 11px;border-radius:8px;justify-content:center;box-shadow:none}
+.drow .badge,.drow small{display:none}.drow b{font-size:.9rem;-webkit-line-clamp:2;line-height:1.12;letter-spacing:-.01em}
 .state{background:var(--bg,#f0f3f8);padding:6px 10px;border-radius:6px;white-space:nowrap}
 .dlegend{flex-wrap:wrap;justify-content:center;gap:20px}
 .dlegend span{gap:6px;font-size:.875rem;color:var(--status);font-weight:580}
@@ -1773,14 +1775,9 @@ const D=(()=>{
   }else{
    const ids=Object.keys(people),children=id=>ids.filter(k=>parents[k]===id);
    if(focus==='*'){
-    let n=0;
-    const tree=(id,depth)=>{
-     const i=add(id,0,depth),childrenHere=children(id).map(k=>tree(k,depth+1));
-     if(!childrenHere.length)orig[i].x=n++;
-     else{
-      orig[i].x=(orig[childrenHere[0]].x+orig[childrenHere[childrenHere.length-1]].x)/2;
-      childrenHere.forEach(j=>connect(i,j,stateFor(spec[j].person)))
-     }return i
+    const tree=(id,depth,boss)=>{
+     const i=add(id,0,depth);if(boss!==undefined)connect(boss,i,stateFor(id));
+     children(id).forEach(k=>tree(k,depth+1,i));return i
     };ids.filter(id=>!parents[id]).forEach(id=>tree(id,0))
    }else{
     if(!people[focus])focus='cfo';
@@ -1805,8 +1802,32 @@ const D=(()=>{
    for(const c of raw)h=(31*h+c.charCodeAt(0))|0;
    return 'flowLab.map2.'+company().uid+'.'+h+'.'+W
  }
+ // All roles at once. Each executive heads a list, with reports indented below. Lists share columns so names stay readable.
+ let crown=0;const isAll=()=>isOrg()&&focus==='*';
+ function columns(){
+  W=small?146:196;H=small?38:34;
+  const row=H+(small?9:8),step=small?12:18,gap=small?22:34,size=i=>{let n=1;while(orig[i+n]?.y>orig[i].y)n++;return n};
+  const roots=orig.flatMap((o,i)=>o.y?[]:[i]),top=crown=roots.find(i=>spec[i].person==='ceo'&&size(i)>1)??roots.reduce((a,b)=>size(b)>size(a)?b:a);
+  const heads=[...links.filter(l=>l.i===top).map(l=>l.j),...roots.filter(i=>i!==top)];
+  const pack=limit=>heads.reduce((cols,i)=>{
+   const last=cols[cols.length-1],n=size(i);
+   if(last&&last.n+n<=limit){last.heads.push(i);last.n+=n}else cols.push({heads:[i],n});return cols
+  },[]);
+  let limit=Math.max(1,...heads.map(size));while(pack(limit).length>(small?2:4))limit++;
+  const out=[];let x=0,right=W;
+  for(const col of pack(limit)){
+   let y=row*1.35,deep=0;
+   for(const h of col.heads){
+    for(let i=h;i<h+size(h);i++){const d=orig[i].y-orig[h].y;deep=Math.max(deep,d);out[i]={x:x+d*step,y};y+=row}
+    y+=row*.3
+   }
+   right=x+deep*step+W;x=right+gap
+  }
+  out[top]={x:(right-W)/2,y:0};return out
+ }
  function layout(){
    let w=scene.clientWidth,h=scene.clientHeight;small=w<615;
+   if(isAll())return columns();
    let wide=w>=787;
    const maxX=Math.max(...orig.map(p=>p.x))-Math.min(...orig.map(p=>p.x)),maxY=Math.max(...orig.map(p=>p.y));
    W=small?112:wide?205:176;H=small?100:wide?116:106;
@@ -1819,6 +1840,11 @@ const D=(()=>{
   let svg='<defs>'+colors.map((c,k)=>'<marker id="dmark'+k+'" orient="auto" markerWidth="10" markerHeight="10" refX="9" refY="5" markerUnits="userSpaceOnUse"><path fill="'+c+'" d="M0 0L10 5 0 10Z"/></marker>').join('')+'</defs>';
   links.forEach(({i,j,type})=>{
    const p=positions[i],q=positions[j],dx=q.x-p.x,dy=q.y-p.y;
+   if(isAll()){
+    // Down from the manager, then across to the left edge of each report.
+    const head=i===crown,x=head?p.x+W/2:p.x+(small?6:9),mid=p.y+H+H*.3,side=q.x-(small?9:10);
+    svg+='<path fill="none" stroke="'+colors[0]+'" stroke-width="1.6" d="M'+x+' '+(p.y+H)+(head?'V'+mid+'H'+side:'')+'V'+(q.y+H/2)+'H'+q.x+'"/>';return
+   }
    let horizontal=isOrg()?Math.abs(dy)<H*.65:Math.abs(dx)>W*.8||Math.abs(dy)<H*.9;
    let u=horizontal?Math.sign(dx):0,v=horizontal?0:Math.sign(dy);
    const x=p.x+W/2+u*(W/2+1),y=p.y+H/2+v*(H/2+1);
@@ -1848,7 +1874,7 @@ const D=(()=>{
    if(!r&&status)task=(status==='context'?reachedBy(s.person):mainFor(s.person)).name;
    if(!r&&s.person==='cpa'&&!parents.cpa)task='Outside adviser';
    if(r?.state==='unknown'){title='Who owns it?';task='Assign handoff'}
-   n.className='node dnode '+(small?'dsmall ':'')+(status||'plain');n.dataset.step=i;
+   n.className='node dnode '+(isAll()?'drow ':small?'dsmall ':'')+(status||'plain');n.dataset.step=i;
    n.style.cssText+=';width:'+W+'px;height:'+H+'px';
    n.innerHTML='<span class="badge">'+esc(info)+grip+'</span><b>'+esc(title)+'</b><small>'+esc(task)+'</small>';
    n.setAttribute('aria-label',[info,r?.state==='unknown'?'Who owns it?':s.p.title,task].join(', '));n.title=s.p.title+' · '+task;
@@ -1858,7 +1884,9 @@ const D=(()=>{
    if(delta){e.preventDefault();positions[i].x+=delta[0];positions[i].y+=delta[1];move(i);drawLines();saveLayout();reveal(i)}};return n
   });
   nodes.forEach((n,i)=>move(i));drawLines();fit(false);
-  if(isOrg()&&focus!=='*'&&zoom<.72){scale(.78);reveal(selected)}
+  // On a phone the full chart fills the width and scrolls down.
+  if(isAll()&&small){const wide=Math.max(...positions.map(p=>p.x))+W;zoom=Math.min(1,(scene.clientWidth-24)/(wide+9));origin={x:(scene.clientWidth-wide*zoom)/2,y:14};view()}
+  if(isOrg()&&!isAll()&&zoom<.72){scale(.78);reveal(selected)}
  }
  function counts(){
   // The key uses the same words as the boxes and lists only what this account has.
