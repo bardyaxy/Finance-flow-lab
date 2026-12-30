@@ -4,9 +4,24 @@
 
 The hosted copy is private. Sign in with the owner’s ChatGPT account if prompted. Anyone can run the public code locally using the instructions below.
 
-Follow a fictional luggage order from the first request to the final payment. Tap a step to see who handles it, what they know and what to ask next. Drag any box to rearrange the map.
+Prepare a customer call using company notes, selected filing excerpts and a map of who depends on whom.
 
-## Try this first
+## Try the discovery map
+
+1. Open **Discovery** or **Map** on a phone. Start with the fictional Harbor Goods example, or choose **Accounts** and **New account**.
+2. Add one fact per line. Try “Accounting matches card statements by hand every Friday.” Add “Procurement reports to the CFO” to move that team in the org chart. Put assumptions in the separate box.
+3. Use **Import file** to review a text PDF, HTML filing, Markdown, CSV, SRT transcript or plain text file. Select the passages to keep, then tap **Build my map**. Search the document for a term if the suggested excerpts miss something.
+4. Tap a box and check the source. Red means a reason to ask. Amber means a clue. Green means the process appears to work or a customer ruled out the issue. Purple means the note needs an owner. Only your own explicit decision and supporting note can confirm a problem.
+5. Switch between **Handoffs** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles and lets you change reporting lines or add a role. Use the selector to see all roles, focus on one person or choose a different lead.
+6. Select **Record answer** after a conversation. A new source can reopen a prior decision. Select **Call plan** to copy or save evidence, questions and a possible next step.
+
+## How to interpret it
+
+Local rules match language against 23 workflows. The app suggests relationships for you to verify. A role assignment is an example until you verify it with the customer. **Edit mapping** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
+
+Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices. Use a trusted device and remove accounts under **Accounts** when finished.
+
+## Practice one order
 
 1. In **Order**, tap **Place the order**. There is $100 in the bank, but $30 is already spoken for.
 2. In **Bill check**, switch between **Only 2** and **All 3**. What would convince Accounting that the bill is ready for approval?
@@ -22,6 +37,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download the repository as a ZIP, extract it and open `index.html` in a modern browser. No install, API key or build step is needed. Layouts are saved in the current browser when storage is available.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching rules.
 
-The characters and practice questions adapt material from [Customer Lab](https://github.com/bardyaxy/customer-lab). The examples illustrate possible workflows. Actual team responsibilities, controls and software configurations vary.
+The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.

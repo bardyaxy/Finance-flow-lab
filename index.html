@@ -165,6 +165,90 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .node.tree{width:110px;height:78px;padding:9px;align-items:center;text-align:center}
 .tree .lead{justify-content:center;gap:6px;margin-bottom:6px}.tree .index{font-size:.8rem}.tree .grip,.tree small{display:none}.tree b{font-size:.99rem}
 @media(max-width:800px){html{overflow-y:scroll}.tab1 #scene{height:355px}}
+/* Account discovery workspace */
+#discoveryBar{background:white;border-bottom:1px solid var(--line);padding:12px 3% 9px}
+#discover{color:#8aedd6}
+#discover[aria-pressed=true]{color:#fff}
+#accountBtn{background:#e4edff;border:none;color:#174aac;padding:12px}
+.isdiscovery .intro{padding:17px 3%;min-height:88px}
+.isdiscovery h1{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.isdiscovery .headline>div:last-child{min-width:0}
+.dmenu,.dsub,.dactions,.dflex,.dlegend,.dlegend span,.badge,.state{display:flex;align-items:center;gap:9px}
+.dmenu .scope{flex:1}
+.scope{display:flex;position:relative;min-width:0}
+.scope:after{content:"";border-bottom:2px solid #56708d;border-right:2px solid #56708d;width:7px;height:7px;transform:rotate(45deg);position:absolute;top:calc(50% - 6px);right:15px;pointer-events:none}
+.scope select,input,textarea{appearance:none;-webkit-appearance:none;background:#fff;color:var(--ink);font:inherit;min-width:0;width:100%;border:1px solid #c6d4e4;padding:10px 12px;border-radius:9px;line-height:1.42}
+.scope select{cursor:pointer;padding:8px 33px 8px 11px;min-height:42px;text-overflow:ellipsis}
+.scope select:focus,input:focus,textarea:focus{outline:2px solid #467be8;outline-offset:1px}
+.dedit{background:#205bdb;color:white;border:1px solid #205bdb;padding:11px 18px;min-height:42px}
+.dedit:hover{background:#184ebf}
+.dsub{gap:21px;margin-top:7px}.dsub button{font-weight:580}
+.dsub button:last-child{margin-left:auto}
+.dnode{border-radius:14px;white-space:normal;line-height:1.12;justify-content:space-between;align-items:stretch;padding:13px 14px;gap:6px}
+.dnode .badge,.state{font-size:.81rem;line-height:1.1;font-weight:660;min-height:18px;letter-spacing:.01em;justify-content:flex-start;gap:6px}
+.badge{color:#51657e}
+.dnode b,.dnode small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dnode b{font-size:1rem;letter-spacing:-.015em;line-height:1.1}
+.dnode small{font-size:.875rem;white-space:normal;line-height:1.14;margin:0}
+.dnode[aria-pressed=true]{outline:2px solid #2562d9;outline-offset:2px;box-shadow:0 0 0 6px #235be513}
+.ask,.yes{--status:#b12036;--bg:#fff0f1;--edge:#dc7881}
+.clue{--status:#905404;--bg:#fff7e7;--edge:#dcb377}
+.ok,.ruled{--status:#046958;--bg:#e6f8f1;--edge:#5eb7a2}
+.unknown{--status:#6242a6;--bg:#f5efff;--edge:#ae97da}
+.context{--status:#234ba1;--bg:#edf4ff;--edge:#97b6e5}
+.dnode:not(.plain){background:var(--bg);border-color:var(--edge)}
+.dnode:not(.plain) .badge,.dnode:not(.plain) b,.dnode:not(.plain) small,.state{color:var(--status,#314866)}
+.dnode:is(.ask,.yes) .badge:before,.dlegend span:before{content:"";display:inline-block;height:9px;width:9px;background:var(--status);border-radius:3px;flex-shrink:0}
+.node.dnode.dsmall{padding:10px 7px;gap:4px;text-align:center;border-radius:11px}
+.dsmall .badge{font-size:.76rem;justify-content:center}.dsmall .grip,.dsmall .badge:before{display:none!important}
+.dsmall b{font-size:.91rem}.dsmall small{font-size:.83rem}
+.state{background:var(--bg,#f0f3f8);padding:6px 10px;border-radius:6px;white-space:nowrap}
+.dlegend{flex-wrap:wrap;justify-content:center;gap:20px}
+.dlegend span{gap:6px;font-size:.875rem;color:var(--status);font-weight:580}
+.isdiscovery #tip{padding:12px 5px}
+.isdiscovery .foot{padding:13px 3%}
+.dflex{justify-content:space-between;line-height:1.35;color:var(--muted);font-size:.89rem}
+.dflex .link{flex-shrink:0}
+.isdiscovery+aside #notes h2{margin:14px 0 15px}
+.dquote{background:#f3f6fa;border-left:3px solid #91a6bf;padding:11px 14px 13px;border-radius:0 9px 9px 0;overflow-wrap:anywhere;margin:10px 0 16px}
+.dquote span,.lineage small,.dlist small,.excerpt small{font-size:.825rem;font-weight:620;color:#4a627f}
+#notes .dquote p,#dm .dquote p{line-height:1.4;margin:5px 0 0;font-size:1rem}
+#notes .dhyp p{margin-top:5px;color:#40536c}
+.lineage{background:#f5f8fd;border-radius:10px;padding:12px 15px}
+.lineage div{font-weight:570}
+.dactions{flex-wrap:wrap;margin:15px 0;gap:8px}
+.dactions button{flex:auto;min-height:42px}
+.dlist{display:grid;gap:7px;margin:11px 0 16px}
+.dlist button{justify-content:space-between;text-align:left;padding:13px;overflow-wrap:anywhere}
+.dlist small{font-weight:450;text-align:right}
+#dm{width:min(95vw,660px);padding:22px 24px}
+#dm h2{font-size:1.4rem}
+#dm label{display:block;font-size:.938rem;margin:16px 0 6px;font-weight:600}
+#dm textarea{display:block;resize:vertical}
+#dm .small{font-size:.92rem;margin:8px 0}
+#dm .notice,.notice{border-radius:9px;background:#eef4ff;padding:11px;color:#25436d;font-size:.9rem}
+#dm .notice button{padding:4px}
+#dPlan{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fb;padding:16px;border-radius:12px}
+#dError:empty,#readProgress:empty{display:none}
+#dError{background:#fce5e7;color:#892534;padding:12px;border-radius:10px}
+#dm #choices{max-height:43dvh;overflow:auto;padding:0 7px 4px 0;overscroll-behavior:contain}
+#dm label.excerpt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;margin:7px 0 0;padding:11px 13px 14px;font-size:1rem;line-height:1.43;font-weight:450;overflow-wrap:anywhere;cursor:pointer}
+.excerpt b,.excerpt small{display:block;margin-bottom:4px;font-size:.86rem}
+.excerpt:has(:checked){background:#edf4ff;border-color:#7da4e0!important}
+#dm .excerpt input{appearance:auto;width:19px;height:19px;flex:none;accent-color:#205bdb}
+#readProgress{background:#edf5f9;border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+#dm input[type=file]{font-size:.91rem}
+.actionEnd{position:sticky;bottom:-22px;z-index:2;padding:10px 0 12px;background:white;border-top:1px solid var(--line);margin-bottom:0}
+#notes>details+button{margin-top:12px}
+@media(max-width:1250px){.top button{padding:10px 11px}.top{gap:8px;padding:0 15px}.brand{font-size:1.08rem}}
+@media(max-width:1120px){.top button{padding:9px}.isdiscovery #art{display:block}.isdiscovery .intro{flex-wrap:nowrap;min-height:78px}.dmenu .option button{padding:0 7px}.dedit{padding:10px}.dmenu .scope select{font-size:.9rem}}
+@media(min-width:801px) and (max-width:1030px){.top button .long{display:none}.top button .short{display:inline}.top button svg{display:none}.top .help svg{display:block}.dmenu{display:grid;grid-template-columns:1fr auto}.dmenu .scope{grid-column:1/-1;grid-row:2}.dmenu .option button{flex:auto}.isdiscovery #art{display:none}.dlegend{gap:9px}.isdiscovery+aside{min-width:319px}}
+@media(max-width:800px){.top nav button{font-size:.87rem}.dmenu .option button{flex:1}.isdiscovery .intro{min-height:0;padding:10px 14px}.isdiscovery #art{display:none}.isdiscovery #sub{font-size:.78rem;line-height:1.2}.isdiscovery .foot{padding:9px 14px}.isdiscovery #tip{padding:9px 5px}.dlegend{gap:12px}#dm{padding:17px 16px}.actionEnd{bottom:-17px}#dm .scope select, #discoveryBar .scope select{font-size:1rem}.top nav button{gap:3px}.dsub{margin-top:4px}.dsub .link{min-height:31px}.isdiscovery .dflex{font-size:.85rem}.dnode{touch-action:none}.isdiscovery+aside #notes{padding-top:14px}}
+@media(max-width:650px){.top nav button svg{display:none}.dmenu{display:grid;grid-template-columns:1fr auto;gap:6px}.dmenu .scope{grid-column:1/-1;grid-row:2}.dmenu .option button{min-width:70px}.isdiscovery #scene{height:clamp(320px,40svh,400px)}.dlegend{gap:8px}.dlegend span{font-size:.8rem}.top nav button{padding:7px 5px;flex:1 1 auto}.top{padding:7px 9px 4px}#discoveryBar{padding:9px 14px 4px}.isdiscovery .dsub{gap:16px}}
+@media(max-width:425px){.top nav button{font-size:.8rem;padding:6px 3px}.top{padding:6px 8px 4px}.brand{font-size:1rem}.dsub button{font-size:.86rem}.isdiscovery .dsub{gap:11px}.isdiscovery .headline{max-width:calc(100% - 143px)}.isdiscovery #sub{font-size:.77rem}}
+@media(max-width:350px){.top nav{display:grid;grid-template-columns:repeat(3,1fr)}.isdiscovery .headline{max-width:calc(100% - 143px)}.dmenu{gap:3px}.dedit{padding:9px 6px}.dlegend{gap:6px}.dsub button{font-size:.8rem}}
+
+
 </style>
 </head>
 <body>
@@ -181,7 +265,7 @@ Finance Flow Lab</div>
 <div class="tools" id="tools">
 <div class="toolgroup"><button id="out" aria-label="Zoom out" title="Zoom out"></button><button id="fit" title="Fit the entire map" aria-label="Fit the entire map"></button><button id="in" title="Zoom in" aria-label="Zoom in"></button></div>
 <button id="reset" class="square" aria-label="Reset layout" title="Reset layout"></button></div></div>
-<div id="lab">
+<div id="discoveryBar" hidden></div><div id="lab">
 <div id="choice" class="abovemap" hidden><span>How many bags arrived?</span><div class="option"><button id="two">Only 2</button><button id="three">All 3</button></div></div>
 <div id="scene" role="group" aria-label="Movable steps. Select a step for details. Use arrow keys to move a focused step."><div id="world"><svg width="1" height="1" id="lines" aria-hidden="true"></svg></div></div>
 <div class="tip" id="tip"></div>
@@ -195,6 +279,12 @@ Finance Flow Lab</div>
 </main>
 <dialog id="guide" aria-labelledby="guidetitle">
 <div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
+<p><b>Discovery</b> is called <b>Map</b> on a phone. Select <b>Accounts</b> to start a new company. Enter one fact per line, or import a report and select the passages that matter. You can enter assumptions separately.</p>
+<p>Red means ask about a possible issue. Amber means explore a clue. A green node means the process seems to work or a concern was ruled out. Only your own confirmation with evidence can mark an issue confirmed.</p>
+<p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
+<p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> collects questions and evidence.</p>
+<p>Only selected excerpts, notes and layouts are saved in this browser. Remove an account from Accounts. Local storage can be cleared by your device. Do not use sensitive information on shared devices.</p>
+<h3>Follow one purchase</h3>
 <p>Start with <b>Order</b>. Pick a box to see what happens, who handles it and one question you could ask. Use <b>Next step</b> to go slowly.</p>
 <p>Drag any box to move it. Drag the background to pan. Pinch to zoom or use the zoom buttons. Tap the percentage to fit the map. Reset restores the original layout.</p>
 <p>Keyboard users can press Tab to reach a box, Enter to select it and the arrow keys to move it. Layouts stay in this browser when storage is available.</p>
@@ -211,6 +301,8 @@ Finance Flow Lab</div>
 <a href="https://support.ramp.com/3-way-match-with-ramp-procurement/" target="_blank" rel="noopener noreferrer">Matching three records in Ramp</a>
 <a href="https://ramp.com/budgets" target="_blank" rel="noopener noreferrer">Ramp Budgets</a>
 <a href="https://support.ramp.com/automate-receipts-and-expense-requirements/" target="_blank" rel="noopener noreferrer">Receipt collection in Ramp</a>
+<a href="https://nasba.org/licensure/gettingacpalicense/" target="_blank" rel="noopener noreferrer">NASBA on CPA licensure</a>
+<a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener noreferrer">PDF text extraction by Mozilla PDF.js</a>
 <p>Product availability depends on plan, configuration and accounting integration.</p></details>
 </dialog>
 <script>
@@ -681,7 +773,7 @@ function cashChart(){
  document.querySelectorAll('.stage').forEach(b=>b.onclick=()=>selectStep(+b.dataset.stage))
 }
 // The map stores node coordinates separately for small and large screens.
-function screenKey(){return 'flowLab.v2.'+tab+'.'+(small?'phone':'wide')+'.'+W}
+function screenKey(){if(tab===4)return D.layoutKey();return 'flowLab.v2.'+tab+'.'+(small?'phone':'wide')+'.'+W}
 function saveLayout(){try{localStorage.setItem(screenKey(),JSON.stringify(positions))}catch{}}
 function initialLayout(){
  const w=scene.clientWidth,h=scene.clientHeight;
@@ -726,7 +818,7 @@ function reveal(i){
 function scale(z,x=scene.clientWidth/2,y=scene.clientHeight/2){
  let q=clamp(z,.16,2.4);origin={x:x-(x-origin.x)*q/zoom,y:y-(y-origin.y)*q/zoom};zoom=q;view()
 }
-function edges(){
+function edges(){if(tab===4){D.drawLines();return}
  const defs=['#8396b1','#2561d5','#b16a16','#087e71'];
  let svg='<defs>'+defs.map((c,i)=>'<marker id="arr'+i+'" orient="auto" markerWidth="9" markerHeight="10" refX="8" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0L9 5 0 10Z" fill="'+c+'"/></marker>').join('')+'</defs>';
  const links=tab===1?[[0,3],[1,3],[2,3],[3,4],[3,5]]:steps.slice(1).map((_,i)=>[i,i+1]);
@@ -747,7 +839,7 @@ function edges(){
 function move(i){
  const p=positions[i];nodes[i].style.transform='translate('+p.x+'px,'+p.y+'px)';
 }
-function graph(reset=false){
+function graph(reset=false){if(tab===4){D.createGraph(reset);return}
  nodes.forEach(n=>n.remove());positions=initialLayout();
  if(!reset)try{
   const kept=JSON.parse(localStorage.getItem(screenKey()));
@@ -873,7 +965,7 @@ function wireAudio(root){
  b.innerHTML=icon('pause',18)+' Stop';b.dataset.playing='1';speechSynthesis.speak(u)
  })
 }
-function selectStep(i,keep=false){
+function selectStep(i,keep=false){if(tab===4){D.pick(i,keep);return}
  stopVoice();selected=i;const s=steps[i],notes=$('notes');
  if(tab!==2){nodes.forEach((n,j)=>pressed(n,i===j));edges();if(!keep)reveal(i);foot()}
  else cashChart();
@@ -900,6 +992,9 @@ function selectStep(i,keep=false){
 function next(){if(tab===1&&selected>=4){switchTab(0,5);return}selectStep(tab===1&&selected===3?(delivered===2?4:5):(selected+1)%steps.length)}
 function changeDelivery(n){delivered=n;switchTab(1,3)}
 function switchTab(k,i=0){
+ if(k===4){D.showCompany();return}
+ pressed($('discover'),false);$('discoveryBar').hidden=true;$('prev').textContent='Back';
+ $('art').onclick=null;$('tip').innerHTML=icon('move',16)+' Tap a step to explore. Drag to move.';
  tab=k;selected=i;steps=[orderSteps,matchSteps(),cashSteps,cardSteps][k];const menu=sections[k];
  $('heading').textContent=menu[3];$('sub').textContent=menu[4];
  $('art').innerHTML=tab===0?caseArt:icon(menu[0],34);
@@ -909,9 +1004,9 @@ function switchTab(k,i=0){
  if(tab!==2){foot();graph()}selectStep(i,true);
  if(innerWidth<=800&&window.scrollY>60)window.scrollTo(0,0)
 }
-$('tabs').innerHTML=sections.map((s,i)=>'<button data-tab="'+i+'">'+icon(s[0],18)+'<span class="long">'+s[1]+'</span><span class="short">'+s[2]+'</span></button>').join('')+'<button id="people">'+icon('people',18)+'People</button>';
+$('tabs').innerHTML='<button id="discover">'+icon('link',18)+'<span class="long">Discovery</span><span class="short">Map</span></button>'+sections.map((s,i)=>'<button data-tab="'+i+'">'+icon(s[0],18)+'<span class="long">'+s[1]+'</span><span class="short">'+s[2]+'</span></button>').join('')+'<button id="people">'+icon('people',18)+'People</button>';
 document.querySelectorAll('[data-tab]').forEach((b,j)=>b.onclick=()=>switchTab(j,j===1?3:0));
-$('prev').onclick=()=>selectStep(tab===1&&selected>=4?3:selected-1);$('next').onclick=next;
+$('prev').onclick=()=>tab===4?D.prev():selectStep(tab===1&&selected>=4?3:selected-1);$('next').onclick=()=>tab===4?D.next():next();
 $('in').innerHTML=icon('plus');$('out').innerHTML=icon('minus');$('reset').innerHTML=icon('reset');$('close').innerHTML=icon('close');
 $('help').insertAdjacentHTML('afterbegin',icon('book',18));$('help').onclick=()=>{stopVoice();$('guide').showModal()};
 $('tip').innerHTML=icon('move',16)+' Tap a step to explore. Drag to move.';
@@ -953,7 +1048,769 @@ function openPeople(id){
 $('people').onclick=()=>openPeople();
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 window.addEventListener('pagehide',stopVoice);
-switchTab(0)
+// Discovery workspace. These are examples of roles and process ownership.
+// All logic, notes and optional layout storage are local to the browser.
+const D=(()=>{
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const roles={};
+ function role(id,parent,title,compact,team,job,care,limit,aliases=''){
+   let p=profiles[id];roles[id]={id,parent,title:title||p.title,compact,team:team||p.team,job:job||p.work,care:care||p.measure,limit:limit||p.limit,aliases}
+ }
+ role('ceo','','CEO','CEO','Executive','Sets the company’s priorities and chooses which investments go ahead.','Growth, cash needs and the tradeoffs behind major decisions.','Relies on Finance for the numbers and business leads for what is possible.','chief executive|founder');
+ role('cfo','ceo','Chief Financial Officer','CFO','Finance','','Funding, expected return and financial risk.','','cfo|finance chief');
+ role('coo','ceo','Chief Operating Officer','COO','Operations','Keeps supply, staffing and delivery plans working together.','Fulfilling customer orders on time without unnecessary cost.','Needs Finance to validate cash capacity and Sales to confirm customer promises.','coo|operations head');
+ role('cro','ceo','Chief Revenue Officer','Revenue lead','Sales','Owns the revenue plan and coordinates teams that sell and retain customers.','Reliable growth, renewal risk and commitments to customers.','Needs Operations to confirm capacity and Finance to verify collections.','cro|head of sales');
+ role('tech','ceo','Chief Technology Officer','CTO','Technology','Owns the technology strategy and business systems.','Reliable tools, access and cost.','Needs the business owner to verify whether an application is still useful.','cto|technology lead');
+ role('hr','ceo','Head of People','People lead','People','Coordinates headcount planning, onboarding and departures.','Hiring on time and giving employees the right access.','Needs Finance to confirm approved roles and IT to manage accounts.','hr|people team|human resources');
+ role('legal','ceo','','Legal','Legal','','','','counsel|legal');
+ role('vp','cfo','','VP Finance','Finance','','Budget left, forecast accuracy and decisions made on time.','','vp finance|vp of finance|finance vp|finance lead');
+ role('ctrl','cfo','','Controller','Accounting','','Closing on time with evidence for the numbers.','','financial controller|corporate controller');
+ role('treas','cfo','','Treasury','Treasury','','Cash in the right account by each payment deadline.','','treasury|cash manager');
+ role('fp','vp','Financial Planning Analyst','Planning','Finance','Builds the forecast and asks departments to explain differences from plan.','When costs become visible and how much forecasts change.','Needs Accounting to verify actual costs and managers to confirm future plans.','fp&a|fpa|financial planning|finance analyst');
+ role('am','ctrl','','Accounting lead','Accounting','','Corrections, unfinished work and days to finish the monthly books.','','accounting|accounting manager|senior accountant|accounting team');
+ role('ap','am','Accounts Payable Specialist','Payables','Accounts Payable','','Bills waiting for approval and payments made on time.','','ap|accounts payable|ap specialist|payables');
+ role('ar','am','Accounts Receivable Specialist','Collections','Accounts Receivable','','Overdue invoices, unmatched deposits and time to collect.','','ar|ar specialist|accounts receivable|collections');
+ role('gl','am','Staff Accountant','Accountant','Accounting','Records transactions and compares the books with the bank and card statements.','Items that do not match, missing details and repeated entries.','Needs the original buyer to explain the purchase.','accountant|staff accountant|bookkeeper');
+ role('cpa','','CPA adviser','CPA adviser','Outside adviser','Reviews supporting records and advises on accounting or tax questions. CPA is a professional license. This sample places the adviser outside the company.','Complete records, unexplained differences and review deadlines.','The company owns its records and operating decisions. Verify whether the CPA is on staff or external.','cpa|outside accountant|external accountant');
+ role('buyer','coo','','Procurement','Procurement','','Requests reviewed before signing and renewal dates met.','','buyer|procurement|purchasing|purchasing team');
+ role('supply','coo','Supply Chain Manager','Supply chain','Operations','Plans when to reorder and follows up with suppliers about deliveries.','Stock available, time to deliver and shortages.','Needs the warehouse count and Finance’s spending limits.','operations|supply chain|inventory manager');
+ role('wh','supply','','Receiving','Operations','','Accurate counts, damage and when deliveries get recorded.','','warehouse|receiving|warehouse lead');
+ role('store','coo','Location Manager','Location lead','Operations','Orders supplies and verifies deliveries at one location.','Keeping the location running and getting approvals in time.','Needs central Accounting to verify charges across locations.','store manager|branch manager|location manager');
+ role('mkt','cro','','Marketing','Marketing','','Campaign launch dates and remaining budget.','','marketing|marketing lead');
+ role('sales','cro','','Sales lead','Sales','','Team budget and field productivity.','','sales|sales lead');
+ role('rep','sales','','Sales rep','Sales','','Days waiting for repayment and time away from customers.','','rep|sales rep|travelers');
+ role('emp','sales','','Cardholder','Field Sales','','Access to approved funds and time spent explaining purchases.','','cardholders|employee');
+ role('it','tech','','IT manager','IT','','Active software users, secure access and reliable systems.','','it|information technology|systems');
+ role('erp','it','Accounting Systems Manager','Systems','IT','Connects expense and billing tools to the main accounting system.','Failed transfers, duplicate records and time to fix them.','Accounting validates the numbers. IT can explain how data moved.','erp admin|systems manager|systems administrator');
+ role('payroll','hr','Payroll Manager','Payroll','People','Checks compensation changes and schedules payroll with Finance.','Accurate pay, deadlines and correct department allocation.','Needs HR changes and funding confirmation from Treasury.','payroll');
+ 
+ const topics={};
+ // A topic stores a specific handoff, one question per person and a way to disprove it.
+ function topic(id,name,rx,chain,work,problem,questions,disprove,fit=''){
+  topics[id]={id,name,rx,ids:chain.split(' '),work:work.split('|'),problem,questions:questions.split('|'),disprove,fit}
+ }
+ topic('cards','Card providers',/\b(?:amex|american express|chase (?:bank|cards?|accounts?)|brex|parker (?:cards?|accounts?)|corporate cards?|company cards?|card providers?|cards?|issuers?)\b/,'emp am vp','Uses a card|Combines charges|Reviews spend',
+ 'Accounting may have to gather charges from different places before Finance can see the total.',
+ 'What do you use each card for?|How do you bring all the card activity together each month?|What do you gain by keeping those providers separate?',
+ 'The cards have different purposes and the records already come together without extra work.','Corporate cards and spend controls');
+ topic('receipts','Receipts',/\b(?:receipts?|missing documentation|expense reports?|expense polic(?:y|ies)|expense submissions?|missing memos?|missing proof)\b/,'emp am ctrl','Sends receipt|Checks evidence|Reviews exceptions',
+ 'Accounting may have to chase employees for proof or the business reason for a purchase.',
+ 'What happens to a receipt after you buy something?|Walk me through the last receipt you had to chase.|Did waiting for it hold up the close or did you have a way around it?',
+ 'Exceptions are rare, handled quickly and have no material effect on the review.','Expense Management and receipt collection');
+ topic('recon','Reconciliation',/\b(?:reconcil\w*|(?:bank|card|issuer) statements?|match\w* (?:our |the )?(?:card|bank|charges|transactions|statements?)|bank feed|unmatched (?:charges|transactions)|matching.*by hand)\b/,'gl am ctrl','Compares records|Resolves gaps|Signs off',
+ 'The team may be spending time matching charges to statements or explaining differences.',
+ 'How do you compare the statement with the books?|Can you walk me through the last difference you had to resolve?|Which differences, if any, hold up signoff?',
+ 'The records match reliably or the manual review is deliberate and has little impact.','Accounting connections and reconciliation tools');
+ topic('coding','Cost categories',/\b(?:coding|miscod\w*|misclassif\w*|gl codes?|wrong (?:team|department|account|category)|reclass\w*|cost cent(?:er|re)s?|categor(?:y|ies|ization)|expense codes?)\b/,'emp am vp','Explains purpose|Corrects category|Uses team totals',
+ 'A cost can be real and still land under the wrong department. Finance could see too much budget left.',
+ 'How do you tell Accounting which team made the purchase?|Where did the wrong category first appear?|What decision, if any, changed when the cost moved?',
+ 'Corrections are occasional and happen before anyone relies on the report.','Accounting rules and required expense fields');
+ topic('close','Monthly close',/\b(?:month(?:ly)?[ -]?end|closing (?:our |the )?books|close(?:s|d)? (?:the |our )?books|financial close|close (?:takes|took|is|lasts|in|by|every)|days? to close|close process|close the month|monthly close|closing (?:the )?month|late reports?|closing takes|close)\b/,'am ctrl vp','Finishes books|Reviews totals|Makes a decision',
+ 'Unresolved items may delay reporting. A later report only matters if someone needs it sooner.',
+ 'What was the last thing you waited for before finishing the month?|What has to be resolved before you can sign off?|What decision was waiting on the last report?',
+ 'The schedule meets the decision deadline, or another report already supports that decision.','Accounting automation if the bottleneck is a supported step');
+ topic('sync','System connections',/\b(?:erp|netsuite|quickbooks|xero|sage intacct|workday|sync\w*|integrations?|csvs?|rekey\w*|double entry|exports?|imports?|systems? (?:don.t|do not) talk)\b/,'erp gl am','Transfers data|Checks entries|Resolves errors',
+ 'An entry may be retyped, rejected or duplicated as information moves between systems.',
+ 'Where does the transfer start and end?|How do you tell which entries actually arrived?|How did your team handle the last transfer that needed attention?',
+ 'Data transfers automatically and the team can verify completeness without repeated cleanup.','Check the exact accounting integration and supported fields');
+ topic('requests','Purchase approvals',/\b(?:procurement|purchas(?:e|ing) (?:requests?|approvals?)|approvals?|request forms?|sign[ -]?off|approv(?:e|ing|ers?|ed)|intake)\b/,'store buyer vp','Requests purchase|Checks terms|Releases budget',
+ 'The request may reach the reviewer after the team has agreed to spend the money.',
+ 'When do you first ask for approval?|What was still negotiable when the last request reached you?|At what point could you still change that decision?',
+ 'The right people review the request before a commitment is made.','Procurement request forms and approval routing');
+ topic('order','Purchase orders',/\b(?:purchase orders?|pos?\b(?= (?:number|approv|to|issued|sent|match))|po|open pos|pos\b(?= (?:go|are|do|get|live))|commitments?|committed (?:spend|cash|funds|money|orders)|purchase obligations?|purchase contracts?|bulk (?:order|purchase)s?)\b/,'buyer ap vp','Places order|Links the invoice|Plans cash',
+ 'Finance may learn about an order when the bill arrives, after the buyer has already promised the money.',
+ 'Where do you record the accepted order?|How do you find the order when the supplier bills you?|When does that order first show up in your cash plan?',
+ 'Open orders are already visible in the plan and get replaced by the bill without double counting.','Procurement, purchase orders and budget tracking');
+ topic('stock','Inventory',/\b(?:inventor(?:y|ies)|stock(?:outs?)?|overbuy\w*|warehouses?|reorder\w*|factories|factory|overstock\w*|supply chain|lead times?)\b/,'supply buyer vp','Plans stock|Places the order|Plans cash',
+ 'A large order can secure better pricing while tying up cash needed for other priorities.',
+ 'How do you decide how much to order?|When do you tell Finance that the order is committed?|What else do you consider before tying up cash in stock?',
+ 'The team may be deliberately buying ahead and already have visibility into future commitments.','Purchase visibility if the gap is approval or committed spend. Demand forecasting stays with the planner');
+ topic('delivery','Delivery mismatch',/\b(?:receiving|delivered|deliver(?:y|ies)|shipments?|goods receipt|missing items?|short (?:order|shipment)|three[ -]way|3[ -]way|invoice mismatch|billed .{0,30}received|bills? .{0,18}(?:match|disagree)|(?:invoice|order).{0,30}match)\b/,'wh ap buyer','Counts delivery|Checks the bill|Calls supplier',
+ 'The bill might cover goods that have not arrived, or the delivery record might be incomplete.',
+ 'What was physically counted when the truck arrived?|What evidence did you have when the invoice arrived?|Who confirmed the plan for the remaining items?',
+ 'A split delivery was expected, the count was accurate and payment stayed on schedule.','Compare orders, item receipts and invoices where supported');
+ topic('bills','Supplier invoices',/\b(?:invoices?|vendor bills?|supplier billed|bills? by email|supplier bills?|bill pay|accounts payable|payables|ap team|ap inbox|duplicate payments?|bills?|bill\.com|bill inbox)\b/,'buyer ap treas','Shares terms|Checks invoice|Schedules payment',
+ 'The person with the invoice may be waiting for terms, proof of delivery or an approver.',
+ 'Where do you share the agreed price and terms?|Walk me through the last bill, from receipt to approval.|What happened to the payment date while you waited?',
+ 'Review is intentional and bills reach the payment run on time with little rework.','Bill Pay intake and approval workflows');
+ topic('pay','Supplier payments',/\b(?:vendor payments?|pay(?:ing)? (?:vendors?|suppliers?)|wire transfers?|ach|international payments?|paying bills?|payment runs?|late payments?|pay bills?|payment delays?|late fees?|payment terms?)\b/,'ap treas vp','Confirms due date|Moves funds|Plans timing',
+ 'A bill may be approved before the right account has cash available to send the payment.',
+ 'How do you flag which bills are ready?|How do you check funds before releasing a payment?|What changes if a payment moves into next week?',
+ 'The timing is planned and the supplier agrees to those terms.','Scheduling payments in Bill Pay, subject to the payment method');
+ topic('travel','Business travel',/\b(?:travel\w*|trips?|flights?|hotels?|bookings?|airfare|lodging|per diem)\b/,'rep sales am','Books a trip|Reviews exception|Checks expense',
+ 'The manager may see a policy exception only after the trip is booked.',
+ 'How do you find the limit before you book?|What options were still open when you saw the last exception?|What was left to fix when the trip reached Accounting?',
+ 'Travelers can see the rules early and exceptions have a clear purpose.','Travel policies and booking review');
+ topic('repay','Reimbursements',/\b(?:reimburs\w*|out[ -]of[ -]pocket|personal cards?|mileage|pay (?:us|them|me|employees) back)\b/,'rep sales ap','Files expense|Approves claim|Repays employee',
+ 'Employees may wait for repayment because a claim, approval or payment is stuck.',
+ 'When did you submit the claim and when were you repaid?|How long had it been waiting when you saw it?|What has to happen after approval before money goes out?',
+ 'The delay was an isolated missing detail or the normal schedule already works.','Reimbursements and approval routing');
+ topic('vendors','Software renewals',/\b(?:saas|subscriptions?|software|renew\w*|contracts?|notice periods?|licen[cs]es?|unused seats?|vendor management|auto[ -]?renew\w*)\b/,'it buyer legal','Checks usage|Reviews renewal|Checks notice date',
+ 'The team could be checking whether it needs a subscription after the deadline to change the contract.',
+ 'Who still uses the service?|When do you get the usage list relative to the renewal?|What does the contract require before the notice deadline?',
+ 'The renewal was deliberate and the review happened before the deadline.','Procurement and vendor renewal tracking');
+ topic('budget','Budgets and forecasts',/\b(?:budgets?|forecast\w*|overspend\w*|overspent|over plan|visibility|spend plan|campaigns?|planning|variance|unplanned spend)\b/,'mkt fp vp','Requests funds|Updates forecast|Approves plan',
+ 'A team might see budget remaining even though a purchase is already committed elsewhere.',
+ 'What are you waiting to book?|Which costs are already in your forecast?|When did a late cost last change a decision?',
+ 'Finance already includes open commitments and can decide with confidence.','Budget visibility across recorded spending and commitments');
+ topic('cash','Cash visibility',/\b(?:cash|liquidity|treasury|working capital|bank accounts?|bank balances?|multiple banks|runway|funding|money tied up)\b/,'treas vp cfo','Checks balances|Plans outflows|Allocates cash',
+ 'A balance may look sufficient while some of that money is already promised or in another account.',
+ 'Which balances do you check before a payment run?|What money is already spoken for when you see the balance?|Which competing priorities depend on that view?',
+ 'Timing, balances and commitments are already understood. Do not infer financial distress.','Review cash visibility and budget tracking separately');
+ topic('ar','Customer collections',/\b(?:accounts receivable|receivables?|collections?|customer payments?|customers? (?:owe|pay|paid)|unmatched deposits?|customer invoices?|overdue (?:customer )?invoices?|invoices? to customers|dso)\b/,'sales ar treas','Confirms terms|Matches payment|Verifies deposit',
+ 'A customer might have paid before the deposit was applied to the right invoice.',
+ 'What payment terms did you agree on?|Can you show me the last payment that was hard to identify?|What details arrived with that bank deposit?',
+ 'Payment was identified correctly and any delay was covered by agreed terms.');
+ topic('growth','Hiring and growth',/\b(?:hir(?:ing|e|es|ed)|grew|growth|acquisitions?|mergers?|scal(?:ing|e)|growing|expan\w*|headcount|doubled|new (?:locations?|stores?|offices?|employees?)|onboard\w*|offboard\w*|departures?|new markets?)\b/,'hr it cfo','Shares start dates|Sets up access|Reviews capacity',
+ 'More people may mean more purchasing access to set up and more exceptions to review.',
+ 'How does a new person get set up to spend?|What access needs to be added or removed manually?|What has to change for the same team to handle the next wave of growth?',
+ 'Hiring can be routine. Check that new volume actually changes the workload.','Employee onboarding and spend controls if access is the constraint');
+ topic('entities','Multiple entities',/\b(?:entities|subsidiar\w*|countries|multi[ -]?entity|locations?|branches|stores|franchis\w*|consolidat\w*|currencies|intercompany)\b/,'store ctrl cfo','Sends local costs|Combines reports|Compares results',
+ 'Local teams may classify similar spending differently, which can slow the combined report.',
+ 'How do you identify which location owns a charge?|Where do you have to adjust the local reports before combining them?|How does that affect comparisons between locations?',
+ 'Locations follow a shared structure and the existing consolidation process works.','Confirm entity and accounting integration support before suggesting a change');
+ topic('review','Accounting review',/\b(?:audit\w*|material weaknesse?s?|ineffective controls?|internal controls?|control deficienc\w*|cpa|tax (?:filing|review|records)|supporting documents?|compliance|external accountants?)\b/,'am ctrl cpa','Collects records|Reviews evidence|Checks support',
+ 'Reviewers may need evidence spread across several systems.',
+ 'What was the last record you had to retrieve?|Which requests involve the most back and forth?|What was missing from the first set of records?',
+ 'The request is a routine review with no meaningful delay.','Receipt collection and approval records if supporting evidence is missing');
+ topic('payroll','Payroll timing',/\b(?:payroll|salaries|salary|wages|paychecks?)\b/,'hr payroll treas','Sends changes|Checks payroll|Confirms funding',
+ 'Last minute changes can affect the funding amount or the payment deadline.',
+ 'When do changes reach Payroll?|What did you need to correct last time?|When do you know how much to fund?',
+ 'Changes are captured on time and the existing schedule meets payroll deadlines.');
+ topic('strategy','Priorities and capacity',/\b(?:ceo|cfo|strateg(?:y|ic)|priorities|profitab\w*|margin\w*|efficien\w*|cut costs?|cost savings?|cost reduction|burn rate)\b/,'vp cfo ceo','Builds plan|Checks tradeoffs|Sets priorities',
+ 'A company goal needs a concrete operating example before you can connect it to a process.',
+ 'Which work has to change to reach that goal?|What would count as a useful improvement?|Which decision is that improvement meant to support?',
+ 'The goal may be unrelated to spending or accounting. Ask the customer what matters most.');
+ topic('other','Open question',null,'am vp cfo','Describes work|Verifies impact|Sets priority',
+ 'This note has no clear workflow yet. Confirm the people involved or assign a topic in Facts.',
+ 'Can you walk me through what happened last time?|Who depends on the result and what do they do with it?|What would have to change for this to matter?',
+ 'There may be no problem here. Let the customer explain what works.');
+
+ const examples=[
+ ['Harbor Goods','We use four different card providers.\nAccounting spends every Friday matching statements by hand.\nA supplier billed us for three bags but the warehouse received only two.\nOur travel process runs smoothly.'],
+ ['Summit Software','We are hiring across three countries.\nIT tells Procurement about unused software seats after renewal deadlines.\nPurchase requests are approved on time.\nProcurement reports to the CFO.'],
+ ['Juniper Supply','Supplier invoices arrive by email.\nReceiving counted two bags but the supplier billed us for three.\nWe cannot see committed inventory orders in our cash plan.\nWe use an outside CPA.'],
+ ['Atlas Services','Field sales reps wait weeks for reimbursements.\nManagers find out about hotel exceptions after checkout.\nAccounting manually exports expenses to QuickBooks.\nOur payroll runs smoothly.']
+ ];
+ const STORE='flowLab.companies.v3',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ const makeAccount=(name,body,sample=false)=>({uid:uid(),name,body,sample,extra:{},answers:{},assign:{},org:{}});
+ let data;
+ try{data=JSON.parse(localStorage.getItem(STORE))}catch{}
+ if(!data?.accounts?.length||!data.accounts.some(x=>x.uid===data.active)){
+  const a=makeAccount(...examples[0],true);data={active:a.uid,accounts:[a]}
+ }
+ const company=()=>data.accounts.find(o=>o.uid===data.active);
+ let memoryOnly=false;
+ function save(){try{localStorage.setItem(STORE,JSON.stringify(data));memoryOnly=false}catch{memoryOnly=true}}
+ let people={},parents={},routes=[],reports=[],warnings=[],mode='work',focus='cfo',group=0,choice='all',nodeKeys=[],links=[],spec=[],orig=[];
+ const get=id=>people[id]||people.am;
+ const normalized=v=>String(v).toLowerCase().replace(/[’‘]/g,"'").replace(/[‐‑–—]/g,' ').replace(/\s+/g,' ').trim();
+ const words=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
+ const tselect=(val,txt,selected)=>'<option value="'+esc(val)+'"'+(val===selected?' selected':'')+'>'+esc(txt)+'</option>';
+ const options=(id,omit)=>Object.values(people).filter(r=>r.id!==omit).sort((a,b)=>a.title.localeCompare(b.title)).map(r=>tselect(r.id,r.title,id)).join('');
+ function split(body){
+  return [...new Set(body.split(/[\n;]+|(?<=[.!?])\s+|,?\s+(?:but|however|whereas|although)\s+(?=(?:our |we |I |they |accounting |finance |payroll |cards?\b|travel |ap |receipts?\b|procurement ))/i).map(l=>l.trim().replace(/^[•*]\s*/,'')).filter(Boolean))];
+ }
+ function findPeople(line){
+  const found=[];
+  for(let p of Object.values(people)){
+   const names=[p.title,p.compact,...(p.aliases||'').split('|')].map(normalized).filter(v=>v.length>1);
+   for(let name of names){
+    const i=line.search(new RegExp('\\b'+words(name)+'\\b'));
+    if(i>=0)found.push({i,id:p.id,end:i+name.length})
+   }
+  }
+  const picked=[];
+  for(const x of found.sort((a,b)=>a.i-b.i||b.end-a.end)){
+   if(!picked.some(y=>x.i<y.end||y.id===x.id))picked.push(x)
+  }
+  return picked.map(x=>x.id)
+ }
+ const issue=/\b(?:late|lateness|manual(?:ly)?|by hand|rekey\w*|time.consuming|after (?:a |the )?renewal deadline|lost track|spread across|held up|short shipped|more than (?:we )?received|queues? (?:keep |is )?growing|behind schedule|not matching|material weakness(?:es)?|ineffective|remediat(?:e|ion)|control deficienc\w*|fines?|(?:only )?two (?:arrived|delivered)|paying twice|takes? (?:too|forever|hours|days)|delays?|delayed|stuck|hold|friction|headache|problem\w*|messy|errors?|lost|miss(?:ed|es|ing)|denied|missing|broken|breaks|confus\w*|slow\w*|rework|struggl\w*|overdue|pain\w*|backlog|duplicat\w*|unused|chase(?:s|d)? (?:down |up |for )?(?:receipts?|invoices?|[a-z]+ (?:for|to)|approvals?|paperwork|missing)|chasing|can(?:not|'t)|unable|hard to|difficult|no visibility|no access|not (?:visible|working|clear)|blocked|blocks?|bottleneck\w*|wait\w*|wrong|unmatched|repeatedly|don'?t (?:know|have|see|match|sync)|doesn'?t (?:work|match|sync)|never (?:arrived|posted|received)|after (?:the )?(?:deadline|checkout|renewal|cutoff)|too much|not enough|behind|split (?:across|between)|scattered|mismatch\w*|shortage\w*|fails?|failed|incorrect\w*|unreliable|overcharged|overpaid|overspent|unexpected|surpris\w*|out of policy|(?:spend|spends|spending|waste|wastes|takes?|taking|costs?) (?:us |them |the team )?(?:about |over |almost )?(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|several|many) (?:hours?|days?|weeks?|hrs?|minutes?)|(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:hours?|days?|weeks?) (?:per|a|every|each|to)|paperwork piles up)\b/;
+ const clear=/\b(?:no (?:real |longer (?:a |an )?|more |major |significant |reported |known |recurring )?(?:problems?|issues?|delays?|extra work|concerns?|pain|friction|difficulty|trouble|blockers?|chasing|manual work|problematic|missing|late|errors?)|(?:not|isn't|aren't|wasn't|weren't) (?:a |an )?(?:problem|issue|concern|slow|late|delayed|pain|manual|missing|bottleneck|blocker)|never (?:delayed|late|an issue)|works? (?:just )?(?:fine|well|perfectly|great)|smooth(?:ly)?|without (?:a )?(?:hitch|delay|issues?|problems?|errors?|friction|manual work)|resolved|fixed|on time|under control|happy with|no longer (?:have to |need to )?(?:chase|wait|struggl\w*|reconcile manually)|nothing (?:breaks|wrong)|no impact|don'?t (?:have|see) (?:any |a )?(?:issues?|problems?|friction)|automatically with no)\b/;
+ function status(v){
+  if(/\b(?:no|without|never had|not aware of any) (?:a |any )?(?:material weaknesses?|control deficiencies|significant deficiencies)|\b(?:do not|don't|doesn't|does not) (?:have to|need to) (?:manually |chase|wait|rekey)|\b(?:no longer|never) (?:has to |need to )?(?:spend|struggle|chase|waiting|missing|manually)/.test(v))return 'ok';
+  if(clear.test(v)&&!/\b(?:not|isn't|doesn't|never)\s+(?:resolved|fixed|working|running|smooth|on time)|\bstill (?:waiting|slow|late|manual|missing|a problem)\b/.test(v))return 'ok';
+  const mismatch=v.match(/(?:billed|ordered|invoiced|charged|received|counted)\s+(?:for |us for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b.*?(?:billed|ordered|charged|invoiced|received|counted|arrived|got|delivered)\s+(?:only |for |us for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/);
+  return issue.test(v)||mismatch&&mismatch[1]!==mismatch[2]||/\b(?:not|never) (?:on time|resolved|working|smooth)|(?:can'?t|don'?t) (?:get|track)|(?:bill|invoice).*does not match/.test(v)?'ask':'clue'
+ }
+ const labels={ask:'Ask here',clue:'Explore',ok:'Working well',yes:'Confirmed',ruled:'Ruled out',unknown:'Check owner',context:'Possible effect'};
+ const riskOrder={yes:0,ask:1,unknown:2,clue:3,ok:4,ruled:5};
+ const active=state=>state==='ask'||state==='yes';
+ function safeParent(k,p,tree=parents){
+  if(!k||k===p||!people[k]||p&&!people[p])return false;
+  let seen=new Set([k]);
+  while(p){if(seen.has(p))return false;seen.add(p);p=tree[p]}
+  return true
+ }
+ function parse(){
+  const a=company(),bundles=new Map();people={...roles,...a.extra};
+  parents=Object.fromEntries(Object.values(people).map(r=>[r.id,r.parent]));
+  reports=[];warnings=[];let last=[];
+  const entries=[...new Set([...(a.sources||[]).map(x=>x.txt),...split(a.assume||''),...split(a.body)])];
+  const sourceMap=new Map((a.sources||[]).map(x=>[x.txt,x]));
+  const assumes=new Set(split(a.assume||''));
+  const notes=new Set(split(a.body));
+  const metadata=txt=>{
+   if(notes.has(txt))return {source:'Account note',maybe:conditional.test(txt)};
+   if(assumes.has(txt))return {source:'Your assumption',maybe:true};
+   return sourceMap.get(txt)||{}
+  };
+  function add(key,txt,kind,pair,source){
+   if(!bundles.has(key))bundles.set(key,{key,topic:topics[kind],facts:[],ids:pair||topics[kind].ids,source,first:bundles.size});
+   const meta=metadata(txt);
+   const sourceLabel=(meta.source||'Account note')+(meta.maybe&&meta.source!=='Your assumption'?' · Possible risk':'');
+   bundles.get(key).facts.push({txt,source:sourceLabel,v:meta.maybe?'clue':status(normalized(txt)),maybe:meta.maybe})
+  }
+  for(const txt of entries){
+   const l=normalized(txt),routing=Object.hasOwn(a.assign,txt)?a.assign[txt]:null,ids=findPeople(l);
+   const rm=l.match(/^(.+?)\s+(?:now |directly )?(?:reports?|reporting|answer[s]?) (?:directly )?to (.+)/);
+   if(!routing&&!metadata(txt).maybe&&rm){
+    const boss=findPeople(rm[2])[0],subs=findPeople(rm[1]);
+    if(boss&&subs.length){
+     for(let who of subs){
+      if(safeParent(who,boss)){parents[who]=boss;reports.push({who,boss,txt})}
+      else warnings.push('Could not apply this reporting line because it would make a loop. '+txt)
+     }
+     continue
+    }
+   }
+   if(!routing&&!metadata(txt).maybe&&/\b(?:outside|external|outsourced|independent) (?:accountant|cpa)\b/.test(l)){
+     parents.cpa='';reports.push({who:'cpa',boss:'',txt});
+     if(status(l)!=='ask')continue
+   }
+   if(routing?.from&&routing?.to&&people[routing.from]&&people[routing.to]){
+    add('pair:'+txt,txt,routing.topic||'other',[routing.from,routing.to],true);continue
+   }
+   let hits=Object.values(topics).filter(t=>t.rx&&t.rx.test(l)).map(t=>t.id);
+   if(/\bPOs\b/.test(txt)&&!hits.includes('order'))hits.push('order');
+   if(/\b(?:received|arrived|counted|delivered)\b/.test(l)&&/\b(?:ordered|billed|invoice|invoiced)\b/.test(l)&&!hits.includes('delivery'))hits.push('delivery');
+   if(/\b(?:accounting|month end) close|close (?:takes|is delayed)|days? to close\b/.test(l)===false&&/\b(?:deal|sale|opportunity|store closes?)\b/.test(l))hits=hits.filter(k=>k!=='close');
+   if(hits.includes('ar')&&!l.includes('supplier')&&!l.includes('vendor'))hits=hits.filter(k=>k!=='bills');
+   if(!hits.includes('cards')&&/\bChase\b/.test(txt)&&/\b(?:we use|use |bank|issuer|providers?|visa|mastercard|amex)\b/i.test(txt))hits.push('cards');
+   if(hits.includes('recon')&&!/\b(?:issuers?|providers?|different cards?|amex|brex)\b/.test(l))hits=hits.filter(k=>k!=='cards');
+   if(hits.includes('delivery')&&/\b(?:supplier billed|warehouse received)\b/.test(l))hits=hits.filter(k=>!['stock','bills'].includes(k));
+   if(hits.includes('delivery')&&/goods receipt/.test(l))hits=hits.filter(k=>k!=='receipts');
+   if(hits.length>1)hits=hits.filter(k=>!['strategy'].includes(k));
+   if(notes.has(txt)&&!hits.length&&last.length&&/^(?:it |this |that |they |these |no (?:problems?|issues?|friction)|we (?:don'?t have (?:a |any )?(?:problems?|issues?)|spend)|everything (?:runs|works)|takes |all good|works? )/.test(l)&&status(l)!=='clue')hits=last;
+   if(routing?.topic)hits=[routing.topic];
+   if(!hits.length||hits[0]==='other'){
+    if(routing?.topic==='other'&&routing?.from==null) {add('note:'+txt,txt,'other',null,false);continue}
+    const pair=ids.length>=2&&/\b(?:to|from|waiting|between|handoff|asked|sends?|sent|shares?|gave|needs?|passes?|receives?|hands?|gave|told)\b/.test(l)?ids.slice(0,2):null;
+    add('note:'+txt,txt,'other',pair|| (ids.length?[ids[0],ids[0]==='vp'?'am':'vp']:null),!!pair);
+    last=[];continue
+   }
+   last=hits;
+   for(const k of hits)add(k,txt,k)
+  }
+  for(const [k,p] of Object.entries(a.org)){if(safeParent(k,p))parents[k]=p}
+  routes=[...bundles.values()].map(r=>{
+   const memo=a.answers[r.key]||{},signature=JSON.stringify(r.facts.map(f=>[f.txt,f.source,f.v]));
+   let marker=[...r.facts].reverse().find(f=>f.v!=='clue')?.v||'clue';
+   if(r.topic.id==='other'&&!r.source)marker='unknown';
+   let noted=memo.signature===signature&&memo.state;
+   r.state=noted||marker;r.auto=marker;r.sig=signature;r.memo=memo;r.name=r.topic.id==='other'?(r.source?'Custom handoff':'Check this note'):r.topic.name;
+   r.changed=!!(memo.state&&memo.signature!==signature);return r
+  }).sort((a,b)=>riskOrder[a.state]-riskOrder[b.state]||a.first-b.first);
+  for(const r of routes)r.main=r.ids.length===3?1:r.ids.length-1;
+ }
+ function byRole(id){return routes.filter(r=>r.state!=='unknown'&&r.ids.includes(id))}
+ function mainFor(id){return routes.find(r=>r.state!=='unknown'&&r.ids[r.main]===id)}
+ function stateFor(id){const r=mainFor(id);return r?.state||(byRole(id).length?'context':'')}
+ function signal(r){return [...r.facts].reverse().find(f=>f.v===r.auto)||r.facts[r.facts.length-1]}
+ function getSet(){return choice==='all'?routes.slice(group*3,group*3+3):routes.filter(r=>r.key===choice)}
+
+ // Build a compact reporting tree or a ranked set of handoff paths.
+ function assemble(){
+  spec=[];links=[];orig=[];
+  const a=company();const add=(person,x,y,j,r)=>{
+   const p=get(person),idx=spec.length,st=r?(j===r.main?r.state:''):stateFor(person);
+   spec.push({person,p,j,r,st,id:r?r.key+'@'+person:person});orig.push({x,y});return idx
+  };
+  function connect(i,j,type='',ri=0){links.push({i,j,type,ri})}
+  if(mode==='work'&&routes.length){
+   for(const [row,route] of getSet().entries()){
+    let prev=null;
+    if(route.state==='unknown'){add(route.ids[route.main],1,row,route.main,route);continue}
+    route.ids.forEach((id,i)=>{
+     const next=add(id,i+(3-route.ids.length)/2,row,i,route);
+     if(i)connect(prev,next,i===route.main?route.state:'',row);
+     prev=next
+    })
+   }
+  }else{
+   const ids=Object.keys(people),children=id=>ids.filter(k=>parents[k]===id);
+   if(focus==='*'){
+    let n=0;
+    const tree=(id,depth)=>{
+     const i=add(id,0,depth),childrenHere=children(id).map(k=>tree(k,depth+1));
+     if(!childrenHere.length)orig[i].x=n++;
+     else{
+      orig[i].x=(orig[childrenHere[0]].x+orig[childrenHere[childrenHere.length-1]].x)/2;
+      childrenHere.forEach(j=>connect(i,j,stateFor(spec[j].person)))
+     }return i
+    };ids.filter(id=>!parents[id]).forEach(id=>tree(id,0))
+   }else{
+    if(!people[focus])focus='cfo';
+    const parent=parents[focus],subs=children(focus);
+    const siblings=parent?children(parent):ids.filter(id=>!parents[id]);
+    const list=subs.length?subs:siblings.filter(id=>id!==focus);
+    const i=add(focus,0,1),top=parent?add(parent,0,0):null;
+    if(top!==null)connect(top,i,stateFor(focus));
+    list.forEach((k,j)=>{
+     const ix=j-(list.length-1)/2;
+     const q=add(k,subs.length?ix:ix<0?ix-0.6:ix+0.6,subs.length?2:1);
+     if(subs.length||top!==null)connect(subs.length?i:top,q,stateFor(k))
+    })
+   }
+  }
+  steps=spec;nodeKeys=spec.map(z=>z.id)
+ }
+ const isOrg=()=>mode==='org'||!routes.length;
+ function layoutKey(){
+   let raw=[...nodeKeys,focus,mode].join('~'),h=0;
+   for(const c of raw)h=(31*h+c.charCodeAt(0))|0;
+   return 'flowLab.map2.'+company().uid+'.'+h+'.'+W
+ }
+ function layout(){
+   let w=scene.clientWidth,h=scene.clientHeight;small=w<615;
+   let wide=w>=787;
+   const maxX=Math.max(...orig.map(p=>p.x))-Math.min(...orig.map(p=>p.x)),maxY=Math.max(...orig.map(p=>p.y));
+   W=small?112:wide?205:176;H=small?100:wide?116:106;
+   const gx=clamp((w-(maxX+1)*W-68)/(maxX||1),small?17:37,wide?135:80);
+   const gy=clamp((h-(maxY+1)*H-50)/(maxY||1),small?23:37,90);
+   return orig.map(p=>({x:p.x*(W+gx),y:p.y*(H+gy)}))
+ }
+ function drawLines(){
+  const colors=['#8b9bb3','#cc3c44','#0c8173','#b06612','#2860ba'];
+  let svg='<defs>'+colors.map((c,k)=>'<marker id="dmark'+k+'" orient="auto" markerWidth="10" markerHeight="10" refX="9" refY="5" markerUnits="userSpaceOnUse"><path fill="'+c+'" d="M0 0L10 5 0 10Z"/></marker>').join('')+'</defs>';
+  links.forEach(({i,j,type})=>{
+   const p=positions[i],q=positions[j],dx=q.x-p.x,dy=q.y-p.y;
+   let horizontal=isOrg()?Math.abs(dy)<H*.65:Math.abs(dx)>W*.8||Math.abs(dy)<H*.9;
+   let u=horizontal?Math.sign(dx):0,v=horizontal?0:Math.sign(dy);
+   const x=p.x+W/2+u*(W/2+1),y=p.y+H/2+v*(H/2+1);
+   const a=q.x+W/2-u*(W/2+3),b=q.y+H/2-v*(H/2+3);
+   const mid=horizontal?(x+a)/2:(y+b)/2;
+   let c=active(type)?1:type==='ok'||type==='ruled'?2:type==='clue'?3:i===selected||j===selected?4:0;
+   const d='M'+x+' '+y+'C'+(horizontal?[mid,y,mid,b]:[x,mid,a,mid]).join(' ')+' '+a+' '+b;
+   svg+='<path d="'+d+'" fill="none" stroke="'+colors[c]+'" stroke-width="'+(c?2.7:2)+'" '+(isOrg()?'':'marker-end="url(#dmark'+c+')"')+'/>'
+  });
+  $('lines').innerHTML=svg
+ }
+ function createGraph(reset=false){
+  nodes.forEach(n=>n.remove());positions=layout();
+  try{
+   if(reset)localStorage.removeItem(layoutKey());
+   let kept=JSON.parse(localStorage.getItem(layoutKey()));
+   if(Array.isArray(kept)&&kept.length===positions.length&&kept.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)))positions=kept
+  }catch{}
+  nodes=spec.map((s,i)=>{
+   let n=document.createElement('button');
+   const r=s.r,status=s.st,info=labels[status]||(r?(s.j===0?'From':'Then check'):parents[s.person]?s.p.team:s.person==='ceo'?'Executive':'Independent');
+   let title=small?s.p.compact:s.p.title;
+   const kids=Object.values(parents).filter(k=>k===s.person).length;
+   let task=r?(s.j===r.main?r.name:r.source?'Check with':r.topic.work[s.j]):kids+' direct report'+(kids===1?'':'s');
+   if(small&&r&&s.j===r.main)task=({repay:'Repayments',recon:'Match records',cards:'Card issuers',review:'Audit review',requests:'Approvals',vendors:'Renewals',entities:'Entities',ar:'Collections',budget:'Budgets',strategy:'Priorities',growth:'Hiring',close:'Close books',other:r.source?'Handoff':'Assign role'})[r.topic.id]||task;
+   if(!r&&status)task=mainFor(s.person)?.name||byRole(s.person)[0]?.name||task;
+   if(!r&&s.person==='cpa'&&!parents.cpa)task='Outside adviser';
+   if(r?.state==='unknown'){title='Who owns it?';task='Assign handoff'}
+   n.className='node dnode '+(small?'dsmall ':'')+(status||'plain');n.dataset.step=i;
+   n.style.cssText+=';width:'+W+'px;height:'+H+'px';
+   n.innerHTML='<span class="badge">'+esc(info)+grip+'</span><b>'+esc(title)+'</b><small>'+esc(task)+'</small>';
+   n.setAttribute('aria-label',[info,r?.state==='unknown'?'Who owns it?':s.p.title,task].join(', '));n.title=s.p.title+' · '+task;
+   world.append(n);n.onclick=e=>{if(e.detail===0||!cancelClick)pick(i)};
+   n.onfocus=()=>{if(!pointers.size)reveal(i)};
+   n.onkeydown=e=>{const delta={ArrowUp:[0,-12],ArrowDown:[0,12],ArrowLeft:[-12,0],ArrowRight:[12,0]}[e.key];
+   if(delta){e.preventDefault();positions[i].x+=delta[0];positions[i].y+=delta[1];move(i);drawLines();saveLayout();reveal(i)}};return n
+  });
+  nodes.forEach((n,i)=>move(i));drawLines();fit(false);
+  if(isOrg()&&focus!=='*'&&zoom<.72){scale(.78);reveal(selected)}
+ }
+ function counts(){
+  let n=routes.filter(r=>active(r.state)).length,unknown=routes.filter(r=>r.state==='unknown').length;
+  return '<div class="dlegend"><span class="ask"><b>'+n+'</b> Ask deeper</span><span class="clue">Explore</span><span class="ok">Clear</span>'+(unknown?'<span class="unknown">'+unknown+' unassigned</span>':'')+'</div>'
+ }
+ function top(){
+  const a=company(),b=$('discoveryBar'),no=!routes.length;
+  $('heading').textContent=a.name;$('sub').textContent=[a.sample?'Practice account':'Your account',split(a.body).length+' notes',(a.sources||[]).length+' excerpts'].join(' · ');
+  $('art').innerHTML='<button id="accountBtn" aria-label="Manage companies" title="Manage companies">'+icon('people',23)+'</button>';
+  $('art').onclick=accounts;
+  const items=routes.map((r,i)=>tselect(r.key,(i+1)+'. '+r.name+' · '+labels[r.state],choice)).join('');
+  let pickList=isOrg()?tselect('*','All '+Object.keys(people).length+' roles',focus)+options(focus):tselect('all',routes.length>3?'Top 3 of '+routes.length+' leads':'All leads ('+routes.length+')',choice)+items;
+  b.innerHTML='<div class="dmenu"><div class="option"><button id="work" aria-pressed="'+(!isOrg())+'">Handoffs</button><button id="org" aria-pressed="'+isOrg()+'">Org chart</button></div>'+
+   '<div class="scope"><select id="scope" aria-label="'+(isOrg()?'Focus on a person':'Choose a lead')+'">'+pickList+'</select></div>'+
+   '<button class="dedit" id="dFacts">Edit facts</button></div>'+
+   '<div class="dsub"><button class="link" id="accounts">Accounts</button><button class="link" id="importNow">Import a file</button><button class="link" id="brief">'+icon('order',16)+' Call plan</button></div>';
+  $('work').onclick=()=>{if(no){editFacts();return}mode='work';group=0;choice='all';render()};
+  $('org').onclick=()=>{mode='org';focus='cfo';render()};
+  $('scope').onchange=e=>{if(isOrg()){focus=e.target.value;mode='org'}else{choice=e.target.value;group=0}render()};
+  $('dFacts').onclick=()=>editFacts();$('accounts').onclick=accounts;$('brief').onclick=brief;$('importNow').onclick=()=>editFacts(true);
+  $('tip').innerHTML=counts();
+  $('foot').innerHTML='<div class="dflex"><span>'+(isOrg()?'Example reporting lines. Select a role to edit.':'Arrows show possible handoffs. Select a box to investigate.')+'</span>'+
+   '<button class="link" id="newRole">'+(isOrg()?'+ Role':'+ Fact')+'</button></div>';
+  $('newRole').onclick=()=>isOrg()?roleForm():editFacts(false,true);
+ }
+ function render(keepKey='',personId=''){
+  parse();if(choice!=='all'&&!routes.some(r=>r.key===choice))choice='all';
+  if(group*3>=routes.length)group=0;
+  if(!routes.length){mode='org';if(reports.length&&focus==='cfo')focus=reports[0].who}
+  top();assemble();
+  let at=spec.findIndex(n=>personId?n.person===personId&&(!keepKey||n.r?.key===keepKey):isOrg()?n.person===focus:n.r.key===keepKey&&n.j===n.r.main);
+  selected=at>=0?at:isOrg()?0:Math.max(0,spec.findIndex(n=>n.j===n.r.main));
+  createGraph();pick(selected,true)
+ }
+ function showCompany(){
+  stopVoice();tab=4;$('tools').hidden=false;$('choice').hidden=true;$('lab').hidden=false;$('cash').hidden=true;
+  document.querySelectorAll('[data-tab]').forEach(b=>pressed(b,false));pressed($('discover'),true);
+  $('workspace').className='isdiscovery';$('discoveryBar').hidden=false;
+  render()
+ }
+ function follow(r){
+  mode='work';choice=r.key;group=0;render(r.key);toMap()
+ }
+ function toMap(){if(innerWidth<=800)window.scrollTo(0,0)}
+ function nextRoute(d){
+  let s=spec[selected];
+  if(isOrg()){pick((selected+d+spec.length)%spec.length);return}
+  const pos=routes.indexOf(s.r),n=(pos+d+routes.length)%routes.length;
+  if(choice!=='all')choice=routes[n].key;
+  else group=Math.floor(n/3);
+  render(routes[n].key)
+ }
+ const section=(label,body,open=false)=>'<details'+(open?' open':'')+'><summary>'+esc(label)+'</summary>'+body+'</details>';
+ const tag=state=>'<span class="state '+state+'">'+esc(labels[state]||'Role')+'</span>';
+ const button=(id,label,cls='')=>'<button class="'+cls+'" id="'+id+'">'+esc(label)+'</button>';
+ const line=(x,y)=>'<div class="line">'+x+y+'</div>';
+ function rolePanel(s){
+  const r=s.p,id=s.person,kids=Object.keys(people).filter(k=>parents[k]===id);
+  const mentioned=reports.some(item=>item.who===id&&parents[id]===item.boss);
+  const reason=Object.hasOwn(company().org,id)?'Your reporting line':mentioned?'From your notes':r.custom?'Custom role':'Example reporting line';
+  let h=line('<span class="caption">'+esc(r.team)+'</span>',tag(s.st))+'<h2>'+esc(r.title)+'</h2><p>'+esc(r.job)+'</p>';
+  h+='<div class="lineage"><small>'+reason+'</small><div>'+(parents[id]?'Reports to '+esc(get(parents[id]).title):id==='ceo'?'Top of this example':id==='cpa'?'Outside adviser':'Independent role')+'</div></div>';
+  h+='<div class="dactions">'+button('focusPerson','Show team','primary')+button('changeRole','Edit role')+'</div>';
+  let related=byRole(id);
+  if(related.length)h+='<h3>Handoffs to explore</h3><div class="dlist">'+related.map(r=>'<button data-route="'+routes.indexOf(r)+'">'+esc(r.name)+tag(r.state)+'</button>').join('')+'</div>';
+  if(warnings.length)h+='<p class="notice">'+esc(warnings.join(' '))+'</p>';if(!routes.length)h+='<p>Add account facts to see which roles you may want to speak with.</p>'+button('returnFacts','Add facts','primary');
+  h+=section('What matters to this role?','<p>'+esc(r.care)+'</p>',true)+section('What do they need from others?','<p>'+esc(r.limit)+'</p>');
+  if(kids.length)h+=section('Direct reports ('+kids.length+')','<div class="dlist">'+kids.map(k=>'<button data-kid="'+esc(k)+'">'+esc(get(k).title)+'</button>').join('')+'</div>');
+  if(profiles[id])h+=button('customerRole','Practice a separate case');
+  return h
+ }
+
+ function factBlock(f){
+  return '<div class="dquote"><span>'+esc(f.source||'Account note')+'</span><p>“'+esc(f.txt)+'”</p></div>'
+ }
+ function question(r,j){
+  if(r.source||r.topic.id==='other')return j===0?'What do you pass to '+get(r.ids[1]).title+', and when?':j===r.main?'Could you walk me through the last time this came up?':'What, if anything, changed for your team?';
+  return r.topic.questions[j]
+ }
+ const bridges=[
+  ['cards','recon','When you combine those providers, which one takes the most effort to verify, if any?'],
+  ['receipts','close','Did a missing receipt actually hold up the last close, or could you finish without it?'],
+  ['recon','close','What still needed attention when you wanted to finish the books?'],
+  ['stock','cash','When you commit to an inventory order, where can you see what will be left for other priorities?'],
+  ['order','cash','When does the open order appear in the cash plan? How do you avoid counting it again when the bill arrives?'],
+  ['delivery','bills','When a delivery comes in parts, who lets the person reviewing the invoice know what actually arrived?'],
+  ['order','bills','What tells the reviewer which approved order this bill belongs to?'],
+  ['repay','travel','How long after a trip does the employee get their own money back?'],
+  ['growth','sync','What happens to the number of manual corrections as new people start spending?'],
+  ['sync','coding','Was the category already wrong before the transfer or did it change on the way into the books?'],
+  ['entities','close','How much of the wait is local review and how much is combining the numbers?'],
+  ['vendors','requests','What is the last date a reviewer could change the renewal before the company is committed?'],
+  ['review','close','Which records are requested again after the monthly review?'],
+  ['pay','cash','Which payments, if any, moved because of available cash?'],
+  ['budget','coding','Did moving the expense to a different team change what that team could approve?'],
+  ['growth','entities','What changes locally when a new office opens, and which controls stay central?']
+ ];
+ function connection(r){
+  if(!r||['ok','ruled','unknown'].includes(r.state))return;
+  for(const [x,y,q] of bridges){
+   if(![x,y].includes(r.key))continue;
+   const other=routes.find(n=>n.key===(x===r.key?y:x)&&!['ok','ruled','unknown'].includes(n.state));
+   if(other)return {other,q}
+  }
+ }
+ function hint(r){
+  if(r.state==='ruled'||r.state==='ok')return 'This looks like it works. Keep what is useful and move on unless something has changed.';
+  if(r.state==='unknown')return 'I could not place this reliably. Choose a workflow or tell me who hands work to whom.';
+  if(r.source)return 'Check what each person handed over and whether anything was missing. This connection was assigned from the note.';
+  return r.topic.problem
+ }
+ function planFor(r){
+  let [from,mid,to]=r.ids.map(k=>get(k).title);
+  return (r.state==='ok'||r.state==='ruled')?'Leave this alone unless a new example emerges.':'If it matters, invite '+from+' and '+mid+' to review one real example. Agree on one measure and who will check it.' 
+ }
+ function workPanel(s){
+  let r=s.r,p=s.p,m=r.memo,ix=routes.indexOf(r),t=r.topic,e=signal(r);
+  let h=line('<span class="caption">Lead '+(ix+1)+' of '+routes.length+'</span>',tag(r.state))+'<h2>'+esc(r.name)+'</h2>';
+  if(r.changed)h+='<p class="notice">The evidence changed. Check the previous conclusion again.</p>';
+  h+=factBlock(e);
+  if(r.facts.length>1)h+=section('More evidence ('+(r.facts.length-1)+')',r.facts.filter(f=>f!==e).map(factBlock).join(''));
+  h+='<div class="dhyp"><h3>'+(r.state==='unknown'?'Check the handoff':r.state==='ok'||r.state==='ruled'?'What to keep':'What might be happening')+'</h3><p>'+esc(hint(r))+'</p></div>';
+  if(r.state==='unknown')h+=button('reassign','Assign handoff','primary');
+  if(r.state!=='unknown'){
+   let q=question(r,s.j);
+   h+='<div class="prompt"><h3>'+icon('chat')+' Ask the '+esc(p.title)+'</h3><p>“'+esc(q)+'”</p>'+
+     section('Go deeper','<p>What did you have to do next?</p><p>How often does that happen? How much time did it take last time?</p><p>What, if anything, was delayed because of it?</p>')+
+     section('Ask the other people',r.ids.map((id,j)=>j===s.j?'':'<p><b>'+esc(get(id).title)+'</b><br>'+esc(question(r,j))+'</p>').join(''))+'</div>';
+   const joint=connection(r);
+   if(joint)h+=section('Check a related handoff',factBlock(signal(joint.other))+'<p>'+esc(joint.q)+'</p>'+button('relatedLead','See '+joint.other.name,'link'),true);
+   h+=section('What would rule this out?','<p>'+esc(t.disprove)+'</p>');
+   h+=section('Connect Accounting to Finance','<p><b>Senior Accounting Manager</b><br>What did your team have to check or correct on the last example?</p><p><b>VP of Finance</b><br>Which decision, if any, had to wait for that work?</p>');
+  }
+  if(r.state!=='unknown')h+='<div class="dactions">'+button('outcome','Record answer','primary')+button('reassign2','Edit mapping')+'</div>';
+  if(m.note)h+=factBlock({source:'Your follow up',txt:m.note});
+  if(t.fit&&r.state!=='ok'&&r.state!=='ruled')h+=section('Possible Ramp fit','<p>'+esc(t.fit)+'. Confirm the current setup and business impact first.</p>');
+  if(r.state!=='unknown')h+=section('Next step','<p>'+esc(planFor(r))+'</p>')+button('viewPerson','Show '+p.compact+' in org chart');
+  return h
+ }
+ function bind(id,fn){if($(id))$(id).onclick=fn}
+ function pick(i,keep=false){
+  if(!spec[i])return;selected=i;let s=spec[i],n=$('notes');
+  nodes.forEach((el,j)=>{pressed(el,j===i);el.classList.toggle('inrow',!!s.r&&spec[j].r===s.r)});
+  drawLines();if(!keep)reveal(i);
+  n.innerHTML=isOrg()?rolePanel(s):workPanel(s);n.scrollTop=0;
+  $('next').textContent=isOrg()?'Next role':routes.length===1?'Add facts':'Next lead';
+  $('prev').textContent=isOrg()?'Back':'Call plan';$('prev').disabled=false;
+  $('mobileCount').textContent=isOrg()?(i+1)+' of '+spec.length:(routes.indexOf(s.r)+1)+' of '+routes.length;
+  bind('relatedLead',()=>follow(connection(s.r).other));bind('focusPerson',()=>jump(s.person));bind('changeRole',()=>roleForm(s.person));bind('viewPerson',()=>jump(s.person));
+  bind('reassign',()=>routeDialog(s.r));bind('reassign2',()=>routeDialog(s.r));
+  bind('customerRole',()=>openPeople(s.person));bind('outcome',()=>record(s.r));bind('returnFacts',()=>editFacts());
+  n.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>follow(routes[+b.dataset.route]));
+  n.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>jump(b.dataset.kid))
+ }
+ function jump(id){focus=id;mode='org';render('',id);toMap()}
+ const dialog=document.createElement('dialog');dialog.id='dm';dialog.setAttribute('aria-labelledby','dmHead');document.body.append(dialog);
+ let ticket=0;
+ function modal(heading,body){
+  ticket++;stopVoice();
+  dialog.innerHTML='<div class="drawhead"><h2 id="dmHead">'+esc(heading)+'</h2><button class="square" id="dmClose" aria-label="Close window">'+icon('close')+'</button></div>'+body+'<p id="dError" role="status"></p>';
+  $('dmClose').onclick=()=>dialog.close();if(!dialog.open)dialog.showModal();dialog.scrollTop=0
+ }
+ dialog.addEventListener('close',()=>{ticket++});
+ function error(msg){$('dError').textContent=msg;$('dError').scrollIntoView({block:'nearest'})}
+ const field=(label,id,value,rows=0,placeholder='')=>'<label for="'+id+'">'+esc(label)+'</label>'+(rows?'<textarea id="'+id+'" rows="'+rows+'" placeholder="'+esc(placeholder)+'">'+esc(value)+'</textarea>':'<input maxlength="90" id="'+id+'" value="'+esc(value)+'" placeholder="'+esc(placeholder)+'">');
+ const dropdown=(label,id,opts)=>'<label for="'+id+'">'+esc(label)+'</label><div class="scope"><select id="'+id+'">'+opts+'</select></div>';
+ function commit(task){
+  save();dialog.close();choice='all';group=0;if(task)task();else {mode='work';render()}toMap();
+  if(memoryOnly)$('foot').innerHTML='Browser storage is full or unavailable. Changes last until this page closes.'
+ }
+ function roleForm(id){
+  const p=people[id]||{},editing=!!id;
+  modal(editing?'Edit a role':'Add a role',
+   field('Job title','dTitle',p.title)+field('Department','dTeam',p.team)+
+   dropdown('Reports to','dParent',tselect('','Independent or outside adviser',parents[id]||'')+options(parents[id],id))+
+   field('What does this person own?','dJob',p.job,2)+field('What matters to them?','dCare',p.care,2)+field('What should they verify with others?','dLimit',p.limit,2)+
+   '<p class="small">An edited reporting line takes priority over a line in your notes.</p><div class="dactions">'+button('saveRole','Save role','primary')+(editing&&roles[id]?button('restoreRole','Reset to example'):'')+'</div>');
+  bind('saveRole',()=>{
+   const a=company(),k=id||'user'+uid(),title=$('dTitle').value.trim(),parent=$('dParent').value;
+   if(!title)return error('Add a job title.');
+   if(Object.values(people).some(y=>y.id!==id&&normalized(y.title)===normalized(title)))return error('That role already exists. Give it a more specific title.');
+   if(id&&!safeParent(k,parent))return error('That reporting line would make a loop. Choose a different manager.');
+   a.extra[k]={...p,id:k,title,compact:title===p.title?p.compact:title.length>16?title.slice(0,15)+'…':title,team:$('dTeam').value||'Team',parent,job:$('dJob').value||'Ask what this person handles.',care:$('dCare').value||'Ask how success is measured.',limit:$('dLimit').value||'Ask who else has the details.',custom:true};
+   a.org[k]=parent;commit(()=>jump(k))
+  });
+  bind('restoreRole',()=>{const a=company();delete a.org[id];delete a.extra[id];commit(()=>jump(id))})
+ }
+ function routeDialog(r){
+  const a=company(),f=signal(r);
+  modal('Edit mapping',factBlock(f)+'<p>Assign this excerpt to a workflow, or choose the two people who exchange the work. The original text stays intact.</p>'+
+  dropdown('Workflow','dTopic',Object.values(topics).map(t=>tselect(t.id,t.name,r.topic.id)).join(''))+
+  dropdown('Handoff','dPair',tselect('auto','Use workflow roles',r.source?'':'auto')+tselect('custom','Choose two people',r.source?'custom':''))+
+  '<div id="pairNames">'+dropdown('From','dFrom',options(r.ids[0]))+dropdown('To','dTo',options(r.ids[1]))+'</div>'+
+  '<div class="dactions">'+button('saveRoute','Update map','primary')+button('autoRoute','Use automatic match')+'</div>');
+  $('dPair').onchange=()=>$('pairNames').hidden=$('dPair').value!=='custom';$('dPair').onchange();
+  bind('saveRoute',()=>{let config={topic:$('dTopic').value};if($('dPair').value==='custom'){
+    config.from=$('dFrom').value;config.to=$('dTo').value;
+    if(config.from===config.to)return error('Choose two different roles.')
+   }
+   a.assign={...a.assign,[f.txt]:config};commit()
+  });bind('autoRoute',()=>{delete a.assign[f.txt];commit()})
+ }
+ function record(r){
+  modal('Record what you heard',factBlock(signal(r))+
+   field('Customer answer or evidence','dNote',r.memo.note||'',4,'Who did what? What changed?')+
+   dropdown('What did you learn?','dState',tselect('','Keep automatic suggestion','')+tselect('ask','Ask more questions',r.memo.state)+tselect('yes','Customer confirmed a problem',r.memo.state)+tselect('ruled','Customer ruled it out',r.memo.state))+
+   '<p class="small">A confirmed problem needs a supporting note. A new source on this topic reopens the suggestion.</p>'+button('saveResult','Update map','primary'));
+  bind('saveResult',()=>{let note=$('dNote').value.trim(),state=$('dState').value;if(state==='yes'&&!note)return error('Write down what the customer confirmed.');company().answers[r.key]={state,note,signature:r.sig};commit()})
+ }
+ function accounts(){
+  modal('Accounts','<p>Each account keeps its own facts, roles and decisions in this browser.</p><div class="dlist">'+data.accounts.map((a,i)=>'<button data-account="'+i+'">'+esc(a.name)+'<small>'+(a.uid===data.active?'Open':a.sample?'Example':'Saved here')+'</small></button>').join('')+'</div>'+
+   '<div class="dactions">'+button('addCo','New account','primary')+button('editCo','Edit this account')+'</div>'+
+   '<h3>Try another example</h3><div class="dlist">'+examples.map(([nm,x],i)=>'<button data-sample="'+i+'">'+esc(nm)+'<small>'+['Card statements','Hiring and renewals','Supplier orders','Travel and expenses'][i]+'</small></button>').join('')+'</div>'+
+   section('Remove this account','<p>Erase '+esc(company().name)+' and its notes from this browser.</p>'+button('forget','Delete this account')));
+  function switchTo(a){data.active=a.uid;focus='cfo';commit()}
+  dialog.querySelectorAll('[data-account]').forEach(el=>el.onclick=()=>switchTo(data.accounts[+el.dataset.account]));
+  dialog.querySelectorAll('[data-sample]').forEach(el=>el.onclick=()=>{const ex=examples[+el.dataset.sample];let a=data.accounts.find(b=>b.sample&&b.body===ex[1]);if(!a){a=makeAccount(...ex,true);data.accounts.push(a)}switchTo(a)});
+  bind('addCo',()=>editFacts(false,false,true));bind('editCo',()=>editFacts());
+  bind('forget',()=>{data.accounts=data.accounts.filter(a=>a.uid!==data.active);if(!data.accounts.length)data.accounts.push(makeAccount(...examples[0],true));switchTo(data.accounts[0])})
+ }
+
+ // File extraction is local. Documents never become executable content.
+ function stripHtml(html){
+  let txt=html.replace(/<!--[\s\S]*?-->/g,' ').replace(/<(script|style|head|noscript|svg|ix:hidden|ix:header|xbrli:context|ix:resources|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ').replace(/<\/(?:p|div|li|tr|h[1-6]|section)>|<br\s*\/?>/ig,'\n').replace(/<[^>]*>/g,' ');
+  return txt.replace(/&(#x[\da-f]+|#\d+|amp|nbsp|lt|gt|quot|rsquo|lsquo|apos|ndash|mdash|ldquo|rdquo);/gi,(m,n)=>{
+    if(n[0]==='#'){const z=n[1]==='x'?parseInt(n.slice(2),16):parseInt(n.slice(1),10);return z<=1114111?String.fromCodePoint(z):' '}
+    return ({amp:'&',nbsp:' ',lt:'<',gt:'>',quot:'"',rsquo:'’',lsquo:'‘',apos:"'",ndash:' ',mdash:' ',ldquo:'“',rdquo:'”'})[n.toLowerCase()]||' '
+  })
+ }
+ async function pdfPages(data,progress,alive){
+  if(location.protocol==='file:')throw new Error('PDF import needs the hosted app or a local web server with PDF.js. You can also paste selectable text.');
+  const pdf=await import('./pdfjs/pdf.min.mjs');
+  pdf.GlobalWorkerOptions.workerSrc=new URL('./pdfjs/pdf.worker.min.mjs',document.baseURI).href;
+  const job=pdf.getDocument({data,isEvalSupported:false,useSystemFonts:true,disableAutoFetch:true,disableFontFace:true,enableXfa:false});
+  const pages=[];
+  try{
+   const doc=await job.promise;
+   for(let i=1;i<=doc.numPages&&alive();i++){
+    progress('Reading page '+i+' of '+doc.numPages);
+    let page=await doc.getPage(i),text=await page.getTextContent(),full='';
+    for(const item of text.items){if('str' in item)full+=item.str+(item.hasEOL?'\n':' ')}
+    pages.push(full.replace(/[ \t]+/g,' ').replace(/\n+/g,' ').trim());page.cleanup();
+   }
+  }finally{await job.destroy()}
+  return pages
+ }
+ async function readFile(file,progress,alive){
+  if(!file.size)throw Error('This file is empty.');
+  if(file.size>64*1024*1024)throw Error('Use a file under 64 MB or paste a section of the filing.');
+  if(/\.pdf$/i.test(file.name)||file.type==='application/pdf')return pdfPages(new Uint8Array(await file.arrayBuffer()),progress,alive);
+  if(!/\.(?:txt|html?|md|markdown|srt|csv|tsv|xhtml)$/i.test(file.name)&&!file.type.startsWith('text/'))throw Error('Choose a PDF with text, an HTML filing or a text file.');
+  let text=await file.text();
+  if(/\.x?html?$/i.test(file.name)||/<html\b/i.test(text.slice(0,3000)))text=stripHtml(text);
+  return text.split('\f')
+ }
+ const conditional=/\b(?:could|may(?!\s+\d)|might|would|if|potential(?:ly)?|possibility|there can be no assurance|uncertain|risk factors?|risks? (?:of|that)|suspect|perhaps|assum(?:e|ption)|hypothesis|we expect|anticipate|forward.looking)\b/i;
+ function snippets(pages,name){
+  let seen=new Set(),all=[],tagged=new Set(),blanks=0;
+  for(let i=0;i<pages.length;i++){
+   let page=pages[i];if(!page.trim()){blanks++;continue}
+   let n=0;
+   for(let raw of page.replace(/[\t ]+/g,' ').split(/\n+|(?<=[.?!])\s+(?=[A-Z0-9“"])/)){
+    let txt=raw.trim();n++;
+    if(txt.length<8||!/[A-Za-z]{3}/.test(txt))continue;
+    const parts=txt.match(/.{1,720}(?:\s+|$)|\S{721,}/g)||[];
+    for(let part of parts){
+     let line=part.trim();if(line.length>1200)continue;
+     let v=normalized(line);if(seen.has(v))continue;seen.add(v);
+     const hits=Object.values(topics).filter(t=>t.rx?.test(v)).map(t=>t.id);
+     const maybe=conditional.test(line);
+     const noise=/^(?:item \d|table of contents|page \d)|\b(?:auditor.s report|notes to consolidated|unaudited|form 10.k|financial statements and supplementary)\b/i.test(line);
+     let weight=(hits.length?3:0)+(status(v)==='ask'?4:0)+(/\b(?:we |our |the company )/.test(v)?2:0)+(/\b(?:increased|decreased|due to|because|primarily|as a result|adopted|implemented|experienced|incurred)\b/.test(v)?4:0)+(/\d/.test(v)?1:0)+(hits.some(k=>!['strategy','cash','review','close'].includes(k))?1:0)-(maybe?4:0)-(noise?6:0)-(line.length<35?1:0);
+     const source=name+(pages.length>1||/\.pdf$/i.test(name)?' · p. '+(i+1):'')+' · passage '+n;
+     all.push({txt:line,source,maybe,hits,weight,rank:all.length})
+    }
+   }
+  }
+  let ranked=all.filter(x=>x.hits.length).sort((a,b)=>b.weight-a.weight||a.rank-b.rank),leads=[];
+  for(const x of ranked){if(x.weight<2||!x.hits.some(k=>!tagged.has(k)))continue;leads.push(x);x.hits.forEach(k=>tagged.add(k))}
+  const picks=[...new Set([...leads,...ranked])];
+  return {all,picks,blanks}
+ }
+ function editFacts(importOpen=false,append=false,create=false){
+  const current=company(),draft=create?makeAccount('',''):current;
+  let sources=[...(draft.sources||[])],doc=null,more=10;
+  modal(create?'New account':'Account facts',
+   '<p class="small">Use facts you can share on this device. This rules based map reads files in your browser. Saved notes stay here. No file is sent to GitHub.</p>'+
+   (!create&&current.sample?'<div class="notice">You’re editing an example. '+button('newInstead','Start a new account','link')+'</div>':'')+
+   field('Company','coName',draft.name,0,'Company or practice name')+
+   field('What do you know?','coBody',draft.body,4,'One fact per line. For example, Accounting matches statements by hand. Procurement reports to the CFO.')+
+   '<div class="dactions">'+button('toPassages','Review pasted text')+button('openUpload','Import file')+'</div>'+
+   '<div id="uploader" '+(importOpen?'':'hidden')+'><label for="localDoc">A 10 K, report or meeting notes</label><input type="file" id="localDoc" accept=".pdf,.html,.htm,.txt,.md,.markdown,.srt,.csv,.tsv,.xhtml,application/pdf,text/html,text/plain"><p class="small">PDF with selectable text, HTML, Markdown, CSV or plain text. Scanned pages need text recognition first.</p></div>'+
+   '<p id="readProgress" role="status"></p><div id="docReview" hidden><label for="searchDoc">Find any passage in this file</label><input type="search" id="searchDoc" placeholder="Try inventory, commitments or invoice"><div id="choices"></div><div class="dactions">'+button('moreDoc','Show more')+button('topDoc','Select first 5 matches')+'</div></div><div id="attached"></div>'+
+   field('Assumptions to test separately','coAssume',draft.assume||'',2,'For example, approvals may delay vendor payments.')+
+   '<p class="small">Notes can change the reporting tree. Assumptions stay separate. Review every match and correct it where needed.</p>'+
+   '<div class="dactions actionEnd">'+button('applyFacts','Build my map','primary')+button('backAccount','Accounts')+'</div>');
+  const serial=ticket,alive=()=>ticket===serial&&dialog.open;
+  const progress=msg=>{if(alive())$('readProgress').textContent=msg};
+  function attached(){
+   $('attached').innerHTML=sources.length?section('Selected evidence ('+sources.length+')',sources.map((s,i)=>factBlock(s)+button('removeEx'+i,'Remove excerpt','link')).join('')):'';
+   sources.forEach((s,i)=>bind('removeEx'+i,()=>{sources.splice(i,1);attached();if(doc)drawReview()}));
+   $('applyFacts').textContent='Build my map'+(sources.length?' ('+sources.length+')':'')
+  }
+  function matches(){
+   const q=normalized($('searchDoc').value);
+   return q?doc.all.filter(s=>normalized(s.txt).includes(q)):doc.picks
+  }
+  const copySource=x=>({source:x.source,txt:x.txt,maybe:x.maybe});
+  function drawReview(){
+   let list=matches(),subset=list.slice(0,more);
+   $('choices').innerHTML='<p class="small">'+list.length+' passages. Select the excerpts to use. Possible risks stay labeled.</p>'+subset.map((x,i)=>'<label class="excerpt"><input type="checkbox" data-ex="'+i+'" '+(sources.some(t=>t.txt===x.txt)?'checked':'')+'><span><b>'+esc(x.source)+'</b><small>'+esc((x.maybe?'Possible risk · ':'')+x.hits.slice(0,3).map(k=>topics[k].name).join(' · '))+'</small>'+esc(x.txt)+'</span></label>').join('');
+   $('moreDoc').hidden=more>=list.length;$('topDoc').disabled=!list.length;
+   $('choices').querySelectorAll('[data-ex]').forEach(b=>b.onchange=()=>{
+    const x=subset[+b.dataset.ex];sources=sources.filter(v=>v.txt!==x.txt);
+    if(b.checked)sources.push(copySource(x));attached()
+   })
+  }
+  function review(pages,name){
+   if(!alive())return;
+   doc=snippets(pages,name);
+   if(!doc.all.length){progress('No readable passages found. For a scan, paste text or use the original HTML filing.');return false}
+   more=8;$('docReview').hidden=false;$('searchDoc').value='';drawReview();
+   progress(name+' · '+pages.length+(pages.length===1?' section':' pages')+' · '+doc.all.length+' passages read. '+(doc.blanks?doc.blanks+' blank or image pages skipped. ':'')+'Only selected excerpts go on the map.');
+   return true
+  }
+  function pasted(){
+   const tx=$('coBody').value.trim();
+   if(tx&&review([tx],'Pasted text')){$('coBody').value='';$('readProgress').scrollIntoView({block:'nearest'})}
+   else progress('Paste the text into the facts box first.')
+  }
+  bind('toPassages',pasted);
+  $('searchDoc').oninput=()=>{more=8;drawReview()};
+  bind('moreDoc',()=>{more+=10;drawReview()});
+  bind('topDoc',()=>{for(const x of matches().slice(0,5))if(!sources.some(f=>f.txt===x.txt))sources.push(copySource(x));drawReview();attached()});
+  bind('openUpload',()=>{$('uploader').hidden=false;$('localDoc').click()});
+  $('localDoc').onchange=async()=>{
+   let f=$('localDoc').files[0];if(!f)return;
+   $('readProgress').textContent='Reading '+f.name+' locally…';$('docReview').hidden=true;
+   const controls=['applyFacts','localDoc','openUpload','toPassages'].map($);controls.forEach(b=>b.disabled=true);
+   try{const pages=await readFile(f,progress,alive);if(alive())review(pages,f.name)}
+   catch(e){progress(e.name==='PasswordException'?'This PDF requires a password. Use a readable copy or paste a passage.':e.message?.includes('MB')?e.message:'Unable to read this file. Try an HTML filing, a PDF with selectable text or paste the text.')}
+   finally{if(alive()){controls.forEach(b=>b.disabled=false);$('localDoc').value=''}}
+  };
+  bind('newInstead',()=>editFacts(importOpen,false,true));bind('backAccount',accounts);
+  bind('applyFacts',()=>{
+   const name=$('coName').value.trim(),body=$('coBody').value.trim(),assume=$('coAssume').value.trim();
+   if(!name)return error('Give this account a name first.');
+   if(body.length>10000){pasted();return}
+   if(doc&&!sources.length&&!body&&!assume)return error('Select at least one passage to map.');
+   const a=create?makeAccount(name,body):company();
+   if(create){data.accounts.push(a);data.active=a.uid}
+   a.sample=!!(a.sample&&a.name===name&&a.body===body&&!sources.length&&!assume);
+   Object.assign(a,{name,body,sources,assume});
+   const currentNotes=new Set([...split(body),...split(assume),...sources.map(s=>s.txt)]);
+   a.assign=Object.fromEntries(Object.entries(a.assign).filter(([txt])=>currentNotes.has(txt)));
+   focus='cfo';commit()
+  });attached();
+  if(append){let txt=$('coBody');txt.value=txt.value.trimEnd()+(txt.value.trim()?'\n':'');txt.focus();txt.setSelectionRange(txt.value.length,txt.value.length)}
+ }
+ function brief(){
+  const a=company(),priority=routes.filter(r=>!['ok','ruled'].includes(r.state)),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
+  const plan=[a.name+' · Call plan','','Open with the customer','What has worked well so far, and what would be most useful to cover today?',''];
+  if(reports.length)plan.push('Reporting lines from your notes',...reports.map(x=>x.txt),'');
+  if(!priority.length)plan.push('There are no open issues to assume. Ask about priorities for the next six months.');
+  for(const [i,r] of priority.entries()){
+   const f=signal(r);plan.push((i+1)+'. '+r.name+' · '+labels[r.state],(f.source||'Account note')+'  “'+f.txt+'”','Check this possibility. '+hint(r));
+   if(r.memo.note)plan.push('Previous answer. '+r.memo.note);
+   if(r.state==='unknown')plan.push('Who handles this and who depends on them?');
+   else [r.main,...r.ids.map((_,j)=>j).filter(j=>j!==r.main)].forEach(j=>plan.push(get(r.ids[j]).title+'  '+question(r,j)));
+   if(connection(r))plan.push('Check the connection. '+connection(r).q);
+   plan.push('Listen for what would rule this out. '+r.topic.disprove,'')
+  }
+  plan.push('Connect the teams','Senior Accounting Manager  Could you show me what your team had to correct last time?','VP of Finance  What changed for you while that was being worked out?','How often does that happen? What did it cost in time or missed opportunities?','');
+  if(cleared.length)plan.push('Working well or ruled out',cleared.map(r=>r.name).join(', '),'');
+  plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
+  const txt=plan.join('\n');
+  modal('Call plan','<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+'</div><pre id="dPlan">'+esc(txt)+'</pre>');
+  bind('copyPlan',async()=>{try{await navigator.clipboard.writeText(txt);$('copyPlan').textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents($('dPlan'));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);$('copyPlan').textContent='Text selected'}});
+  bind('savePlan',()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));link.download='Call_plan.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)})
+ }
+ $('discover').onclick=showCompany;
+ return {showCompany,drawLines,pick,layoutKey,createGraph,render,prev:()=>isOrg()?nextRoute(-1):brief(),next:()=>isOrg()||routes.length>1?nextRoute(1):editFacts(false,true)}
+})();
+D.showCompany();
+
+
 </script>
 </body>
 </html>
