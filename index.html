@@ -165,6 +165,27 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .node.tree{width:110px;height:78px;padding:9px;align-items:center;text-align:center}
 .tree .lead{justify-content:center;gap:6px;margin-bottom:6px}.tree .index{font-size:.8rem}.tree .grip,.tree small{display:none}.tree b{font-size:.99rem}
 @media(max-width:800px){html{overflow-y:scroll}.tab1 #scene{height:355px}}
+/* Ramp products */
+#products{flex:1;min-height:0;overflow-y:auto;padding:20px 3% 28px}
+#products h3{margin:20px 0 8px}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.phead h2{font-size:1.2rem}.phead p{color:var(--muted);font-size:.9rem;margin-top:4px}
+.phead button{flex:none}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px}
+.pcard{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;text-align:left;padding:13px 14px;border-width:1.5px;background:var(--bg,#fff);border-color:var(--edge,#cad6e4)}
+.pcard:hover{background:var(--bg,#f0f5fb);border-color:#8198b5}
+.pcard small{font-size:.85rem;font-weight:450;color:#46586f}
+.pcard[aria-pressed=true]{outline:2px solid #2562d9;outline-offset:2px}
+.fix{--status:#b12036;--bg:#fff0f1;--edge:#dc7881}
+.raise{--status:#fff;--bg:#205bdb;--edge:#205bdb}
+.pcard.raise,.pcard.raise small{color:#fff}
+.fit.ask,.pcard.ask{--status:#905404;--bg:#fff7e7;--edge:#dcb377}
+.keep,.clear,.no{--status:#046958;--bg:#e6f8f1;--edge:#5eb7a2}
+.lineage+.dhyp{margin-top:16px}.lineage small{display:block}.under{display:block;text-align:left!important;margin-top:3px}
+.gaps{margin:8px 0 16px;padding-left:20px;line-height:1.5}.gaps li{margin-bottom:5px}
+.pfill{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:800px){#products{overflow:visible;padding:14px 14px 20px}.pgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.pfill{grid-template-columns:1fr}.dmenu .option button{min-width:0!important;padding:0 7px}}
 /* Account discovery workspace */
 #discoveryBar{background:white;border-bottom:1px solid var(--line);padding:12px 3% 9px}
 #discover{color:#8aedd6}
@@ -271,6 +292,7 @@ Finance Flow Lab</div>
 <div class="tip" id="tip"></div>
 <div id="foot" class="foot"></div>
 </div>
+<div id="products" hidden></div>
 <div id="cash" hidden></div>
 </section>
 <aside aria-label="Step guide"><div id="notes" aria-live="polite"></div><div class="pager">
@@ -283,6 +305,7 @@ Finance Flow Lab</div>
 <p>Red means ask about a possible issue. Amber means explore a clue. A green node means the process seems to work or a concern was ruled out. Only your own confirmation with evidence can mark an issue confirmed.</p>
 <p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
 <p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> collects questions and evidence.</p>
+<p><b>Products</b> tracks which Ramp products the customer has and whether another would help. Not having a product is never treated as a reason to suggest it. <b>Worth raising</b> appears only after the customer confirms the problem and you record how they work today, what it costs them and that you checked the fit.</p>
 <p>Only selected excerpts, notes and layouts are saved in this browser. Remove an account from Accounts. Local storage can be cleared by your device. Do not use sensitive information on shared devices.</p>
 <h3>Follow one purchase</h3>
 <p>Start with <b>Order</b>. Pick a box to see what happens, who handles it and one question you could ask. Use <b>Next step</b> to go slowly.</p>
@@ -993,7 +1016,7 @@ function next(){if(tab===1&&selected>=4){switchTab(0,5);return}selectStep(tab===
 function changeDelivery(n){delivered=n;switchTab(1,3)}
 function switchTab(k,i=0){
  if(k===4){D.showCompany();return}
- pressed($('discover'),false);$('discoveryBar').hidden=true;$('prev').textContent='Back';
+ pressed($('discover'),false);$('discoveryBar').hidden=true;$('products').hidden=true;$('prev').textContent='Back';
  $('art').onclick=null;$('tip').innerHTML=icon('move',16)+' Tap a step to explore. Drag to move.';
  tab=k;selected=i;steps=[orderSteps,matchSteps(),cashSteps,cardSteps][k];const menu=sections[k];
  $('heading').textContent=menu[3];$('sub').textContent=menu[4];
@@ -1192,8 +1215,11 @@ const D=(()=>{
  ['Juniper Supply','Supplier invoices arrive by email.\nReceiving counted two bags but the supplier billed us for three.\nWe cannot see committed inventory orders in our cash plan.\nWe use an outside CPA.'],
  ['Atlas Services','Field sales reps wait weeks for reimbursements.\nManagers find out about hotel exceptions after checkout.\nAccounting manually exports expenses to QuickBooks.\nOur payroll runs smoothly.']
  ];
+ // Fictional statuses for the first practice account. They are dropped if the example becomes a real account.
+ const practice={'Harbor Goods':{cards:'limited',accounting:'idle',billpay:'none',travel:'none',receivables:'none'}};
+ const practiceUse=name=>Object.fromEntries(Object.entries(practice[name]||{}).map(([k,status])=>[k,{status,source:'Practice account record',demo:true}]));
  const STORE='flowLab.companies.v3',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- const makeAccount=(name,body,sample=false)=>({uid:uid(),name,body,sample,extra:{},answers:{},assign:{},org:{}});
+ const makeAccount=(name,body,sample=false)=>({uid:uid(),name,body,sample,extra:{},answers:{},assign:{},org:{},products:sample?practiceUse(name):{}});
  let data;
  try{data=JSON.parse(localStorage.getItem(STORE))}catch{}
  if(!data?.accounts?.length||!data.accounts.some(x=>x.uid===data.active)){
@@ -1320,6 +1346,132 @@ const D=(()=>{
  function signal(r){return [...r.facts].reverse().find(f=>f.v===r.auto)||r.facts[r.facts.length-1]}
  function getSet(){return choice==='all'?routes.slice(group*3,group*3+3):routes.filter(r=>r.key===choice)}
 
+ // Ramp's public product, pricing and help pages, read in December 2026. Recheck before a call.
+ const LINEUP='December 2026';
+ const products={};
+ // topics link a product to workflows. needs are products it cannot work without. pairs only add to it.
+ function product(id,name,rx,topicIds,who,does,outcome,plan,checks,limits,url,more={}){
+  products[id]={id,name,rx,topics:topicIds.split(' '),who:who.split(' '),does,outcome,plan,checks:checks.split('|'),limits,url,needs:[],pairs:{},...more}
+ }
+ product('cards','Corporate cards',/\b(?:cards?|spend programs?)\b/i,'cards growth','emp am vp',
+  'Physical and virtual company cards with spending limits set before the purchase.','Fewer places to gather charges from and fewer purchases outside policy.',
+  'Listed on the Free plan. Approval is required. Issuing cards in local currency outside the US is listed on Enterprise.',
+  'Which teams still spend on another card, and why?|Are limits and allowed categories set on each card or fund?|Which recurring charges were never moved over?',
+  'Another provider may be kept on purpose for credit, rewards or a bank relationship.','https://ramp.com/corporate-cards');
+ product('expenses','Expense management',/\b(?:expenses?|receipts?)\b/i,'receipts review','emp am ctrl',
+  'Collects receipts and memos, matches them to charges and applies the expense policy.','Less chasing before review and better evidence behind each charge.',
+  'Receipt matching is listed on Free. Automatic card lock for missing items and AI expense review are listed on Plus.',
+  'Which purchases require a receipt or memo today?|Do employees submit by text, app, email or Slack?|What happens when someone ignores the reminder?',
+  'Automatic matching is described for Ramp cards. Charges on another company’s card may still need a separate process.','https://ramp.com/expense-management',{pairs:{cards:'Card charges give it something to match receipts to.'}});
+ product('reimburse','Reimbursements',/\breimburs\w*|\bmileage\b/i,'repay','rep sales ap',
+  'Takes out of pocket and mileage claims, routes them for approval and repays employees.','Employees get their own money back sooner.',
+  'The help page lists no plan for core reimbursements. Guest repayment and custom mileage rates outside the US need Plus.',
+  'Is a company bank account chosen for repayments?|Have employees connected their own bank accounts?|Where do claims wait, submission, approval or payment?',
+  'It does not offer cash advances. If travelers could use a company card, fewer claims may be the better answer.','https://support.ramp.com/reimbursements-overview-for-admins');
+ product('billpay','Bill Pay',/\bbill ?pay\b|\baccounts payable\b/i,'bills pay delivery','ap treas vp',
+  'Reads supplier invoices, routes them for approval and sends the payment.','Fewer bills waiting and clearer payment dates.',
+  'Invoice capture, approvals and payments are listed on Free. Batch payments and separate payment release approval are listed on Plus.',
+  'Do suppliers email bills to the Ramp inbox or to a person?|Do approval layers match who really approves?|Do bills sync to the books when created or after approval?',
+  'It pays suppliers. It does not collect from customers. A late approver stays late until the approval path changes.','https://support.ramp.com/bill-pay-overview',{pairs:{procurement:'Matching a bill to an order needs a purchase order from Procurement or a supported accounting system.',accounting:'Bills and payments sync through the accounting connection.'}});
+ product('procurement','Procurement',/\bprocurement\b|\bpurchase orders?\b|\bintake\b/i,'requests order delivery','store buyer vp',
+  'Collects purchase requests, routes approval, issues purchase orders and matches them to bills and deliveries.','Review happens before the company is committed.',
+  'Ramp describes AI intake as free. Purchase orders, workflows and renewals are an add-on to Plus or Enterprise.',
+  'Which purchases must start as a request?|Are purchase orders created in Ramp or synced from the accounting system?|Is delivery confirmation turned on for physical goods?',
+  'It does not forecast demand or manage stock. Orders synced from the accounting system must be edited there.','https://ramp.com/procurement',{pairs:{billpay:'Supplier bills are matched and paid in Bill Pay.'}});
+ product('vendors','Vendor management',/\bvendor management\b|\bprice intelligence\b/i,'vendors','it buyer legal',
+  'Keeps supplier spending and contract dates together and sends renewal reminders at 60 and 30 days.','A chance to change a renewal before the notice deadline.',
+  'Vendor tracking and contract reading are listed on Free. Renewal workflows sit with the Procurement add-on.',
+  'Are contracts uploaded with the right end dates?|Who receives the reminder and can act on it?|Is the notice period longer than 60 days?',
+  'Seat usage needs an Okta connection and was marked early access. A reminder does not help if nobody owns the decision.','https://ramp.com/vendor-management',{pairs:{procurement:'Renewal requests and approvals run through Procurement.'}});
+ product('budgets','Budgets',/\bbudgets?\b/i,'budget order stock','mkt fp vp',
+  'Compares the plan with cards, repayments, bills and committed purchase orders.','Budget owners see commitments before they approve more.',
+  'Listed on Plus and Enterprise. Some older Plus plans leave it out and countries outside the US may need Ramp to turn it on.',
+  'Is the current budget uploaded and mapped to accounting fields?|How much spending is still unmapped?|Does each budget have an owner who gets alerts?',
+  'It tracks and warns. It does not block a purchase. Only one uploaded budget is active at a time, so forecasting scenarios stay elsewhere.','https://ramp.com/budgets',{pairs:{procurement:'Committed spending comes from purchase orders.'}});
+ product('travel','Travel',/\btravel\b/i,'travel','rep sales am',
+  'Books trips with the travel policy shown at booking and connects the trip to its expenses.','Exceptions are caught before checkout.',
+  'Booking and custom travel policies are listed on Free. Phone support at any hour is listed on Plus.',
+  'Are limits set by city, trip length or team?|Do travelers book in Ramp or somewhere else?|Who approves an exception, and when?',
+  'If travelers must keep another booking tool, Ramp says it can still match those charges and receipts.','https://ramp.com/travel');
+ product('accounting','Accounting automation',/\baccounting\b|\berp\b|\bsync\w*|\bnetsuite\b|\bquickbooks\b|\bxero\b|\bintacct\b/i,'recon coding sync close','gl am ctrl',
+  'Suggests accounting categories and sends reviewed transactions to the accounting system.','Less retyping and fewer corrections at month end.',
+  'QuickBooks Online and Xero are listed on Free. NetSuite and Sage Intacct need Plus. Workday and Oracle Fusion need Enterprise.',
+  'Which accounting system and plan do they have?|Which fields are required, and who fills them in?|Which transactions fail to sync, and what is the error?',
+  'It covers activity in Ramp. Statements from other card providers still need their own matching.','https://support.ramp.com/overview-of-ramp-accounting');
+ product('banking','Business banking',/\bbanking\b|\bchecking\b|\binvestment account\b|\btreasury\b/i,'cash','treas vp cfo',
+  'A checking account and an investment account for cash used to pay bills and cards.','Idle cash and upcoming payments can be reviewed together.',
+  'Open to existing Ramp customers through a separate application. The investment account needs at least $5,000.',
+  'Which balances are held in Ramp and which stay elsewhere?|Who can move money between accounts?|Does the cash policy or a lender limit where money can sit?',
+  'It is not a view of every bank account. The investment account is not FDIC insured and can lose value.','https://ramp.com/business-banking');
+ product('receivables','Receivables',/\breceivables?\b/i,'ar','sales ar treas',
+  'Creates customer invoices, follows up on overdue balances and applies incoming payments.','Customer payments are identified and applied sooner.',
+  'Core invoicing works with QuickBooks Online. NetSuite access has a waitlist. Billing schedules and revenue recognition need an add-on.',
+  'Is QuickBooks Online or NetSuite connected?|Were customers, products and open invoices imported?|Which payment methods can customers use?',
+  'US businesses only. A dispute over terms or quality will not be fixed by faster invoicing.','https://support.ramp.com/ramp-ar-overview/',{needs:['accounting']});
+ product('entities','Multi-entity',/\b(?:multi[ -]?entity|entities|subsidiar\w*)\b/i,'entities','store ctrl cfo',
+  'Runs several legal entities in one Ramp account with separate statements and accounting.','Local spending lands in the right entity the first time.',
+  'Listed on Plus. The product page names NetSuite and Sage. Others can use a file export.',
+  'Is every location mapped to an entity?|Does each entity pay from its own bank account?|Which entities are still outside Ramp?',
+  'Several locations inside one legal entity do not need it. It does not replace consolidation in the accounting system.','https://ramp.com/multi-entity',{pairs:{accounting:'Each entity syncs through the accounting connection.'}});
+
+ const usageLabels={using:'In regular use',limited:'In use with gaps',idle:'Has access, not using it',none:'Does not have it'};
+ const blockers={
+  '':['Not known yet','What happened the last time someone tried to use it for this?'],
+  setup:['Setup is unfinished','Which part of the setup was left, and who was going to finish it?'],
+  sync:['Accounting connection','What arrives wrong or late in the accounting system?'],
+  approval:['Approvals or policy','Where does an approval wait, and does that person still need to be involved?'],
+  people:['People were not trained','Who still does this the old way, and what were they told about the new one?'],
+  plan:['Plan or permission','Which step needs a plan or permission the team does not have?'],
+  prefer:['They prefer another tool','What does the other tool do that you would not want to give up?']
+ };
+ const verdicts={fix:'Fix first',raise:'Worth raising',ask:'Ask first',keep:'Keep as is',clear:'Leave alone',no:'Not a fit',quiet:'No signal'};
+ const verdictOrder=Object.keys(verdicts);
+ const usage=id=>company().products?.[id]||{};
+ // Not having a product never counts as a reason. A verdict needs a customer problem and each check below.
+ function fitFor(id){
+  const p=products[id],u=usage(id),st=u.status||'';
+  const said=new Set(mentions(id).map(x=>x.txt));
+  // Naming the product says what they have. On its own it is not a reason to ask about a problem.
+  const rel=routes.filter(r=>r.state!=='unknown'&&p.topics.includes(r.topic.id)&&!(r.state==='clue'&&r.facts.every(f=>said.has(f.txt))));
+  const open=rel.filter(r=>r.state!=='ok'&&r.state!=='ruled');
+  const lead=open.find(r=>r.state==='yes')||open.find(r=>r.state==='ask')||open[0];
+  const sig=JSON.stringify(rel.map(r=>r.sig).sort()),has=!!st&&st!=='none';
+  const decision=u.decision&&u.sig===sig?u.decision:'',changed=!!u.decision&&!decision,missing=[];
+  let verdict,why;
+  if(decision==='no'){verdict='no';why='You decided this would not help. New evidence on the topic reopens the question.'}
+  else if(st==='limited'||has&&lead&&active(lead.state)){verdict='fix';why=st==='idle'?'They already have access and the notes describe a problem it may touch. Learn why it is not used before suggesting anything new.':'They already use this and something is not working. Find the cause before suggesting anything new.'}
+  else if(st==='using'){verdict='keep';why='It is in use and the notes do not report a problem with it.'}
+  else if(!open.length){verdict=rel.length?'clear':'quiet';why=rel.length?'The customer’s process works or the concern was ruled out.':st==='none'?'They do not have it, and that is not a reason to suggest it. Nothing in the notes points to a problem it would solve.':st==='idle'?'Unused access is not a problem by itself. Nothing in the notes points to a need.':'Nothing in the notes points here.'}
+  else{
+   if(!st)missing.push(['status','Check whether they already have it.']);
+   if(lead.state!=='yes')missing.push(['problem','Hear the customer confirm the problem. Record it on the lead.']);
+   if(!u.today)missing.push(['today','Learn how they handle it today.']);
+   if(!u.impact)missing.push(['impact','Learn what it costs them in time, money or decisions.']);
+   for(const n of p.needs)if(!['using','limited'].includes(usage(n).status))missing.push(['needs','Confirm '+products[n].name+' is in use. This product depends on it.']);
+   if(decision!=='yes')missing.push(['decision','Check the plan, country and connections, then decide whether it would improve the result.']);
+   verdict=missing.length?'ask':'raise';
+   why=missing.length?'The notes touch work this product supports. That is a reason to ask, not a reason to sell.':'The customer confirmed the problem, you know what it costs them and you checked that this could improve it.'
+  }
+  return {id,p,u,st,rel,open,lead,sig,decision,changed,missing,verdict,why}
+ }
+ const allFits=()=>Object.keys(products).map(fitFor).sort((a,b)=>verdictOrder.indexOf(a.verdict)-verdictOrder.indexOf(b.verdict));
+ // A mention is shown for review. It never sets a status.
+ function mentions(id){
+  const a=company();
+  return [...(a.sources||[]),...split(a.body).map(txt=>({txt,source:'Account note'}))].filter(x=>/\bRamp(?:['’]s)?\b(?! up\b)/.test(x.txt)&&products[id].rx.test(x.txt))
+ }
+ function fitQuestion(x){
+  const who=x.lead?x.lead.ids[x.lead.main]:x.p.who[0],gap=x.missing[0]?.[0];
+  let q;
+  if(x.verdict==='fix')q=blockers[x.u.blocker||''][1];
+  else if(x.lead&&(gap==='status'||gap==='problem'))q=question(x.lead,x.lead.main);
+  else if(gap==='today')q='How do you handle this today, and what would you want to keep?';
+  else if(gap==='impact')q='What did the last one cost you in time, money or a decision that had to wait?';
+  else if(gap)q='What would have to be true for a change here to be worth the effort?';
+  else if(x.verdict==='raise')q='If we looked at one real example together, how would we know a change had helped?';
+  return q&&{who,q}
+ }
+
  // Build a compact reporting tree or a ranked set of handoff paths.
  function assemble(){
   spec=[];links=[];orig=[];
@@ -1366,7 +1518,8 @@ const D=(()=>{
   }
   steps=spec;nodeKeys=spec.map(z=>z.id)
  }
- const isOrg=()=>mode==='org'||!routes.length;
+ let item='';
+ const isProd=()=>mode==='prod',isOrg=()=>!isProd()&&(mode==='org'||!routes.length);
  function layoutKey(){
    let raw=[...nodeKeys,focus,mode].join('~'),h=0;
    for(const c of raw)h=(31*h+c.charCodeAt(0))|0;
@@ -1398,6 +1551,7 @@ const D=(()=>{
   $('lines').innerHTML=svg
  }
  function createGraph(reset=false){
+  if(isProd())return;
   nodes.forEach(n=>n.remove());positions=layout();
   try{
    if(reset)localStorage.removeItem(layoutKey());
@@ -1436,14 +1590,15 @@ const D=(()=>{
   $('art').innerHTML='<button id="accountBtn" aria-label="Manage companies" title="Manage companies">'+icon('people',23)+'</button>';
   $('art').onclick=accounts;
   const items=routes.map((r,i)=>tselect(r.key,(i+1)+'. '+r.name+' · '+labels[r.state],choice)).join('');
-  let pickList=isOrg()?tselect('*','All '+Object.keys(people).length+' roles',focus)+options(focus):tselect('all',routes.length>3?'Top 3 of '+routes.length+' leads':'All leads ('+routes.length+')',choice)+items;
-  b.innerHTML='<div class="dmenu"><div class="option"><button id="work" aria-pressed="'+(!isOrg())+'">Handoffs</button><button id="org" aria-pressed="'+isOrg()+'">Org chart</button></div>'+
-   '<div class="scope"><select id="scope" aria-label="'+(isOrg()?'Focus on a person':'Choose a lead')+'">'+pickList+'</select></div>'+
+  let pickList=isProd()?Object.values(products).map(p=>tselect(p.id,p.name,item)).join(''):isOrg()?tselect('*','All '+Object.keys(people).length+' roles',focus)+options(focus):tselect('all',routes.length>3?'Top 3 of '+routes.length+' leads':'All leads ('+routes.length+')',choice)+items;
+  b.innerHTML='<div class="dmenu"><div class="option"><button id="work" aria-pressed="'+(!isOrg()&&!isProd())+'">Handoffs</button><button id="org" aria-pressed="'+isOrg()+'">Org chart</button><button id="prods" aria-pressed="'+isProd()+'">Products</button></div>'+
+   '<div class="scope"><select id="scope" aria-label="'+(isProd()?'Choose a product':isOrg()?'Focus on a person':'Choose a lead')+'">'+pickList+'</select></div>'+
    '<button class="dedit" id="dFacts">Edit facts</button></div>'+
    '<div class="dsub"><button class="link" id="accounts">Accounts</button><button class="link" id="importNow">Import a file</button><button class="link" id="brief">'+icon('order',16)+' Call plan</button></div>';
   $('work').onclick=()=>{if(no){editFacts();return}mode='work';group=0;choice='all';render()};
   $('org').onclick=()=>{mode='org';focus='cfo';render()};
-  $('scope').onchange=e=>{if(isOrg()){focus=e.target.value;mode='org'}else{choice=e.target.value;group=0}render()};
+  $('prods').onclick=()=>openProduct();
+  $('scope').onchange=e=>{if(isProd()){openProduct(e.target.value);return}if(isOrg()){focus=e.target.value;mode='org'}else{choice=e.target.value;group=0}render()};
   $('dFacts').onclick=()=>editFacts();$('accounts').onclick=accounts;$('brief').onclick=brief;$('importNow').onclick=()=>editFacts(true);
   $('tip').innerHTML=counts();
   $('foot').innerHTML='<div class="dflex"><span>'+(isOrg()?'Example reporting lines. Select a role to edit.':'Arrows show possible handoffs. Select a box to investigate.')+'</span>'+
@@ -1453,8 +1608,10 @@ const D=(()=>{
  function render(keepKey='',personId=''){
   parse();if(choice!=='all'&&!routes.some(r=>r.key===choice))choice='all';
   if(group*3>=routes.length)group=0;
-  if(!routes.length){mode='org';if(reports.length&&focus==='cfo')focus=reports[0].who}
-  top();assemble();
+  if(!routes.length&&!isProd()){mode='org';if(reports.length&&focus==='cfo')focus=reports[0].who}
+  if(isProd()&&!products[item])item=allFits()[0].id;
+  $('lab').hidden=$('tools').hidden=isProd();$('products').hidden=!isProd();
+  top();if(isProd()){showProducts();return}assemble();
   let at=spec.findIndex(n=>personId?n.person===personId&&(!keepKey||n.r?.key===keepKey):isOrg()?n.person===focus:n.r.key===keepKey&&n.j===n.r.main);
   selected=at>=0?at:isOrg()?0:Math.max(0,spec.findIndex(n=>n.j===n.r.main));
   createGraph();pick(selected,true)
@@ -1470,6 +1627,7 @@ const D=(()=>{
  }
  function toMap(){if(innerWidth<=800)window.scrollTo(0,0)}
  function nextRoute(d){
+  if(isProd()){const ids=allFits().map(x=>x.id);openProduct(ids[(ids.indexOf(item)+d+ids.length)%ids.length]);return}
   let s=spec[selected];
   if(isOrg()){pick((selected+d+spec.length)%spec.length);return}
   const pos=routes.indexOf(s.r),n=(pos+d+routes.length)%routes.length;
@@ -1560,13 +1718,14 @@ const D=(()=>{
   }
   if(r.state!=='unknown')h+='<div class="dactions">'+button('outcome','Record answer','primary')+button('reassign2','Edit mapping')+'</div>';
   if(m.note)h+=factBlock({source:'Your follow up',txt:m.note});
-  if(t.fit&&r.state!=='ok'&&r.state!=='ruled')h+=section('Possible Ramp fit','<p>'+esc(t.fit)+'. Confirm the current setup and business impact first.</p>');
+  const linked=allFits().filter(x=>x.p.topics.includes(t.id));
+  if(r.state!=='unknown'&&r.state!=='ok'&&r.state!=='ruled'&&(t.fit||linked.length))h+=section('Related Ramp products',(t.fit?'<p>'+esc(t.fit)+'.</p>':'')+(linked.length?'<div class="dlist">'+linked.map(x=>'<button data-product="'+x.id+'"><span>'+esc(x.p.name)+'<small class="under">'+esc(usageLabels[x.st]||'Not checked yet')+'</small></span>'+fitTag(x.verdict)+'</button>').join('')+'</div>':'')+'<p>Confirm the current setup and business impact first.</p>');
   if(r.state!=='unknown')h+=section('Next step','<p>'+esc(planFor(r))+'</p>')+button('viewPerson','Show '+p.compact+' in org chart');
   return h
  }
  function bind(id,fn){if($(id))$(id).onclick=fn}
  function pick(i,keep=false){
-  if(!spec[i])return;selected=i;let s=spec[i],n=$('notes');
+  if(isProd()||!spec[i])return;selected=i;let s=spec[i],n=$('notes');
   nodes.forEach((el,j)=>{pressed(el,j===i);el.classList.toggle('inrow',!!s.r&&spec[j].r===s.r)});
   drawLines();if(!keep)reveal(i);
   n.innerHTML=isOrg()?rolePanel(s):workPanel(s);n.scrollTop=0;
@@ -1577,6 +1736,7 @@ const D=(()=>{
   bind('reassign',()=>routeDialog(s.r));bind('reassign2',()=>routeDialog(s.r));
   bind('customerRole',()=>openPeople(s.person));bind('outcome',()=>record(s.r));bind('returnFacts',()=>editFacts());
   n.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>follow(routes[+b.dataset.route]));
+  n.querySelectorAll('[data-product]').forEach(b=>b.onclick=()=>openProduct(b.dataset.product));
   n.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>jump(b.dataset.kid))
  }
  function jump(id){focus=id;mode='org';render('',id);toMap()}
@@ -1644,6 +1804,80 @@ const D=(()=>{
   dialog.querySelectorAll('[data-sample]').forEach(el=>el.onclick=()=>{const ex=examples[+el.dataset.sample];let a=data.accounts.find(b=>b.sample&&b.body===ex[1]);if(!a){a=makeAccount(...ex,true);data.accounts.push(a)}switchTo(a)});
   bind('addCo',()=>editFacts(false,false,true));bind('editCo',()=>editFacts());
   bind('forget',()=>{data.accounts=data.accounts.filter(a=>a.uid!==data.active);if(!data.accounts.length)data.accounts.push(makeAccount(...examples[0],true));switchTo(data.accounts[0])})
+ }
+
+ const fitTag=v=>'<span class="state fit '+v+'">'+esc(verdicts[v])+'</span>';
+ function openProduct(id){if(id)item=id;mode='prod';render();if(id&&innerWidth<=800)document.querySelector('aside').scrollIntoView({block:'start'})}
+ function showProducts(){
+  const fits=allFits(),known=fits.filter(x=>x.st),has=known.filter(x=>x.st!=='none');
+  let h='<div class="phead"><div><h2>What they have and what could help</h2><p>'+(known.length?has.length+' in their Ramp account · '+(known.length-has.length)+' they do not have · '+(fits.length-known.length)+' not checked':'Nothing recorded yet. Start with what the account record shows.')+'</p></div>'+button('fillProducts','Record products','primary')+'</div>';
+  if(memoryOnly)h+='<p class="notice">Browser storage is full or unavailable. Changes last until this page closes.</p>';
+  for(const v of verdictOrder){
+   const list=fits.filter(x=>x.verdict===v);if(!list.length)continue;
+   h+='<h3>'+esc(verdicts[v])+'</h3><div class="pgrid">'+list.map(x=>'<button class="pcard '+v+'" data-product="'+x.id+'" aria-pressed="'+(x.id===item)+'"><b>'+esc(x.p.name)+'</b><small>'+esc(usageLabels[x.st]||'Not checked yet')+'</small></button>').join('')+'</div>'
+  }
+  const box=$('products'),keep=box.scrollTop;box.innerHTML=h;box.scrollTop=keep;
+  box.querySelectorAll('[data-product]').forEach(b=>b.onclick=()=>{const id=b.dataset.product;openProduct(id);box.querySelector('[data-product="'+id+'"]').focus({preventScroll:true})});
+  bind('fillProducts',fillProducts);
+  const x=fitFor(item),n=$('notes');n.innerHTML=productPanel(x);n.scrollTop=0;
+  bind('editProduct',()=>productForm(x.id));
+  n.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>follow(routes[+b.dataset.route]));
+  $('next').textContent='Next product';$('prev').textContent='Call plan';$('prev').disabled=false;
+  $('mobileCount').textContent=(fits.findIndex(y=>y.id===x.id)+1)+' of '+fits.length
+ }
+ function productPanel(x){
+  const {p,u}=x,ask=fitQuestion(x),seen=x.st?[]:mentions(x.id);
+  let h=line('<span class="caption">Ramp product</span>',fitTag(x.verdict))+'<h2>'+esc(p.name)+'</h2><p>'+esc(p.does)+'</p>';
+  h+='<div class="lineage"><small>What the customer has</small><div>'+esc(usageLabels[x.st]||'Not checked yet')+'</div>'+(x.st?'<small>Source: '+esc(u.source||'not recorded')+'</small>':'')+((x.st==='limited'||x.st==='idle')?'<small>In the way: '+esc(blockers[u.blocker||''][0].toLowerCase())+'</small>':'')+'</div>';
+  if(seen.length)h+='<h3>Your notes mention it</h3>'+seen.slice(0,2).map(factBlock).join('')+'<p>Confirm the status and record it. A mention alone does not set it.</p>';
+  if(x.changed)h+='<p class="notice">The evidence changed since you decided about this product. Check your decision again.</p>';
+  h+='<div class="dhyp"><h3>'+esc(verdicts[x.verdict])+'</h3><p>'+esc(x.why)+'</p></div>';
+  if(x.decision&&u.reason)h+=factBlock({source:'Your reason',txt:u.reason});
+  if(x.missing.length)h+='<h3>Before you suggest it</h3><ul class="gaps">'+x.missing.map(m=>'<li>'+esc(m[1])+'</li>').join('')+'</ul>';
+  if(ask)h+='<div class="prompt"><h3>'+icon('chat')+' Ask the '+esc(get(ask.who).title)+'</h3><p>“'+esc(ask.q)+'”</p></div>';
+  h+='<div class="dactions">'+button('editProduct','Update this product','primary')+'</div>';
+  if(x.rel.length)h+=section('Evidence from your notes ('+x.rel.length+')',x.rel.map(r=>factBlock(signal(r))+'<div class="dlist"><button data-route="'+routes.indexOf(r)+'">'+esc(r.name)+tag(r.state)+'</button></div>').join(''),true);
+  if(u.today)h+=factBlock({source:'How they handle it today',txt:u.today});
+  if(u.impact)h+=factBlock({source:'What it costs them',txt:u.impact});
+  h+=section('Check the setup','<ul class="gaps">'+p.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>',x.verdict==='fix');
+  h+=section('When it would not help',(x.lead?'<p>'+esc(x.lead.topic.disprove)+'</p>':'')+'<p>'+esc(p.limits)+'</p>');
+  h+=section('Who it could help','<p>'+esc(p.who.map(k=>get(k).title).join(', '))+'</p><p>'+esc(p.outcome)+'</p>');
+  const links=[...p.needs.map(k=>[k,'Required. This product depends on it.']),...Object.entries(p.pairs)];
+  h+=section('Plan and connections','<p>'+esc(p.plan)+'</p>'+links.map(([k,why])=>'<p><b>'+esc(products[k].name)+'</b> · '+esc(usageLabels[usage(k).status]||'Not checked yet')+'<br>'+esc(why)+'</p>').join('')+'<p class="small">Read in '+LINEUP+'. Plans change, so confirm before a call. <a href="'+p.url+'" target="_blank" rel="noopener noreferrer">Ramp’s page</a></p>');
+  return h
+ }
+ const statusOptions=now=>tselect('','Not checked yet',now||'')+Object.entries(usageLabels).map(([k,v])=>tselect(k,v,now)).join('');
+ function setProduct(id,patch){const a=company();a.products={...(a.products||{}),[id]:{...usage(id),...patch,demo:false}}}
+ function fillProducts(){
+  modal('Record products','<p>Use the account record or something the customer told you. Leave the rest as not checked.</p>'+
+   field('Where does this come from?','pFrom','',0,'For example, account record on December 12')+
+   '<div class="pfill">'+Object.values(products).map(p=>dropdown(p.name,'ps_'+p.id,statusOptions(usage(p.id).status))).join('')+'</div>'+
+   '<div class="dactions actionEnd">'+button('savePs','Save products','primary')+'</div>');
+  bind('savePs',()=>{
+   const from=$('pFrom').value.trim(),changes=Object.keys(products).map(id=>[id,$('ps_'+id).value]).filter(([id,v])=>v!==(usage(id).status||''));
+   if(changes.some(([,v])=>v)&&!from)return error('Say where this comes from so you can trust it later.');
+   for(const [id,status] of changes)setProduct(id,{status,source:status?from:'',blocker:''});
+   commit(()=>openProduct())
+  })
+ }
+ function productForm(id){
+  const x=fitFor(id),u=x.u;
+  modal(x.p.name,dropdown('What does the customer have?','pStatus',statusOptions(x.st))+
+   '<div id="pKnown">'+field('Where does this come from?','pSource',u.source||'',0,'For example, account record on December 12')+'</div>'+
+   '<div id="pStuck">'+dropdown('What is in the way?','pBlock',Object.entries(blockers).map(([k,v])=>tselect(k,v[0],u.blocker||'')).join(''))+'</div>'+
+   '<div id="pNew">'+field('How do they handle it today?','pToday',u.today||'',2,'What the customer told you, including what works')+field('What does it cost them?','pImpact',u.impact||'',2,'Time, money or a decision that waited')+'</div>'+
+   dropdown('Would this product help?','pDecision',tselect('','Not decided yet',x.decision)+tselect('yes','Yes, I checked the plan and setup',x.decision)+tselect('no','No, it is not a fit',x.decision))+
+   field('Why?','pReason',u.reason||'',2,'What you checked, or why it would not help')+
+   '<p class="small">Saying yes does not make it worth raising. The customer also has to confirm the problem on the lead.</p><div class="dactions actionEnd">'+button('saveP','Save','primary')+'</div>');
+  const sync=()=>{const v=$('pStatus').value;$('pKnown').hidden=!v;$('pStuck').hidden=!['limited','idle'].includes(v);$('pNew').hidden=!!v&&v!=='none'};
+  $('pStatus').onchange=sync;sync();
+  bind('saveP',()=>{
+   const val=k=>$(k).value.trim(),status=val('pStatus'),decision=val('pDecision'),reason=val('pReason');
+   if(status&&!val('pSource'))return error('Say where this comes from so you can trust it later.');
+   if(decision&&!reason)return error('Write down why, so the decision can be checked later.');
+   setProduct(id,{status,source:status?val('pSource'):'',blocker:['limited','idle'].includes(status)?val('pBlock'):'',today:val('pToday'),impact:val('pImpact'),decision,reason,sig:x.sig});
+   commit(()=>openProduct(id))
+  })
  }
 
  // File extraction is local. Documents never become executable content.
@@ -1777,6 +2011,7 @@ const D=(()=>{
    const a=create?makeAccount(name,body):company();
    if(create){data.accounts.push(a);data.active=a.uid}
    a.sample=!!(a.sample&&a.name===name&&a.body===body&&!sources.length&&!assume);
+   if(!a.sample)a.products=Object.fromEntries(Object.entries(a.products||{}).filter(([,u])=>!u.demo));
    Object.assign(a,{name,body,sources,assume});
    const currentNotes=new Set([...split(body),...split(assume),...sources.map(s=>s.txt)]);
    a.assign=Object.fromEntries(Object.entries(a.assign).filter(([txt])=>currentNotes.has(txt)));
@@ -1799,6 +2034,20 @@ const D=(()=>{
   }
   plan.push('Connect the teams','Senior Accounting Manager  Could you show me what your team had to correct last time?','VP of Finance  What changed for you while that was being worked out?','How often does that happen? What did it cost in time or missed opportunities?','');
   if(cleared.length)plan.push('Working well or ruled out',cleared.map(r=>r.name).join(', '),'');
+  const fits=allFits(),named=x=>x.p.name+' ('+(usageLabels[x.st]||'not checked yet').toLowerCase()+(x.st?', '+(x.u.source||'source not recorded'):'')+')';
+  const inUse=fits.filter(x=>x.st&&x.st!=='none'),talk=fits.filter(x=>['fix','raise','ask'].includes(x.verdict));
+  if(inUse.length||talk.length){
+   plan.push('Ramp products','Bring these up only after the customer has described the problem.');
+   if(inUse.length)plan.push('Already in their account. '+inUse.map(named).join(', '));
+   for(const x of talk){
+    const ask=fitQuestion(x);plan.push('',verdicts[x.verdict]+'. '+named(x),x.why);
+    if(x.lead)plan.push('Related lead. '+x.lead.name+' · '+labels[x.lead.state]);
+    if(x.verdict==='fix')plan.push('Check the setup. '+x.p.checks.join(' '));
+    if(x.missing.length)plan.push('Still to learn. '+x.missing.map(m=>m[1]).join(' '));
+    if(ask&&x.verdict!=='ask')plan.push(get(ask.who).title+'  '+ask.q)
+   }
+   plan.push('')
+  }
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const txt=plan.join('\n');
   modal('Call plan','<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+'</div><pre id="dPlan">'+esc(txt)+'</pre>');
@@ -1806,7 +2055,7 @@ const D=(()=>{
   bind('savePlan',()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));link.download='Call_plan.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)})
  }
  $('discover').onclick=showCompany;
- return {showCompany,drawLines,pick,layoutKey,createGraph,render,prev:()=>isOrg()?nextRoute(-1):brief(),next:()=>isOrg()||routes.length>1?nextRoute(1):editFacts(false,true)}
+ return {showCompany,drawLines,pick,layoutKey,createGraph,render,prev:()=>isOrg()?nextRoute(-1):brief(),next:()=>isProd()||isOrg()||routes.length>1?nextRoute(1):editFacts(false,true)}
 })();
 D.showCompany();
 
