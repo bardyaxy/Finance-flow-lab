@@ -2647,7 +2647,7 @@ const D=(()=>{
  function readCase(raw,count){
   const order=Object.keys(stages),given=listOf(raw?.people).slice(0,count);
   const facts=given.flatMap((p,who)=>listOf(p?.facts).map(x=>({who,kind:Object.hasOwn(stages,x?.kind)?x.kind:'process',text:oneLine(x?.text,320),earn:oneLine(x?.earn,200).replace(/[.?]$/,'')})).filter(x=>x.text).slice(0,8)).sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind));
-  const opening=listOf(raw?.opening).map(x=>({me:false,who:x?.who===2&&count>1?1:0,t:oneLine(x?.say,320)})).filter(x=>x.t).slice(0,count);
+  const opening=(typeof raw?.opening==='string'?[{who:1,say:raw.opening}]:listOf(raw?.opening)).map(x=>({me:false,who:Number(x?.who)===2&&count>1?1:0,t:oneLine(x?.say,320)})).filter(x=>x.t).slice(0,count);
   if(!opening.length||facts.length<3||given.length<count||given.some((_,i)=>!facts.some(f=>f.who===i)))throw {code:'invalid_json'};
   return {opening,people:given.map(p=>({surface:oneLine(p.surface,320),remark:oneLine(p.remark,320),pushback:oneLine(p.pushback,320)})),facts,unknown:listOf(raw.unknown).map(x=>({what:oneLine(x?.what,220),who:oneLine(x?.who,60)})).filter(x=>x.what&&x.who).slice(0,3),fit:raw.fit===true,why:oneLine(raw.why,320)}
  }
@@ -2776,46 +2776,55 @@ const D=(()=>{
  // Practice screens.
  const barred=e=>/^(?:not_granted|sampling_disabled|not_declared|capability_)/.test(e?.code);
  const callTrouble=e=>e?.code==='refused'?'Claude declined to continue this call. Try different words, or start a new call.':e?.code==='prompt_too_large'?'This account has too much text for a practice call. Remove some excerpts, then try again.':trouble(e);
+ let lastTry=null;
  function practiceCall(leadKey=''){
-  // Without Claude the scripted customers are still there to practice on.
   if(!askClaude){
-   if(askClaude===null){dialog.close();openPeople();return}
-   modal('Practice a call','<p>'+esc(trouble(noClaude))+'</p><p>You can still practice on the sample customers.</p>'+button('samples','Open the sample customers','primary'));
+   if(window.claude&&askClaude===null){
+    // Claude arrives a moment after the page. Open the form as soon as it does.
+    modal('Practice a call','<p id="readProgress" role="status">Connecting to Claude…</p>');
+    const serial=ticket;claudeReady.then(()=>{if(ticket===serial&&dialog.open)practiceCall(leadKey)});return
+   }
+   // Without Claude the scripted customers are still there to practice on.
+   modal('Practice a call','<p>'+esc(window.claude?trouble(noClaude):'A live call can’t start here. Claude plays your customer, and this public version runs without Claude. If you have the private copy, open it on claude.ai while signed in and start the call there.')+'</p><p>You can still practice on the sample customers. Their answers are scripted.</p>'+button('samples','Open the sample customers','primary'));
    bind('samples',()=>{dialog.close();openPeople()});return
   }
   const open=routes.filter(r=>!['unknown','ok','ruled'].includes(r.state)),chosen=open.find(r=>r.key===leadKey);
-  const first=[...new Set((chosen?[chosen.ids[chosen.main],...chosen.ids]:open.map(r=>r.ids[r.main])).filter(id=>people[id]))].slice(0,4),pickOne=first[0]||(people.cfo?'cfo':Object.keys(people)[0]),mate=['vp','am','cfo'].map(k=>seat(k)).find(id=>id&&id!==pickOne)||'',everyone=Object.values(people).sort((a,b)=>a.title.localeCompare(b.title));
+  // After a call that failed to start, the form comes back as it was.
+  const kept=lastTry?.uid===data.active&&lastTry.lead===leadKey&&[lastTry.who,lastTry.mate||lastTry.who].every(id=>people[id])?lastTry:null;
+  const first=[...new Set((chosen?[chosen.ids[chosen.main],...chosen.ids]:open.map(r=>r.ids[r.main])).filter(id=>people[id]))].slice(0,4),pickOne=kept?.who||first[0]||(people.cfo?'cfo':Object.keys(people)[0]),mate=kept?kept.mate:['vp','am','cfo'].map(k=>seat(k)).find(id=>id&&id!==pickOne)||'',everyone=Object.values(people).sort((a,b)=>a.title.localeCompare(b.title));
   const rest=Object.values(people).filter(p=>!first.includes(p.id)).sort((a,b)=>a.title.localeCompare(b.title));
   const past=calls().filter(s=>s.turns.some(t=>t.me)),when=s=>new Date(s.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  modal('Practice a call','<p>Claude plays your customers at '+esc(company().name)+'. Each person knows only their own part, and won’t tell you what matters unless you ask well. Afterward you see what you missed and what to ask instead.</p>'+
+  modal('Practice a call','<p>Claude plays your customers at '+esc(company().name)+'. Each person knows only their own part, and won’t tell you what matters unless you ask well. Afterward you see what you missed and what to ask instead. You type and they answer in writing.</p>'+
    dropdown('Who are you calling?','pWho',(first.length?'<optgroup label="Closest to your open topics">'+first.map(id=>tselect(id,called(get(id)),pickOne)).join('')+'</optgroup>':'')+'<optgroup label="Everyone else">'+rest.map(p=>tselect(p.id,called(p),pickOne)).join('')+'</optgroup>')+
    dropdown('Who else is on the call?','pMate',tselect('','Nobody else',mate)+everyone.map(p=>tselect(p.id,called(p),mate)).join(''))+
    dropdown('What do you want to understand?','pLead',tselect('','Whatever matters most to them',leadKey)+open.map(r=>tselect(r.key,r.name,leadKey)).join(''))+
-   dropdown('What are they like?','pStyle',Object.entries(styles).map(([k,x])=>tselect(k,x[0],past[0]?.style||'open')).join(''))+
-   dropdown('How long do you have?','pTime',[25,15,10].map(n=>tselect(String(n),n+' minutes',String(past[0]?.limit||25))).join(''))+
-   field('What kind of call is it?','pAbout',past[0]?.about||'This is our first meeting. They have used Ramp for about three months.',2)+
+   dropdown('What are they like?','pStyle',Object.entries(styles).map(([k,x])=>tselect(k,x[0],kept?.style||past[0]?.style||'open')).join(''))+
+   dropdown('How long do you have?','pTime',[25,15,10].map(n=>tselect(String(n),n+' minutes',String(kept?.limit||past[0]?.limit||25))).join(''))+
+   field('What kind of call is it?','pAbout',kept?.about??past[0]?.about??'This is our first meeting. They have used Ramp for about three months.',2)+
    '<p class="small">The problem you expect may not be there. What they say is made up for practice, so it never goes into your notes or map. Your notes and the team on this account are sent to Claude, and it counts toward your Claude usage.</p>'+
    '<div class="dactions actionEnd">'+button('startCall','Start the call','primary')+'</div>'+
    (past.length?'<h3>Earlier practice</h3><div class="dlist">'+past.map((s,i)=>'<button data-call="'+i+'"><span>'+esc(both(s.team))+'<small class="under">'+esc((s.topic||'Open topic')+' · '+when(s))+'</small></span><small>'+(s.coach?'Learned '+s.coach.facts.filter(f=>f.heard==='full').length+' of '+s.case.facts.length:'Continue')+'</small></button>').join('')+'</div>':''));
-  bind('startCall',()=>{const lead=open.find(r=>r.key===$('pLead').value);const ids=[$('pWho').value,$('pMate').value].filter(Boolean);if(ids[0]===ids[1])return error('Choose two different people.');setUp(ids,lead,$('pStyle').value,{limit:+$('pTime').value,about:$('pAbout').value.trim().slice(0,600)})});
+  bind('startCall',()=>{const lead=open.find(r=>r.key===$('pLead').value);const ids=[$('pWho').value,$('pMate').value].filter(Boolean);if(ids[0]===ids[1])return error('Choose two different people.');lastTry={uid:data.active,who:ids[0],mate:ids[1]||'',lead:lead?.key||'',style:$('pStyle').value,limit:+$('pTime').value,about:$('pAbout').value};setUp(ids,lead,$('pStyle').value,{limit:+$('pTime').value,about:$('pAbout').value.trim().slice(0,600)})});
   dialog.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{const s=past[+b.dataset.call];s.coach?coaching(s):talk(s)})
  }
- // Run one request with a way to stop it. Closing the window stops it too.
- async function wait(heading,text,stopTo,work){
-  modal(heading,'<p id="readProgress" role="status">'+esc(text)+'</p><div class="dactions">'+button('stopReading','Stop')+'</div>');
-  const serial=ticket,alive=()=>ticket===serial&&dialog.open,ctl=new AbortController(),stop=halt=()=>ctl.abort();
-  bind('stopReading',()=>{stop();stopTo()});
-  try{const done=await work(ctl.signal);if(alive())done()}
+ // Run one request with a way to stop it. Closing the window stops it too. A failure stays on screen until it is answered.
+ async function wait(heading,text,later,backTo,work){
+  modal(heading,'<p id="readProgress" role="status">'+esc(text)+'</p><p class="small">If Claude asks for permission, choose Allow. Nothing starts until you do. <span id="waited"></span></p><div class="dactions">'+button('stopReading','Stop')+'</div>');
+  const serial=ticket,alive=()=>ticket===serial&&dialog.open,ctl=new AbortController(),stop=halt=()=>ctl.abort(),from=Date.now();
+  const clock=setInterval(()=>{if(alive())$('waited').textContent='Waiting for '+Math.round((Date.now()-from)/1000)+' seconds.'},1000);
+  bind('stopReading',()=>{stop();backTo()});
+  try{const done=await work({signal:ctl.signal,onText:()=>{if(alive()&&$('readProgress').textContent!==later)$('readProgress').textContent=later}});if(alive())done()}
   catch(e){
    if(!alive())return;
-   if(barred(e)){askClaude=false;noClaude=e;$('claudeGuide').hidden=true;top();modal(heading,'<p>'+esc(trouble(e))+'</p>');return}
-   stopTo();error(callTrouble(e))
-  }finally{if(halt===stop)halt=null}
+   if(barred(e)){askClaude=false;noClaude=e;$('claudeGuide').hidden=true;top();modal(heading,'<p>'+esc(e.code==='not_granted'?'The call needs your permission to use Claude, and it was declined. Reload this page, start again, and choose Allow when Claude asks.':trouble(e))+'</p>');return}
+   modal(heading,'<p>It didn’t work this time.</p><div class="dactions">'+button('tryAgain','Try again','primary')+button('goBack','Go back')+'</div>');
+   error(callTrouble(e));bind('tryAgain',()=>wait(heading,text,later,backTo,work));bind('goBack',backTo)
+  }finally{clearInterval(clock);if(halt===stop)halt=null}
  }
  function setUp(ids,lead,style,plan,before=null){
   const x=Math.random(),twist=x<.5?'real':x<.8?'other':'fine',key=lead?.key||'',team=ids.map(id=>{const {title,team,job,care,name}=get(id);return {id,title,team,job,care,...(name&&{name})}});
-  wait('Calling '+bothCalled(team),'Getting them on the line. This takes up to a minute…',()=>before?coaching(before):practiceCall(key),async signal=>{
-   const c=readCase(await askClaude.json(casePrompt(ids,lead,style,twist,plan.about,before),{modelTier:'complex',signal,cache:false}),ids.length);
+  wait('Calling '+bothCalled(team),'Getting them on the line. This can take a minute or two…','They’re picking up…',()=>before?coaching(before):practiceCall(key),async opts=>{
+   const c=readCase(await askClaude.json(casePrompt(ids,lead,style,twist,plan.about,before),{...opts,cache:false}),ids.length);
    return ()=>startCall({team,topic:lead?.name||before?.topic||'',lead:key||before?.lead||'',style,...plan,case:c,before})
   })
  }
@@ -2857,8 +2866,8 @@ const D=(()=>{
   draw();if(matchMedia('(pointer:fine)').matches)say.focus()
  }
  function coachCall(s){
-  wait('Looking back at the call','Reading what was said and what was missed. This takes up to a minute…',()=>talk(s),async signal=>{
-   const c=readCoach(await askClaude.json(coachPrompt(s),{modelTier:'complex',signal,cache:false}),s);
+  wait('Looking back at the call','Reading what was said and what was missed. This can take a minute or two…','Writing your coaching…',()=>talk(s),async opts=>{
+   const c=readCoach(await askClaude.json(coachPrompt(s),{...opts,modelTier:'complex',cache:false}),s);
    return ()=>{s.coach=c;keepCall(s);coaching(s)}
   })
  }
@@ -3387,7 +3396,7 @@ const D=(()=>{
  $('discover').onclick=showCompany;
  // These exist only inside Claude. They arrive after the page has started, or not at all.
  let askClaude=null,noClaude={code:'capability_disabled'},saveFile=null;
- window.claude?.use?.('sample').catch(()=>null).then(f=>{askClaude=f||false;$('claudeGuide').hidden=!f;if(!$('discoveryBar').hidden)top()});
+ const claudeReady=Promise.resolve(window.claude?.use?.('sample')).catch(()=>null).then(f=>{if(!window.claude)return;askClaude=f||false;$('claudeGuide').hidden=!f;if(!$('discoveryBar').hidden)top()});
  window.claude?.use?.('downloads').then(f=>{saveFile=f}).catch(()=>{});
  // A new version reloads the page there. Put back the form that was open and what was typed in it.
  const openers={practice:id=>{const s=calls().find(x=>x.id===id);if(s)talk(s)},role:roleForm,product:productForm,products:fillProducts,facts:(create,picked,team)=>editFacts(false,false,create,false,picked,team),record:key=>{const r=routes.find(x=>x.key===key);if(r)record(r)},funnel:(key,kept={})=>{const r=routes.find(x=>x.key===key);if(r)funnel(r,kept.at,kept.frame,kept)}};
