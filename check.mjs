@@ -674,5 +674,40 @@ const key=props=>context.answer(props,()=>({notes:[{n:1,about:['recon'],tone:'pr
 assert.equal(key(named),key({...named,team:{names:{vp:' '}}}));
 // Import offers the lines that say who is who.
 assert.equal(context.extract(['We chase receipts every month. Our card is Amex.','Dana Lee is VP of Finance at Fernway Goods.']).picks[0].people,true);}
-console.log('Passed account, name, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
+// Live call. Taps choose the next question and never become the customer's words.
+{const body='Accounting matches card statements by hand every Friday. We chase missing receipts. Supplier invoices arrive late.',who=['vp','am'];
+runInNewContext(model+take('function saveAnswers(',' // One set of answers, seen three ways.')+';const icon=()=>"";globalThis.live=(props,moves,seconds=0,extra={})=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();const c={id:"c",at:1,minutes:25,who:props.meeting.who,moves,...extra},n=liveNext(c);return {n,nudge:liveNudge(c,n,seconds),plan:livePlan(),touched:liveTouched(c),routes}};globalThis.record=live=>{company().live=live;return liveCalls()};globalThis.asks=stageAsk;globalThis.write=(props,key,x)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();saveAnswers(routes.find(r=>r.key===key),x);parse();return routes.find(r=>r.key===key)}',context.liveBox={});
+const box=context.liveBox,props={body,meeting:{who,minutes:25}},go=(moves,s,e)=>box.live(props,moves,s,e),keys=go([]).plan.keys,key=keys[0],start={do:'topic',key};
+assert.equal(go([]).n.phase,'open');assert.equal(keys.length,3);
+let x=go([start]).n;assert.equal(x.layer,'problem');assert.equal(x.who,'am');const first=x.q;
+const tap=(did,x)=>({do:did,key,layer:x.layer,who:x.who});
+// Vague stays on the layer with new words, and gives up after a few tries without calling it covered.
+let moves=[start],said=new Set([first]);
+for(let i=0;i<2;i++){moves=[...moves,tap('vague',go(moves).n)];x=go(moves).n;assert.equal(x.layer,'problem');assert.ok(!said.has(x.q));said.add(x.q)}
+x=go([...moves,tap('vague',x)]).n;assert.equal(x.layer,'cause');assert.equal(x.s.tapped[key].problem,'part');
+// Got it goes deeper, a layer they covered unasked is skipped, and a second tap goes back to it.
+moves=[start,tap('got',go([start]).n)];assert.equal(go(moves).n.layer,'cause');
+moves.push({do:'mark',key,layer:'cause',on:true});assert.equal(go(moves).n.layer,'size');
+assert.equal(go([...moves,{do:'mark',key,layer:'problem',on:false}]).n.layer,'problem');
+// Two answers from one person bring up the other, who gets a question of their own.
+moves.push(tap('got',go(moves).n));x=go(moves);assert.equal(x.nudge.who,'vp');x=go([...moves,{do:'ask',key,who:'vp'}]).n;assert.equal(x.who,'vp');assert.equal(x.layer,'impact');
+assert.equal(go([...moves,{do:'ask',key,who:'vp'},tap('got',x)]).nudge,null);
+// All seven layers lead to a check, then to a next step.
+let all=[start];for(let i=0;i<7;i++)all.push(tap('got',go(all).n));assert.equal(go(all).n.phase,'check');
+assert.equal(go([...all,{do:'worth',key,yes:true}]).n.phase,'close');assert.equal(go([...all,{do:'worth',key,yes:false,to:keys[1]}]).n.r.key,keys[1]);
+// Not a problem moves on, and does not come back to it.
+x=go([start,{do:'no',key,to:keys[1]}]);assert.equal(x.n.r.key,keys[1]);assert.notEqual(x.n.later,key);assert.ok(x.touched[0].out);
+// The clock wins over the other nudge, and is quiet when no length was set.
+assert.equal(go(moves,22*60).nudge.do,'close');assert.match(go(moves,26*60).nudge.text,/^Time is up/);assert.equal(go(moves,26*60,{minutes:0}).nudge.do,'ask');
+// Nothing tapped changes the account. A topic outside the notes works too.
+assert.ok(go(all).routes.every(r=>r.state!=='yes'&&!Object.keys(r.memo).length));
+for(const k of ['cash','new','gone'])assert.ok(go([{do:'topic',key:k}]).n.q);
+assert.ok(box.live({body:'',meeting:{who:[]}},[],0).n.q);assert.equal(box.live({body,meeting:{who:['vp']}},[start]).n.who,'vp');
+// Written answers count, and a note that ruled a topic out needs its own tick.
+assert.equal(box.write(props,key,{pain:{problem:'It takes all Friday.'},dig:{},yes:false}).state,'ask');assert.equal(box.write(props,key,{pain:{problem:'It takes all Friday.'},dig:{},yes:true}).state,'yes');
+assert.equal(box.write(props,key,{pain:{},dig:{},yes:false,ruled:true,note:'It takes ten minutes.'}).state,'ruled');
+// A damaged record is skipped.
+assert.equal(box.record([null,7,{id:'a'},{id:'b',at:1,moves:[null,{do:'x'},{do:'got',key:'recon',layer:'__proto__'},{do:'topic',key:'recon'}]}])[0].moves.length,1);
+}
+console.log('Passed live call, account, name, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
 
