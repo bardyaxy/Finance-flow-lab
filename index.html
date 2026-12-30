@@ -162,6 +162,9 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 #roles .turn{border-color:#d3e0f2}
 #roles>h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.065em;color:#51647e;margin-bottom:11px}
 @media(max-width:600px){#directory{grid-template-columns:1fr}dialog{padding:20px}}
+.node.tree{width:110px;height:78px;padding:9px;align-items:center;text-align:center}
+.tree .lead{justify-content:center;gap:6px;margin-bottom:6px}.tree .index{font-size:.8rem}.tree .grip,.tree small{display:none}.tree b{font-size:.99rem}
+@media(max-width:800px){html{overflow-y:scroll}.tab1 #scene{height:355px}}
 </style>
 </head>
 <body>
@@ -684,12 +687,17 @@ function initialLayout(){
  const w=scene.clientWidth,h=scene.clientHeight;
  small=w<508;
  W=innerWidth<=1120?180:206;H=W===180?92:112;
+ if(tab===1&&small){
+  W=110;H=78;
+  const dx=123,dy=118;
+  return [[0,0],[dx,0],[2*dx,0],[dx,dy],[.30*dx,2*dy],[1.70*dx,2*dy]].map(([x,y])=>({x,y}))
+ }
  if(tab===1){
   const dx=W+clamp((w-3*W-62)/2,36,129),dy=H+clamp((h-3*H-60)/2,54,122);
   return [[0,0],[dx,0],[dx*2,0],[dx,dy],[dx*.36,dy*2],[dx*1.64,dy*2]].map(([x,y])=>({x,y}))
  }
  const cols=small?2:3,dx=W+clamp((w-W*cols-66)/(cols-1),small?33:46,130),
- dy=H+clamp((h-3*H-56)/2,small?34:46,120);
+ dy=H+(small?clamp((h-5*H-40)/4,32,62):clamp((h-3*H-56)/2,46,120));
  return steps.map((s,i)=>{const row=Math.floor(i/cols);return {x:dx*(row%2?cols-1-i%cols:i%cols),y:dy*row}})
 }
 function view(){
@@ -702,9 +710,9 @@ function fit(readable=false){
  const xs=positions.map(p=>p.x),ys=positions.map(p=>p.y),l=Math.min(...xs),t=Math.min(...ys),w=Math.max(...xs)+W-l,h=Math.max(...ys)+H-t;
  const cw=scene.clientWidth,ch=scene.clientHeight;
  zoom=clamp(Math.min((cw-34)/w,(ch-30)/h),.16,1.2);
- if(readable&&small)zoom=Math.max(zoom,Math.min(.96,(cw-22)/(2*W+33)));
+ if(readable&&small&&tab!==1)zoom=Math.max(zoom,Math.min(.96,(cw-26)/(2*W+33)));
  origin={x:(cw-w*zoom)/2-l*zoom,y:(ch-h*zoom)/2-t*zoom};
- if(readable&&small&&tab!==1)origin.y=15;
+ if(readable&&small&&tab!==1&&ch<h*zoom+30)origin.y=15;
  if(readable)reveal(selected);else view()
 }
 function reveal(i){
@@ -751,6 +759,10 @@ function graph(reset=false){
  const badge=tab===1?['ORDER','DELIVERY','BILL','CHECK','NO','YES'][i]:'STEP '+(i+1);
  n.innerHTML='<span class="lead">'+emblem(s.kind,s.ico)+'<span class="index">'+badge+'</span>'+grip+'</span><b>'+s.title+'</b><small>'+s.short+'</small>';
  n.dataset.step=i;n.style.cssText=tone(s.kind);
+ if(W===110){
+  n.classList.add('tree');n.querySelector('b').textContent=['3 ordered',delivered+' received','3 billed','Match?','Hold bill','Approval'][i];
+  n.querySelector('.index').textContent=['PO','BAGS','BILL','CHECK','NO','YES'][i];
+ }
  n.classList.toggle('activeRoute',tab===1&&i===(delivered===2?4:5));
  n.setAttribute('aria-label',badge+', '+s.title+', '+s.who);world.append(n);
  n.onclick=e=>{if(e.detail===0||!cancelClick)selectStep(i)};
@@ -891,7 +903,7 @@ function switchTab(k,i=0){
  tab=k;selected=i;steps=[orderSteps,matchSteps(),cashSteps,cardSteps][k];const menu=sections[k];
  $('heading').textContent=menu[3];$('sub').textContent=menu[4];
  $('art').innerHTML=tab===0?caseArt:icon(menu[0],34);
- $('workspace').className=tab===2?'tabcash':'';$('tools').hidden=tab===2;$('lab').hidden=tab===2;$('cash').hidden=tab!==2;
+ $('workspace').className=tab===2?'tabcash':'tab'+tab;$('tools').hidden=tab===2;$('lab').hidden=tab===2;$('cash').hidden=tab!==2;
  $('choice').hidden=k!==1;pressed($('two'),delivered===2);pressed($('three'),delivered===3);
  document.querySelectorAll('[data-tab]').forEach((b,j)=>pressed(b,j===k));
  if(tab!==2){foot();graph()}selectStep(i,true);
@@ -906,8 +918,8 @@ $('tip').innerHTML=icon('move',16)+' Tap a step to explore. Drag to move.';
 $('in').onclick=()=>scale(zoom*1.22);$('out').onclick=()=>scale(zoom/1.22);$('fit').onclick=()=>fit();
 $('reset').onclick=()=>{graph(true);selectStep(selected,true)};
 $('two').onclick=()=>changeDelivery(2);$('three').onclick=()=>changeDelivery(3);
-let resizeTime;
-window.addEventListener('resize',()=>{clearTimeout(resizeTime);resizeTime=setTimeout(()=>{if(tab!==2){graph();selectStep(selected,true)}},180)});
+let resizeTime,lastWidth=innerWidth;
+window.addEventListener('resize',()=>{if(innerWidth===lastWidth&&innerWidth<=800)return;lastWidth=innerWidth;clearTimeout(resizeTime);resizeTime=setTimeout(()=>{if(tab!==2){graph();selectStep(selected,true)}},180)});
 
 const people=document.createElement('dialog');
 people.id='roles';people.setAttribute('aria-labelledby','whoTitle');document.body.append(people);
