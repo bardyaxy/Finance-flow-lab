@@ -278,6 +278,17 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .dsub #claudeRead:before{content:"✦";color:#80eed7}
 @media(max-width:480px){.dsub{gap:5px!important}.dsub button.link{padding:0 7px;flex:auto;gap:4px;font-size:.83rem}.dsub button svg{display:none}}
 @media(max-width:350px){.dsub{flex-wrap:wrap}}
+/* Company size, industry and team */
+.tpair{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#teamBox{margin-top:14px}#teamBox summary small{font-weight:450;color:var(--muted);margin-left:6px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+#dm .trow label{display:flex;align-items:center;gap:11px;margin:0;min-height:42px;cursor:pointer;line-height:1.25}
+#dm .trow input[type=checkbox]{appearance:auto;width:19px;height:19px;flex:none;accent-color:#205bdb}
+.trow label small{display:block;font-weight:450;color:var(--muted);font-size:.83rem}
+.trow.off label span{color:var(--muted);font-weight:450}
+.trow.tnew{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.dfoot{display:flex;gap:16px;flex-shrink:0}
+@media(max-width:480px){.tpair,.trow.off{grid-template-columns:1fr}.trow.tnew{grid-template-columns:1fr auto}.trow.tnew input{grid-column:1/-1}}
 /* Call plan */
 #dm:has(#planView){width:min(96vw,1000px)}
 #planView{margin-top:20px}
@@ -376,6 +387,7 @@ Finance Flow Lab</div>
 <dialog id="guide" aria-labelledby="guidetitle">
 <div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
 <p><b>Discovery</b> is called <b>Map</b> on a phone. Select <b>Accounts</b> to start a new company. Enter one fact per line, or import a report and select the passages that matter. You can enter assumptions separately.</p>
+<p>Set the <b>company size</b> and <b>industry</b> to start from a team that fits. Open <b>Who is on the team?</b> to untick roles they don’t have, choose who does that work instead, add names or add a role. The map, questions and call plan follow. The starting team is an example, so check it with the customer. Use <b>Edit team</b> under the org chart to change it later.</p>
 <p>Light red means ask about a possible issue. Solid red means the customer confirmed it, and only you can mark that, with evidence. Amber means explore a clue. Blue marks the person the work reaches next, who may feel the effect. Purple means the note needs an owner. Green means the process seems to work or a concern was ruled out.</p>
 <p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The map reads your recorded answers too. If one raises a different problem, that problem gets its own lead. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
 <p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> lays out the call step by step, with who to ask first, the evidence and what would rule each lead out.</p>
@@ -1181,6 +1193,36 @@ const D=(()=>{
  role('erp','it','Accounting Systems Manager','Systems','IT','Connects expense and billing tools to the main accounting system.','Failed transfers, duplicate records and time to fix them.','Accounting validates the numbers. IT can explain how data moved.','erp admin|systems manager|systems administrator');
  role('payroll','hr','Payroll Manager','Payroll','People','Checks compensation changes and schedules payroll with Finance.','Accurate pay, deadlines and correct department allocation.','Needs HR changes and funding confirmation from Treasury.','payroll');
  
+ // Starting points for a new account. They are examples to correct, never facts about the customer.
+ const SIZES={
+  tiny:{name:'Under 20 people',top:19,has:'ceo coo vp gl cpa mkt sales emp',as:{vp:'Finance Lead',gl:'Bookkeeper'}},
+  small:{name:'20 to 99 people',top:99,has:'ceo coo cro vp ctrl gl ap cpa hr it mkt sales emp'},
+  mid:{name:'100 to 499 people',top:499,has:'ceo cfo coo cro hr vp ctrl fp am ap ar gl cpa buyer supply wh store mkt sales rep emp it payroll'},
+  large:{name:'500 people or more',top:Infinity}
+ };
+ const INDUSTRIES={
+  goods:{name:'Physical products',adds:'supply',drops:'store',ask:[['supply','How far ahead do you have to commit to an order, and who hears about it?'],['vp','How do you see the cash already promised to suppliers?']]},
+  software:{name:'Software',adds:'tech',drops:'supply wh store',ask:[['tech','How do you decide which tools and cloud services to keep?'],['vp','Which costs are hardest to see before the bill arrives?']]},
+  services:{name:'Professional services',adds:'rep',drops:'supply wh store',ask:[['rep','Which costs do you pay on behalf of a client, and how do they get billed back?'],['vp','How do you tell whether a project is still within its budget?']]},
+  sites:{name:'Stores, restaurants or clinics',adds:'store',drops:'',ask:[['store','What can you buy for your location without asking anyone?'],['am','How do you tell which location a charge belongs to?']]},
+  field:{name:'Construction or field work',adds:'store buyer',drops:'',as:{store:'Site Manager'},ask:[['store','How do materials get bought when a job needs them the same day?'],['am','How does each purchase get matched to the right job?']]},
+  nonprofit:{name:'Nonprofit',adds:'',drops:'cro supply wh store rep',as:{ceo:'Executive Director'},ask:[['vp','How do you show which grant or program paid for a purchase?'],['ceo','Which spending needs board approval, and when do you ask for it?']]}
+ };
+ // Who usually picks up the work when a company does not have the role. The first one on the team is used.
+ const standIns={cfo:'vp ceo',coo:'ceo',cro:'ceo sales',tech:'it coo ceo',hr:'coo ceo',legal:'cfo coo ceo',vp:'cfo ctrl am gl ceo',ctrl:'am vp cfo gl',treas:'cfo vp ctrl',fp:'vp cfo ctrl',am:'ctrl gl vp cfo',ap:'gl am ctrl vp',ar:'gl am ctrl vp',gl:'am ctrl ap vp cfo',cpa:'ctrl am vp gl',buyer:'supply coo vp',supply:'buyer coo',wh:'supply store coo',store:'coo',mkt:'cro sales ceo',sales:'cro ceo',rep:'sales emp',emp:'rep sales mkt',it:'tech coo',erp:'it gl am',payroll:'hr gl ctrl vp'};
+ const list=v=>(v||'').split(' ').filter(Boolean);
+ function usualRoles(team,all){
+  const size=SIZES[team?.size],trade=INDUSTRIES[team?.industry],drops=list(trade?.drops),example=id=>Object.hasOwn(roles,id);
+  return new Set(Object.keys(all).filter(id=>!example(id)||list(trade?.adds).includes(id)||(!size?.has||list(size.has).includes(id))&&!drops.includes(id)))
+ }
+ const usualTitle=(team,id)=>SIZES[team?.size]?.as?.[id]||INDUSTRIES[team?.industry]?.as?.[id]||'';
+ // Reads a stated headcount. New hires and the size of one team say nothing about the whole company.
+ function headcount(txt){
+  const m=txt.match(/(?<!\b(?:hir(?:e|ed|es|ing)|add(?:ed|ing|s)?|onboard(?:ed|ing)?|laid off|lost|another|new|every|first) (?:about |around |over |another )?)\b(\d{1,3}(?:,\d{3})+|\d+)\+?(?: (?:(?:full|part)[- ]time|total|global|active))* employees\b(?! (?:in|on|from) (?!total|all|the (?:u|company)|(?:early |late |mid )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|q\d|\d)))|\b(\d[\d,]*)[- ](?:person|people|employee) (?:company|business|startup|firm|organization|brand)\b|\bheadcount (?:of|is|was) (?:about |around |over )?(\d[\d,]*)/i);
+  return m?+(m[1]||m[2]||m[3]).replace(/,/g,''):0
+ }
+ const sizeFor=n=>n?Object.keys(SIZES).find(k=>n<=SIZES[k].top):'';
+
  const topics={};
  // A topic stores a specific handoff, one question per person and a way to disprove it.
  function topic(id,name,rx,chain,work,problem,questions,disprove,fit=''){
@@ -1297,7 +1339,7 @@ const D=(()=>{
  const practice={'Harbor Goods':{cards:'limited',accounting:'idle',billpay:'none',travel:'none',receivables:'none'}};
  const practiceUse=name=>Object.fromEntries(Object.entries(practice[name]||{}).map(([k,status])=>[k,{status,source:'Practice account record',demo:true}]));
  const STORE='flowLab.companies.v3',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- const makeAccount=(name,body,sample=false)=>({uid:uid(),name,body,sample,extra:{},answers:{},assign:{},org:{},products:sample?practiceUse(name):{}});
+ const makeAccount=(name,body,sample=false)=>({uid:uid(),name,body,sample,extra:{},answers:{},assign:{},org:{},team:{},products:sample?practiceUse(name):{}});
  let data;
  try{data=JSON.parse(localStorage.getItem(STORE))}catch{}
  if(!data?.accounts?.length||!data.accounts.some(x=>x.uid===data.active)){
@@ -1306,8 +1348,14 @@ const D=(()=>{
  const company=()=>data.accounts.find(o=>o.uid===data.active);
  let memoryOnly=false;
  function save(){try{localStorage.setItem(STORE,JSON.stringify(data));memoryOnly=false}catch{memoryOnly=true}}
- let people={},parents={},routes=[],reports=[],warnings=[],mode='work',focus='cfo',group=0,choice='all',nodeKeys=[],links=[],spec=[],orig=[];
- const get=id=>people[id]||people.am;
+ let people={},everyone={},fromNotes={},parents={},routes=[],reports=[],warnings=[],mode='work',focus='',group=0,choice='all',nodeKeys=[],links=[],spec=[],orig=[];
+ // The person who does this work here. Without that role it is whoever you chose, or the usual stand in.
+ function seat(id,skip=''){
+  if(people[id]&&id!==skip)return id;
+  return [company().team?.cover?.[id],...list(standIns[id]),everyone[id]?.parent,'ceo','vp','am',...Object.keys(people)].find(k=>k&&k!==skip&&people[k])
+ }
+ const get=id=>people[id]||people[seat(id)];
+ const whom=id=>{const p=get(id);return p.name?p.name+', '+p.title:'the '+p.title};
  const normalized=v=>String(v).toLowerCase().replace(/[’‘]/g,"'").replace(/[‐‑–—]/g,' ').replace(/\s+/g,' ').trim();
  const words=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
  const tselect=(val,txt,selected)=>'<option value="'+esc(val)+'"'+(val===selected?' selected':'')+'>'+esc(txt)+'</option>';
@@ -1379,20 +1427,20 @@ const D=(()=>{
  const uncut=body=>read(body).flatMap(x=>[x.txt,x.whole]);
  // "IT" is a team. "It" is only a word.
  const named=txt=>normalized(txt.replace(/\bIT\b/g,'information technology'));
- function findPeople(line){
+ function findPeople(line,full=false){
   line=line.replace(/\bvice president\b/g,'vp');const found=[];
-  for(let p of Object.values(people)){
+  for(let p of Object.values(everyone)){
    const names=[p.title,p.compact,...(p.aliases||'').split('|')].map(normalized).filter(v=>v.length>1);
    for(let name of names){
     const i=line.search(new RegExp('\\b'+words(name)+'\\b'));
-    if(i>=0)found.push({i,id:p.id,end:i+name.length})
+    if(i>=0)found.push({i,id:p.id,end:i+name.length,name})
    }
   }
   const picked=[];
   for(const x of found.sort((a,b)=>a.i-b.i||b.end-a.end)){
    if(!picked.some(y=>x.i<y.end||y.id===x.id))picked.push(x)
   }
-  return picked.map(x=>x.id)
+  return full?picked:picked.map(x=>x.id)
  }
  const issue=/\b(?:late|lateness|manual(?:ly)?|by hand|rekey\w*|time.consuming|after (?:a |the )?renewal deadline|lost track|spread across|held up|short shipped|more than (?:we )?received|queues? (?:keep |is )?growing|behind schedule|not matching|material weakness(?:es)?|ineffective|remediat(?:e|ion)|control deficienc\w*|fines|fined|(?:only )?two (?:arrived|delivered)|paying twice|takes? (?:too|forever|hours|days)|delays?|delayed|stuck|on hold|(?:had|have|has|need) to hold|(?<!\b(?:numbers?|figures?|totals?|reports?|forecasts?|data|plans?|math|answers?) (?:(?:to|that|will|should|can|don't|doesn't|didn't) )*)hold(?:s|ing)? (?:off|up|back)|friction|headache|problem\w*|messy|errors?|lost|miss(?:ed|es|ing)|denied|missing|broken|breaks|confus\w*|slow\w*|rework|struggl\w*|overdue|pain\w*|backlog|duplicat\w*|unused|chase(?:s|d)? (?:down |up |for )?(?:receipts?|invoices?|[a-z]+ (?:for|to)|approvals?|paperwork|missing)|chasing|can(?:not|'t)|could(?:n't| not)|unclear|unable|hard to|difficult|no visibility|no access|not (?:visible|working|clear)|blocked|blocks?|bottleneck\w*|wait\w*|wrong|unmatched|repeatedly|don'?t (?:know|have|see|match|sync)|doesn'?t (?:work|match|sync)|never (?:arrived|posted|received)|after (?:the )?(?:deadline|checkout|renewal|cutoff)|too much|not enough|behind|split (?:across|between)|scattered|mismatch\w*|shortage\w*|fails?|failed|incorrect\w*|unreliable|overcharged|overpaid|overspent|overspend\w*|unexpected|surpris\w*|out of policy|(?:spend|spends|spending|waste|wastes|takes?|taking|costs?) (?:us |them |the team )?(?:about |over |almost )?(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|several|many) (?:hours?|days?|weeks?|hrs?|minutes?)|(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:hours?|days?|weeks?) (?:per|a|every|each|to)|paperwork piles up)\b/;
  const clear=/\b(?:no (?:real |longer (?:a |an )?|more |major |significant |reported |known |recurring )?(?:problems?|issues?|delays?|extra work|concerns?|pain|friction|difficulty|trouble|blockers?|chasing|manual work|problematic|missing|late|errors?)|(?:not|isn't|aren't|wasn't|weren't) (?:a |an )?(?:problem|issue|concern|slow|late|delayed|pain|manual|missing|bottleneck|blocker)|never (?:delayed|late|an issue)|works? (?:just )?(?:fine|well|perfectly|great)|smooth(?:ly)?|without (?:a )?(?:hitch|delay|issues?|problems?|errors?|friction|manual work)|resolved|fixed|on time|under control|happy with|no longer (?:have to |need to )?(?:chase|wait|struggl\w*|reconcile manually)|nothing (?:breaks|wrong)|no impact|don'?t (?:have|see) (?:any |a )?(?:issues?|problems?|friction)|automatically with no)\b/;
@@ -1484,7 +1532,12 @@ const D=(()=>{
   return true
  }
  function parse(){
-  const a=company(),bundles=new Map();people={...roles,...a.extra};
+  const a=company(),bundles=new Map(),team=a.team||{};
+  everyone=Object.fromEntries(Object.values({...roles,...a.extra}).map(p=>{
+   const title=!a.extra[p.id]&&usualTitle(team,p.id),name=team.names?.[p.id]||'';
+   return [p.id,{...p,...(title?{title,compact:title}:{}),name,aliases:[p.aliases,title&&p.title,name.replace(/\|/g,' ')].filter(Boolean).join('|')}]
+  }));
+  people={...everyone};
   parents=Object.fromEntries(Object.values(people).map(r=>[r.id,r.parent]));
   reports=[];warnings=[];let last=[];
   // A note mapped by hand stays in one piece.
@@ -1515,7 +1568,7 @@ const D=(()=>{
    const title=m[1].trim().replace(/s$/,'').replace(/\b(?!of\b|and\b)[a-z]/g,c=>c.toUpperCase()).replace(/\bVp\b/g,'VP');
    const known=findPeople(normalized(title))[0],id='named:'+normalized(title);
    if(known||/^(?:VP|Director|Manager|Head|Lead|Officer|Supervisor|Coordinator)$/.test(title))return known;
-   people[id]||={id,parent:'',title,compact:title.length>16?title.slice(0,15)+'…':title,team:'From your notes',job:'Named in your notes. Ask what this person handles.',care:'Ask how success is measured.',limit:'Ask who else has the details.',aliases:''};
+   people[id]=everyone[id]||={id,parent:'',name:team.names?.['named:'+normalized(title)]||'',title,compact:title.length>16?title.slice(0,15)+'…':title,team:'From your notes',job:'Named in your notes. Ask what this person handles.',care:'Ask how success is measured.',limit:'Ask who else has the details.',aliases:''};
    parents[id]||='';return id
   }
   const reporting=txt=>named(txt).match(/^(.+?)\s+(?:now |directly )?(?:reports?|reporting|answer[s]?) (?:directly )?to (.+)/);
@@ -1528,9 +1581,10 @@ const D=(()=>{
   function place(txt,skip){
    const l=normalized(txt),routing=Object.hasOwn(a.assign,txt)?a.assign[txt]:null,ids=findPeople(named(txt));
    if(!routing&&!metadata(txt).maybe){
-    const {boss,subs=[]}=subject(txt);
+    const said=subject(txt),boss=said.boss&&seat(said.boss),subs=said.subs||[];
     if(subs.length){
      for(let who of subs){
+      if(!people[who]||who===boss)continue;
       if(safeParent(who,boss)){parents[who]=boss;reports.push({who,boss,txt})}
       else warnings.push('Could not apply this reporting line because it would make a loop. '+txt)
      }
@@ -1538,10 +1592,10 @@ const D=(()=>{
     }
    }
    if(!routing&&!metadata(txt).maybe&&/\b(?:outside|external|outsourced|independent) (?:accountant|cpa)\b/.test(l)){
-     parents.cpa='';reports.push({who:'cpa',boss:'',txt});
+     if(people.cpa)parents.cpa='';reports.push({who:'cpa',boss:'',txt});
      if(status(l)!=='ask')return
    }
-   if(routing?.from&&routing?.to&&people[routing.from]&&people[routing.to]){
+   if(routing?.from&&routing?.to&&everyone[routing.from]&&everyone[routing.to]){
     add('pair:'+txt,txt,routing.topic||'other',[routing.from,routing.to],true);return
    }
    let hits=topicsIn(txt).filter(k=>k!==skip);
@@ -1549,6 +1603,8 @@ const D=(()=>{
    if(routing?.topic)hits=[routing.topic];
    // Half a sentence that only says something is fine leaves nothing to follow up.
    if(!hits.length&&partial.has(txt)&&status(l)==='ok')return;
+   // A headcount that already set the company size leaves nothing to place.
+   if(!hits.length&&team.size&&!routing&&headcount(txt)&&status(l)==='clue')return;
    if(!hits.length||hits[0]==='other'){
     if(routing?.topic==='other'&&routing?.from==null) {add('note:'+txt,txt,'other',null,false);return}
     const pair=ids.length>=2&&/\b(?:to|from|waiting|between|handoff|asked|sends?|sent|shares?|gave|needs?|passes?|receives?|hands?|gave|told)\b/.test(l)?ids.slice(0,2):null;
@@ -1559,7 +1615,28 @@ const D=(()=>{
    for(const k of hits)add(k,txt,k)
   }
   // Name new roles first, so a line can refer to a role that another line introduces.
-  for(const txt of entries)if(!metadata(txt).maybe&&!Object.hasOwn(a.assign,txt))subject(txt);
+  // A job title in your notes is better evidence than a starting point, so it puts that person on the team.
+  fromNotes={};
+  for(const txt of entries)if(!metadata(txt).maybe&&!Object.hasOwn(a.assign,txt)){const {boss,subs=[]}=subject(txt);if(subs.length)for(const id of [boss,...subs])fromNotes[id]=true}
+  const missing=/\b(?:no|not|without|never|lacks?|need\w*|want\w*|looking|vacan\w*|open|former|left|replac\w*|hir(?:e|es|ing)|recruit\w*|instead|if)\b|n't\b/;
+  for(const txt of [...entries.filter(x=>!metadata(x).maybe),...Object.values(a.answers).flatMap(x=>split(x.note||''))]){
+   const l=named(txt);if(missing.test(l))continue;
+   for(const x of findPeople(l,true))if(/\b(?:chief|officer|c[fort]o|cpa|vp|controller|treasurer|bookkeeper|accountant|counsel|specialist|analyst|manager|director|head|lead|buyer)\b/.test(x.name)||x.name===normalized(everyone[x.id].name||''))fromNotes[x.id]=true
+  }
+  const usual=usualRoles(team,everyone),chosen=team.roles||{};
+  people=Object.fromEntries(Object.entries(everyone).filter(([id])=>chosen[id]??(usual.has(id)||fromNotes[id])));
+  if(!Object.keys(people).length)people={...everyone};
+  const gone=k=>!people[k],above=parents;parents=Object.fromEntries(Object.keys(people).map(k=>[k,gone(above[k])?'':above[k]]));
+  // When a manager's role is not filled, the team moves up to the next person who is there.
+  function lift(k,p){
+   while(p&&gone(p)){
+    const c=[team.cover?.[p],...(p==='cfo'?['vp','ctrl']:[])].find(x=>x&&people[x]);
+    if(c&&safeParent(k,c))return c;
+    p=above[p]
+   }
+   return p||''
+  }
+  for(const k of Object.keys(people))if(above[k]&&gone(above[k]))parents[k]=lift(k,above[k]);
   for(const txt of entries)place(txt);
   // Read each recorded answer like a note. What it says about its own lead feeds the automatic suggestion.
   // Anything else goes where it belongs, so ruling out one concern never hides a new one.
@@ -1606,7 +1683,7 @@ const D=(()=>{
     }
    }
   }
-  for(const [k,p] of Object.entries(a.org)){if(safeParent(k,p))parents[k]=p}
+  for(const [k,v] of Object.entries(a.org)){const p=v&&people[k]&&gone(v)?lift(k,v):v;if(safeParent(k,p))parents[k]=p}
   routes=[...bundles.values()].map(r=>{
    const memo=a.answers[r.key]||{},signature=JSON.stringify(r.facts.map(f=>[f.txt,f.source,f.v]));
    let marker=[...r.facts].reverse().find(f=>f.v!=='clue'&&!f.one)?.v||(r.facts.every(f=>f.one)?'ok':'clue');
@@ -1615,7 +1692,14 @@ const D=(()=>{
    r.state=noted||marker;r.auto=marker;r.now=signature;r.sig=noted?memo.signature:signature;r.memo=memo;r.name=r.topic.id==='other'?(r.source?'Custom handoff':'Check this note'):r.topic.name;
    r.changed=!!(memo.state&&!holds);return r
   }).sort((a,b)=>rank(a)-rank(b)||a.first-b.first);
-  for(const r of routes)r.main=r.ids.length===3?1:r.ids.length-1;
+  // One person often covers two steps in a small company. Their steps become one box that keeps every question.
+  for(const r of routes){
+   const main=r.ids.length===3?1:r.ids.length-1,crew=[];
+   r.ids.forEach((k,j)=>{const id=seat(k),prev=crew[crew.length-1];if(prev?.id===id)prev.at.push(j);else crew.push({id,at:[j]})});
+   r.main=crew.findIndex(x=>x.at.includes(main));
+   crew[r.main].at.sort((x,y)=>(y===main)-(x===main));
+   r.ids=crew.map(x=>x.id);r.at=crew.map(x=>x.at)
+  }
  }
  function byRole(id){return routes.filter(r=>r.state!=='unknown'&&r.ids.includes(id))}
  function mainFor(id){return routes.find(r=>r.state!=='unknown'&&r.ids[r.main]===id)}
@@ -1783,7 +1867,6 @@ const D=(()=>{
      }return i
     };ids.filter(id=>!parents[id]).forEach(id=>tree(id,0))
    }else{
-    if(!people[focus])focus='cfo';
     const parent=parents[focus],subs=children(focus);
     const siblings=parent?children(parent):ids.filter(id=>!parents[id]);
     const list=subs.length?subs:siblings.filter(id=>id!==focus);
@@ -1843,11 +1926,12 @@ const D=(()=>{
    const r=s.r,status=s.st,info=labels[status]||(r?(s.j===0?'From':'Then check'):parents[s.person]?s.p.team:s.person==='ceo'?'Executive':'Independent');
    let title=small?s.p.compact:s.p.title;
    const kids=Object.values(parents).filter(k=>k===s.person).length;
-   let task=r?(s.j===r.main?r.name:r.source?'Check with':r.topic.work[s.j]):kids+' direct report'+(kids===1?'':'s');
+   let task=r?(s.j===r.main?r.name:r.source?'Check with':r.at[s.j].map(k=>r.topic.work[k]).join(' · ')):kids+' direct report'+(kids===1?'':'s');
    if(small&&r&&s.j===r.main)task=({repay:'Repayments',recon:'Match records',cards:'Card issuers',review:'Audit review',requests:'Approvals',vendors:'Renewals',entities:'Locations',ar:'Collections',budget:'Budgets',strategy:'Priorities',growth:'Hiring',staffing:'Hiring plan',close:'Close books',other:r.source?'Handoff':'Assign role'})[r.topic.id]||task;
    if(!r&&status)task=(status==='context'?reachedBy(s.person):mainFor(s.person)).name;
    if(!r&&s.person==='cpa'&&!parents.cpa)task='Outside adviser';
    if(r?.state==='unknown'){title='Who owns it?';task='Assign handoff'}
+   if(!r&&s.p.name)task=s.p.name+(small?'':' · '+task);
    n.className='node dnode '+(small?'dsmall ':'')+(status||'plain');n.dataset.step=i;
    n.style.cssText+=';width:'+W+'px;height:'+H+'px';
    n.innerHTML='<span class="badge">'+esc(info)+grip+'</span><b>'+esc(title)+'</b><small>'+esc(task)+'</small>';
@@ -1868,7 +1952,7 @@ const D=(()=>{
  }
  function top(){
   const a=company(),b=$('discoveryBar'),no=!routes.length;
-  $('heading').textContent=a.name;$('sub').textContent=[a.sample?'Practice account':'Your account',split(a.body).length+' notes',(a.sources||[]).length+' excerpts'].join(' · ');
+  $('heading').textContent=a.name;$('sub').textContent=[a.sample?'Practice account':'Your account',SIZES[a.team?.size]?.name,INDUSTRIES[a.team?.industry]?.name,split(a.body).length+' notes',(a.sources||[]).length+' excerpts'].filter(Boolean).join(' · ');
   $('art').innerHTML='<button id="accountBtn" aria-label="Manage companies" title="Manage companies">'+icon('people',23)+'</button>';
   $('art').onclick=accounts;
   const items=routes.map((r,i)=>tselect(r.key,(i+1)+'. '+r.name+' · '+labels[r.state],choice)).join('');
@@ -1878,19 +1962,21 @@ const D=(()=>{
    '<button class="dedit" id="dFacts">Edit facts</button></div>'+
    '<div class="dsub"><button class="link" id="accounts">Accounts</button><button class="link" id="importNow">Import a file</button><button class="link" id="brief">'+icon('order',16)+' Call plan</button></div>';
   $('work').onclick=()=>{if(no){editFacts();return}mode='work';group=0;choice='all';render()};
-  $('org').onclick=()=>{mode='org';focus='cfo';render()};
+  $('org').onclick=()=>{mode='org';focus='';render()};
   $('prods').onclick=()=>openProduct();
   $('scope').onchange=e=>{if(isProd()){openProduct(e.target.value);return}if(isOrg()){focus=e.target.value;mode='org'}else{choice=e.target.value;group=0}render()};
   $('dFacts').onclick=()=>editFacts();$('accounts').onclick=accounts;$('brief').onclick=brief;$('importNow').onclick=()=>editFacts(true);
   $('tip').innerHTML=counts();
   $('foot').innerHTML='<div class="dflex"><span>'+(isOrg()?'Example reporting lines. Select a role to edit.':'Arrows show possible handoffs. Select a box to investigate.')+'</span>'+
-   '<button class="link" id="newRole">'+(isOrg()?'+ Role':'+ Fact')+'</button></div>';
+   '<span class="dfoot">'+(isOrg()?'<button class="link" id="editTeam">Edit team</button>':'')+'<button class="link" id="newRole">'+(isOrg()?'+ Role':'+ Fact')+'</button></span></div>';
+  bind('editTeam',()=>editFacts(false,false,false,true));
   $('newRole').onclick=()=>isOrg()?roleForm():editFacts(false,true);
  }
  function render(keepKey='',personId=''){
   parse();if(choice!=='all'&&!routes.some(r=>r.key===choice))choice='all';
   if(group*3>=routes.length)group=0;
-  if(!routes.length&&!isProd()){mode='org';if(reports.length&&focus==='cfo')focus=reports[0].who}
+  if(!routes.length&&!isProd())mode='org';
+  if(focus!=='*'&&!people[focus]){const moved=!routes.length&&reports.find(x=>people[x.who]);focus=moved?moved.who:Object.keys(people).length<11?'*':seat('cfo')}
   if(isProd()&&!products[item])item=allFits()[0].id;
   $('lab').hidden=$('tools').hidden=isProd();$('products').hidden=!isProd();
   top();if(isProd()){showProducts();return}assemble();
@@ -1925,7 +2011,9 @@ const D=(()=>{
   const r=s.p,id=s.person,kids=Object.keys(people).filter(k=>parents[k]===id);
   const mentioned=reports.some(item=>item.who===id&&parents[id]===item.boss);
   const reason=Object.hasOwn(company().org,id)?'Your reporting line':mentioned?'From your notes':r.custom?'Custom role':'Example reporting line';
-  let h=line('<span class="caption">'+esc(r.team)+'</span>',tag(s.st))+'<h2>'+esc(r.title)+'</h2><p>'+esc(r.job)+'</p>';
+  let h=line('<span class="caption">'+esc(r.team)+'</span>',tag(s.st))+'<h2>'+esc(r.title)+'</h2>'+(r.name?'<p><b>'+esc(r.name)+'</b></p>':'')+'<p>'+esc(r.job)+'</p>';
+  const covers=Object.keys(everyone).filter(k=>!people[k]&&k!==id&&Object.hasOwn(roles,k)&&seat(k)===id);
+  if(covers.length)h+='<p class="notice">Also does the work of the '+esc(covers.map(k=>everyone[k].title).join(', '))+'. '+(covers.every(k=>company().team?.cover?.[k])?'You chose this.':'Check that with the customer.')+'</p>';
   h+='<div class="lineage"><small>'+reason+'</small><div>'+(parents[id]?'Reports to '+esc(get(parents[id]).title):id==='ceo'?'Top of this example':id==='cpa'?'Outside adviser':'Independent role')+'</div></div>';
   h+='<div class="dactions">'+button('focusPerson','Show team','primary')+button('changeRole','Edit role')+'</div>';
   let related=byRole(id);
@@ -1941,8 +2029,15 @@ const D=(()=>{
   return '<div class="dquote"><span>'+esc(f.source||'Account note')+'</span><p>“'+esc(f.txt)+'”</p></div>'
  }
  function question(r,j){
-  if(r.source||r.topic.id==='other')return j===0?'What do you pass to '+get(r.ids[1]).title+', and when?':j===r.main?'Could you walk me through the last time this came up?':'What, if anything, changed for your team?';
-  return r.topic.questions[j]
+  if(r.source||r.topic.id==='other')return j===r.main?'Could you walk me through the last time this came up?':j<r.main?'What do you pass to '+get(r.ids[j+1]).title+', and when?':'What, if anything, changed for your team?';
+  return r.topic.questions[r.at[j][0]]
+ }
+ // The questions for the other steps this person covers.
+ const alsoAsk=(r,j)=>r.source||r.topic.id==='other'?[]:r.at[j].slice(1).map(k=>r.topic.questions[k]);
+ // Accounting and Finance can be the same person.
+ function acrossTeams(accounting,finance){
+  const a=seat('am'),b=seat('vp');
+  return a===b?[[a,[accounting,finance]]]:[[a,[accounting]],[b,[finance]]]
  }
  const bridges=[
   ['cards','recon','When you combine those providers, which one takes the most effort to verify, if any?'],
@@ -1978,7 +2073,7 @@ const D=(()=>{
  }
  function planFor(r){
   let [from,mid,to]=r.ids.map(k=>get(k).title);
-  return (r.state==='ok'||r.state==='ruled')?'Leave this alone unless a new example emerges.':'If it matters, invite '+from+' and '+mid+' to review one real example. Agree on one measure and who will check it.' 
+  return (r.state==='ok'||r.state==='ruled')?'Leave this alone unless a new example emerges.':'If it matters, '+(mid?'invite '+from+' and '+mid+' to review one real example.':'review one real example with '+from+'.')+' Agree on one measure and who will check it.' 
  }
  function workPanel(s){
   let r=s.r,p=s.p,m=r.memo,ix=routes.indexOf(r),t=r.topic,e=signal(r);
@@ -1990,13 +2085,13 @@ const D=(()=>{
   if(r.state==='unknown')h+=button('reassign','Assign handoff','primary');
   if(r.state!=='unknown'){
    let q=question(r,s.j);
-   h+='<div class="prompt"><h3>'+icon('chat')+' Ask the '+esc(p.title)+'</h3><p>“'+esc(q)+'”</p>'+
+   h+='<div class="prompt"><h3>'+icon('chat')+' Ask '+esc(whom(s.person))+'</h3><p>“'+esc(q)+'”</p>'+alsoAsk(r,s.j).map(q=>'<p>“'+esc(q)+'”</p>').join('')+
      section('Go deeper','<p>What did you have to do next?</p><p>How often does that happen? How much time did it take last time?</p><p>What, if anything, was delayed because of it?</p>')+
-     section('Ask the other people',r.ids.map((id,j)=>j===s.j?'':'<p><b>'+esc(get(id).title)+'</b><br>'+esc(question(r,j))+'</p>').join(''))+'</div>';
+     (r.ids.length>1?section('Ask the other people',r.ids.map((id,j)=>j===s.j?'':'<p><b>'+esc(get(id).title)+'</b><br>'+[question(r,j),...alsoAsk(r,j)].map(esc).join('<br>')+'</p>').join('')):'')+'</div>';
    const joint=connection(r);
    if(joint)h+=section('Check a related handoff',factBlock(signal(joint.other))+'<p>'+esc(joint.q)+'</p>'+button('relatedLead','See '+joint.other.name,'link'),true);
    h+=section('What would rule this out?','<p>'+esc(t.disprove)+'</p>');
-   h+=section('Connect Accounting to Finance','<p><b>Senior Accounting Manager</b><br>What did your team have to check or correct on the last example?</p><p><b>VP of Finance</b><br>Which decision, if any, had to wait for that work?</p>');
+   h+=section('Connect Accounting to Finance',acrossTeams('What did your team have to check or correct on the last example?','Which decision, if any, had to wait for that work?').map(([id,qs])=>'<p><b>'+esc(get(id).title)+'</b><br>'+qs.map(esc).join('<br>')+'</p>').join(''));
   }
   if(r.state!=='unknown')h+='<div class="dactions">'+button('outcome','Record answer','primary')+button('reassign2','Edit mapping')+'</div>';
   if(m.note)h+=factBlock({source:'Your follow up',txt:m.note});
@@ -2039,21 +2134,32 @@ const D=(()=>{
   save();dialog.close();choice='all';group=0;if(task)task();else {mode='work';render()}toMap();
   if(memoryOnly)$('foot').innerHTML='Browser storage is full or unavailable. Changes last until this page closes.'
  }
+ // Keeps only what was filled in, so an untouched account stays as it was.
+ function setTeam(a,patch){
+  const t={...a.team,...patch};
+  for(const k of ['roles','names','cover'])t[k]=Object.fromEntries(Object.entries(t[k]||{}).filter(([,v])=>v!==''&&v!=null));
+  a.team=Object.fromEntries(Object.entries(t).filter(([,v])=>typeof v==='object'?Object.keys(v).length:v))
+ }
  function roleForm(id){
   const p=people[id]||{},editing=!!id;
   modal(editing?'Edit a role':'Add a role',
-   field('Job title','dTitle',p.title)+field('Department','dTeam',p.team)+
+   field('Job title','dTitle',p.title)+field('Name, if you know it','dName',p.name||'')+field('Department','dTeam',p.team)+
    dropdown('Reports to','dParent',tselect('','Independent or outside adviser',parents[id]||'')+options(parents[id],id))+
    field('What does this person own?','dJob',p.job,2)+field('What matters to them?','dCare',p.care,2)+field('What should they verify with others?','dLimit',p.limit,2)+
-   '<p class="small">An edited reporting line takes priority over a line in your notes.</p><div class="dactions">'+button('saveRole','Save role','primary')+(editing&&roles[id]?button('restoreRole','Reset to example'):'')+'</div>');
+   '<p class="small">An edited reporting line takes priority over a line in your notes.</p><div class="dactions">'+button('saveRole','Save role','primary')+(editing&&roles[id]?button('restoreRole','Reset to example'):'')+(editing&&Object.keys(people).length>1?button('dropRole','Not on this team'):'')+'</div>');
   bind('saveRole',()=>{
    const a=company(),k=id||'user'+uid(),title=$('dTitle').value.trim(),parent=$('dParent').value;
    if(!title)return error('Add a job title.');
    if(Object.values(people).some(y=>y.id!==id&&normalized(y.title)===normalized(title)))return error('That role already exists. Give it a more specific title.');
    if(id&&!safeParent(k,parent))return error('That reporting line would make a loop. Choose a different manager.');
-   a.extra[k]={...p,id:k,title,compact:title===p.title?p.compact:title.length>16?title.slice(0,15)+'…':title,team:$('dTeam').value||'Team',parent,job:$('dJob').value||'Ask what this person handles.',care:$('dCare').value||'Ask how success is measured.',limit:$('dLimit').value||'Ask who else has the details.',custom:true};
+   const away=!id&&Object.values(everyone).find(y=>!people[y.id]&&normalized(y.title)===normalized(title));
+   if(away)return error('That role is in the list under Edit team. Tick it there to put it on the map.');
+   setTeam(a,{names:{...a.team?.names,[k]:$('dName').value.trim()}});
+   const {name,aliases,...rest}=p;
+   a.extra[k]={...rest,aliases:(a.extra[k]||roles[k]||p).aliases||'',id:k,title,compact:title===p.title?p.compact:title.length>16?title.slice(0,15)+'…':title,team:$('dTeam').value||'Team',parent,job:$('dJob').value||'Ask what this person handles.',care:$('dCare').value||'Ask how success is measured.',limit:$('dLimit').value||'Ask who else has the details.',custom:true};
    a.org[k]=parent;commit(()=>jump(k))
   });
+  bind('dropRole',()=>{const a=company();setTeam(a,{roles:{...a.team?.roles,[id]:false}});focus='';commit(()=>{mode='org';render()})});
   bind('restoreRole',()=>{const a=company();delete a.org[id];delete a.extra[id];commit(()=>jump(id))})
  }
  function routeDialog(r){
@@ -2088,7 +2194,7 @@ const D=(()=>{
    '<div class="dactions">'+button('addCo','New account','primary')+button('editCo','Edit this account')+'</div>'+
    '<h3>Try another example</h3><div class="dlist">'+examples.map(([nm,x],i)=>'<button data-sample="'+i+'">'+esc(nm)+'<small>'+['Card statements','Hiring and renewals','Supplier orders','Travel and expenses'][i]+'</small></button>').join('')+'</div>'+
    section('Remove this account','<p>Erase '+esc(company().name)+' and its notes from this browser.</p>'+button('forget','Delete this account')));
-  function switchTo(a){data.active=a.uid;focus='cfo';commit()}
+  function switchTo(a){data.active=a.uid;focus='';commit()}
   dialog.querySelectorAll('[data-account]').forEach(el=>el.onclick=()=>switchTo(data.accounts[+el.dataset.account]));
   dialog.querySelectorAll('[data-sample]').forEach(el=>el.onclick=()=>{const ex=examples[+el.dataset.sample];let a=data.accounts.find(b=>b.sample&&b.body===ex[1]);if(!a){a=makeAccount(...ex,true);data.accounts.push(a)}switchTo(a)});
   bind('addCo',()=>editFacts(false,false,true));bind('editCo',()=>editFacts());
@@ -2123,14 +2229,14 @@ const D=(()=>{
   h+='<div class="dhyp"><h3>'+esc(verdicts[x.verdict])+'</h3><p>'+esc(x.why)+'</p></div>';
   if(x.decision&&u.reason)h+=factBlock({source:'Your reason',txt:u.reason});
   if(x.missing.length)h+='<h3>Before you suggest it</h3><ul class="gaps">'+x.missing.map(m=>'<li>'+esc(m[1])+'</li>').join('')+'</ul>';
-  if(ask)h+='<div class="prompt"><h3>'+icon('chat')+' Ask the '+esc(get(ask.who).title)+'</h3><p>“'+esc(ask.q)+'”</p></div>';
+  if(ask)h+='<div class="prompt"><h3>'+icon('chat')+' Ask '+esc(whom(ask.who))+'</h3><p>“'+esc(ask.q)+'”</p></div>';
   h+='<div class="dactions">'+button('editProduct','Update this product','primary')+'</div>';
   if(x.rel.length)h+=section('Evidence from your notes ('+x.rel.length+')',x.rel.map(r=>factBlock(signal(r))+'<div class="dlist"><button data-route="'+routes.indexOf(r)+'">'+esc(r.name)+tag(r.state)+'</button></div>').join(''),true);
   if(u.today)h+=factBlock({source:'How they handle it today',txt:u.today});
   if(u.impact)h+=factBlock({source:'What it costs them',txt:u.impact});
   h+=section('Check the setup','<ul class="gaps">'+p.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>',x.verdict==='fix');
   h+=section('When it would not help',(x.lead?'<p>'+esc(x.lead.topic.disprove)+'</p>':'')+'<p>'+esc(p.limits)+'</p>');
-  h+=section('Who it could help','<p>'+esc(p.who.map(k=>get(k).title).join(', '))+'</p><p>'+esc(p.outcome)+'</p>');
+  h+=section('Who it could help','<p>'+esc([...new Set(p.who.map(k=>get(k).title))].join(', '))+'</p><p>'+esc(p.outcome)+'</p>');
   const links=[...p.needs.map(k=>[k,'Required. This product depends on it.']),...Object.entries(p.pairs)];
   h+=section('Plan and connections','<p>'+esc(p.plan)+'</p>'+links.map(([k,why])=>'<p><b>'+esc(products[k].name)+'</b> · '+esc(usageLabels[usage(k).status]||'Not checked yet')+'<br>'+esc(why)+'</p>').join('')+'<p class="small">Read in '+LINEUP+'. Plans change, so confirm before a call. <a href="'+p.url+'" target="_blank" rel="noopener noreferrer">Ramp’s page</a></p>');
   return h
@@ -2240,17 +2346,70 @@ const D=(()=>{
   const picks=[...new Set([...leads,...ranked])];
   return {all,picks,blanks}
  }
- function editFacts(importOpen=false,append=false,create=false){
-  const current=company(),draft=create?makeAccount('',''):current;
+ // Company size, industry and who is on the team. Everything here is optional and can be changed later.
+ function teamSetup(draft,create,open){
+  const t={size:'',industry:'',...structuredClone(draft.team||{})},extra=structuredClone(draft.extra||{});
+  for(const k of ['roles','names','cover'])t[k]||={};
+  const known=create?{}:fromNotes,all=()=>({...roles,...(create?{}:Object.fromEntries(Object.entries(everyone).filter(([k])=>k.startsWith('named:')))),...extra});
+  let touched=!create||!!t.size;
+  const usual=()=>{const u=usualRoles(t,all());for(const k in known)u.add(k);return u};
+  const on=(id,u=usual())=>t.roles[id]??u.has(id);
+  const title=id=>!extra[id]&&usualTitle(t,id)||all()[id].title;
+  const choose=(label,id,set,now)=>'<div>'+dropdown(label,id,tselect('','Not sure yet',now)+Object.entries(set).map(([k,v])=>tselect(k,v.name,now)).join(''))+'</div>';
+  const html='<div class="tpair">'+choose('Company size','coSize',SIZES,t.size)+choose('Industry','coTrade',INDUSTRIES,t.industry)+'</div><p class="small" id="sizeNote" hidden></p>'+
+   '<details id="teamBox"'+(open?' open':'')+'><summary><span>Who is on the team? <small id="teamCount"></small></span></summary><p class="small">Untick anyone they don’t have and choose who does that work instead. Add names where you know them. A job title in your notes puts that person on the map, unless you untick it here.</p><div id="teamRows"></div>'+
+   '<div class="trow tnew"><input id="addTitle" maxlength="90" aria-label="Job title to add" placeholder="Another job title"><div class="scope"><select id="addBoss" aria-label="Reports to"></select></div>'+button('addPerson','Add')+'</div></details>';
+  function draw(keep){
+   const people=all(),u=usual(),here=Object.keys(people).filter(id=>on(id,u)),names=ids=>ids.map(id=>[id,title(id)]).sort((a,b)=>a[1].localeCompare(b[1]));
+   $('teamCount').textContent=here.length+' of '+Object.keys(people).length+' roles';
+   const auto=id=>[...list(standIns[id]),people[id].parent,'ceo','vp','am',...here].find(k=>k&&k!==id&&here.includes(k));
+   $('teamRows').innerHTML=Object.keys(people).map(id=>{
+    const yes=here.includes(id),k=esc(id);
+    return '<div class="trow'+(yes?'':' off')+'"><label><input type="checkbox" data-on="'+k+'"'+(yes?' checked':'')+'><span>'+esc(title(id))+'<small>'+esc(people[id].team)+'</small></span></label>'+
+     (yes?'<input data-name="'+k+'" maxlength="90" aria-label="Name of the '+esc(title(id))+'" placeholder="Name, if known" value="'+esc(t.names[id]||'')+'">':
+     '<div class="scope"><select data-cover="'+k+'" aria-label="Who does the '+esc(title(id))+' work">'+tselect('',auto(id)?'Likely '+title(auto(id)):'Nobody yet',t.cover[id]||'')+names(here).map(([x,n])=>tselect(x,n,t.cover[id])).join('')+'</select></div>')+'</div>'
+   }).join('');
+   const boss=$('addBoss').value;$('addBoss').innerHTML=tselect('','Reports to nobody',boss)+names(here).map(([x,n])=>tselect(x,'Reports to '+n,boss||(here.includes('ceo')?'ceo':''))).join('');
+   const rows=$('teamRows');
+   rows.querySelectorAll('[data-on]').forEach(b=>b.onchange=()=>{const id=b.dataset.on;if(b.checked===usual().has(id))delete t.roles[id];else t.roles[id]=b.checked;draw(id)});
+   rows.querySelectorAll('[data-name]').forEach(b=>b.oninput=()=>{t.names[b.dataset.name]=b.value.trim()});
+   rows.querySelectorAll('[data-cover]').forEach(b=>b.onchange=()=>{t.cover[b.dataset.cover]=b.value});
+   if(keep)[...rows.querySelectorAll('[data-on]')].find(b=>b.dataset.on===keep)?.focus({preventScroll:true})
+  }
+  // A headcount in the notes suggests a size. It never replaces one you picked.
+  function suggest(texts){
+   const n=texts.map(headcount).find(Boolean),size=sizeFor(n),note=$('sizeNote');
+   if(!touched&&size!==t.size){t.size=size;$('coSize').value=size;draw()}
+   note.hidden=!n||touched&&t.size===size;
+   note.textContent=touched?'Your notes mention '+n+' employees, which is '+(SIZES[size]?.name.toLowerCase()||'')+'.':'Set from your notes, which mention '+n+' employees. Change it if that is wrong.'
+  }
+  function wire(){
+   draw();
+   $('coSize').onchange=()=>{touched=true;t.size=$('coSize').value;$('sizeNote').hidden=true;draw()};
+   $('coTrade').onchange=()=>{t.industry=$('coTrade').value;draw()};
+   const add=()=>{
+    const name=$('addTitle').value.trim(),people=all(),same=Object.keys(people).find(id=>[title(id),people[id].title].some(x=>normalized(x)===normalized(name)));
+    if(!name){$('addTitle').focus();return}
+    const id=same||'user'+uid();
+    if(!same)extra[id]={id,title:name,compact:name.length>16?name.slice(0,15)+'…':name,team:'Added by you',parent:$('addBoss').value,job:'Ask what this person handles.',care:'Ask how success is measured.',limit:'Ask who else has the details.',aliases:'',custom:true};
+    t.roles[id]=true;$('addTitle').value='';draw(id)
+   };
+   bind('addPerson',add);$('addTitle').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}}
+  }
+  return {html,wire,suggest,empty:()=>!Object.keys(all()).some(id=>on(id)),save:a=>{const before=JSON.stringify([a.team||{},a.extra]);a.extra=extra;setTeam(a,t);return before!==JSON.stringify([a.team,a.extra])}}
+ }
+ function editFacts(importOpen=false,append=false,create=false,teamOpen=false){
+  const current=company(),draft=create?makeAccount('',''):current,setup=teamSetup(draft,create,teamOpen);
   let sources=[...(draft.sources||[])],doc=null,more=10;
   modal(create?'New account':'Account facts',
    '<p class="small">Use facts you can share on this device. This rules based map reads files in your browser. Saved notes stay here. No file is sent to GitHub.</p>'+
    (!create&&current.sample?'<div class="notice">You’re editing an example. '+button('newInstead','Start a new account','link')+'</div>':'')+
    field('Company','coName',draft.name,0,'Company or practice name')+
-   field('What do you know?','coBody',draft.body,4,'One fact per line. For example, Accounting matches statements by hand. Procurement reports to the CFO.')+
+   field('What do you know?','coBody',draft.body,7,'One fact per line. For example, Accounting matches statements by hand. Procurement reports to the CFO.')+
    '<div class="dactions">'+button('toPassages','Review pasted text')+button('openUpload','Import file')+'</div>'+
    '<div id="uploader" '+(importOpen?'':'hidden')+'><label for="localDoc">A 10 K, report or meeting notes</label><input type="file" id="localDoc" accept=".pdf,.html,.htm,.txt,.md,.markdown,.srt,.csv,.tsv,.xhtml,application/pdf,text/html,text/plain"><p class="small">PDF with selectable text, HTML, Markdown, CSV or plain text. Scanned pages need text recognition first.</p></div>'+
    '<p id="readProgress" role="status"></p><div id="docReview" hidden><label for="searchDoc">Find any passage in this file</label><input type="search" id="searchDoc" placeholder="Try inventory, commitments or invoice"><div id="choices"></div><div class="dactions">'+button('moreDoc','Show more')+button('topDoc','Select first 5 matches')+'</div></div><div id="attached"></div>'+
+   setup.html+
    field('Assumptions to test separately','coAssume',draft.assume||'',2,'For example, approvals may delay vendor payments.')+
    '<p class="small">Notes can change the reporting tree. Assumptions stay separate. Review every match and correct it where needed.</p>'+
    '<div class="dactions actionEnd">'+button('applyFacts','Build my map','primary')+button('backAccount','Accounts')+'</div>');
@@ -2259,6 +2418,7 @@ const D=(()=>{
   function attached(){
    $('attached').innerHTML=sources.length?section('Selected evidence ('+sources.length+')',sources.map((s,i)=>factBlock(s)+button('removeEx'+i,'Remove excerpt','link')).join('')):'';
    sources.forEach((s,i)=>bind('removeEx'+i,()=>{sources.splice(i,1);attached();if(doc)drawReview()}));
+   setup.suggest([$('coBody').value,...sources.map(x=>x.txt)]);
    $('applyFacts').textContent='Build my map'+(sources.length?' ('+sources.length+')':'')
   }
   function matches(){
@@ -2288,6 +2448,7 @@ const D=(()=>{
    if(tx&&review([tx],'Pasted text')){$('coBody').value='';$('readProgress').scrollIntoView({block:'nearest'})}
    else progress('Paste the text into the facts box first.')
   }
+  setup.wire();$('coBody').oninput=()=>setup.suggest([$('coBody').value,...sources.map(x=>x.txt)]);
   bind('toPassages',pasted);
   $('searchDoc').oninput=()=>{more=8;drawReview()};
   bind('moreDoc',()=>{more+=10;drawReview()});
@@ -2307,15 +2468,17 @@ const D=(()=>{
    if(!name)return error('Give this account a name first.');
    if(body.length>10000){pasted();return}
    if(doc&&!sources.length&&!body&&!assume)return error('Select at least one passage to map.');
-   const a=create?makeAccount(name,body):company();
+   if(setup.empty())return error('Keep at least one person on the team.');
+   const a=create?makeAccount(name,body):company(),teamChanged=setup.save(a);
    if(create){data.accounts.push(a);data.active=a.uid}
-   a.sample=!!(a.sample&&a.name===name&&a.body===body&&!sources.length&&!assume);
+   a.sample=!!(a.sample&&a.name===name&&a.body===body&&!sources.length&&!assume&&!teamChanged);
    if(!a.sample)a.products=Object.fromEntries(Object.entries(a.products||{}).filter(([,u])=>!u.demo));
    Object.assign(a,{name,body,sources,assume});
    const currentNotes=new Set([...Object.values(a.answers).flatMap(x=>split(x.note||'')),...uncut(body),...uncut(assume),...sources.map(s=>s.txt)]);
    a.assign=Object.fromEntries(Object.entries(a.assign).filter(([txt])=>currentNotes.has(txt)));
-   focus='cfo';commit()
+   focus='';commit(teamOpen&&(()=>{mode='org';render()}))
   });attached();
+  if(teamOpen)$('teamBox').scrollIntoView();
   if(append){let txt=$('coBody');txt.value=txt.value.trimEnd()+(txt.value.trim()?'\n':'');txt.focus();txt.setSelectionRange(txt.value.length,txt.value.length)}
  }
  // The same plan to look at. Each lead shows who to ask in the order work moves between them.
@@ -2323,12 +2486,12 @@ const D=(()=>{
  function planView(priority,cleared,inUse,talk){
   const step=(key,ico,title,note,body)=>'<section class="pstep">'+emblem(key,ico)+'<div><h3>'+title+(note?' <small>'+note+'</small>':'')+'</h3>'+body+'</div></section>';
   const say=q=>'<p class="say">“'+esc(q)+'”</p>',plural=(n,one)=>n+' '+one+(n===1?'':'s');
-  const person=(id,task,q,first)=>'<div class="pwho'+(first?' first':'')+'">'+(first?'<em>Ask first</em>':'')+'<header>'+emblem('plan','people')+'<span><b>'+esc(get(id).title)+'</b>'+(task?'<small>'+esc(task)+'</small>':'')+'</span></header><p>“'+esc(q)+'”</p></div>';
-  const known=priority.filter(r=>r.state!=='unknown'),loose=priority.filter(r=>r.state==='unknown');
+  const person=(id,task,q,first,more=[])=>'<div class="pwho'+(first?' first':'')+'">'+(first?'<em>Ask first</em>':'')+'<header>'+emblem('plan','people')+'<span><b>'+esc(get(id).title)+'</b>'+(task||get(id).name?'<small>'+esc([get(id).name,task].filter(Boolean).join(' · '))+'</small>':'')+'</span></header>'+[q,...more].map(x=>'<p>“'+esc(x)+'”</p>').join('')+'</div>';
+  const trade=INDUSTRIES[company().team?.industry],known=priority.filter(r=>r.state!=='unknown'),loose=priority.filter(r=>r.state==='unknown');
   const lead=(r,i)=>{
    const f=signal(r),rest=r.facts.filter(x=>x!==f),near=connection(r),custom=r.source||r.topic.id==='other';
-   return '<details class="plead '+r.state+'"'+(i?'':' open')+'><summary><i>'+(priority.indexOf(r)+1)+'</i><span>'+esc(r.name)+'<small>Ask the '+esc(get(r.ids[r.main]).title)+'</small></span>'+tag(r.state)+'</summary><div class="pbody">'+
-    '<div class="pchain">'+r.ids.map((id,j)=>person(id,custom?'':r.topic.work[j],question(r,j),j===r.main)).join('')+'</div>'+
+   return '<details class="plead '+r.state+'"'+(i?'':' open')+'><summary><i>'+(priority.indexOf(r)+1)+'</i><span>'+esc(r.name)+'<small>Ask '+esc(whom(r.ids[r.main]))+'</small></span>'+tag(r.state)+'</summary><div class="pbody">'+
+    '<div class="pchain">'+r.ids.map((id,j)=>person(id,custom?'':r.at[j].map(k=>r.topic.work[k]).join(' · '),question(r,j),j===r.main,alsoAsk(r,j))).join('')+'</div>'+
     '<div class="ptests"><div><b>'+icon('bill',17)+'In your notes</b>“'+esc(f.txt)+'”<small>'+esc(f.source||'Account note')+'</small></div>'+
     '<div class="clue"><b>'+icon('chat',17)+'Possible, not confirmed</b>'+esc(hint(r))+'</div>'+
     '<div class="ok"><b>'+icon('check',17)+'What would rule it out</b>'+esc(r.topic.disprove)+'</div></div>'+
@@ -2345,16 +2508,16 @@ const D=(()=>{
   const fix=talk.filter(x=>x.verdict==='fix'),ask=talk.filter(x=>x.verdict!=='fix'),steady=inUse.filter(x=>x.verdict!=='fix');
   const product=x=>{
    const gaps=x.missing.map(m=>m[0]),got=checks.filter(([k])=>!gaps.includes(k)),q=x.verdict==='raise'&&fitQuestion(x);
-   return '<div class="pprod"><div><b>'+esc(x.p.name)+'</b><small>'+esc((usageLabels[x.st]||'Not checked yet')+(x.lead?' · '+x.lead.name:''))+'</small>'+x.missing.filter(m=>m[0]==='needs').map(m=>'<small>'+esc(m[1])+'</small>').join('')+(q?'<small>Ask the '+esc(get(q.who).title)+'. “'+esc(q.q)+'”</small>':'')+'</div>'+
+   return '<div class="pprod"><div><b>'+esc(x.p.name)+'</b><small>'+esc((usageLabels[x.st]||'Not checked yet')+(x.lead?' · '+x.lead.name:''))+'</small>'+x.missing.filter(m=>m[0]==='needs').map(m=>'<small>'+esc(m[1])+'</small>').join('')+(q?'<small>Ask '+esc(whom(q.who))+'. “'+esc(q.q)+'”</small>':'')+'</div>'+
     '<div class="pdots" role="img" aria-label="'+esc(got.length+' of '+checks.length+' known'+(got.length?'. '+got.map(c=>c[1]).join(', '):''))+'">'+checks.map(([k],i)=>'<span class="pdot'+(gaps.includes(k)?'':' got')+'">'+(gaps.includes(k)?i+1:'✓')+'</span>').join('')+'</div></div>'
   };
   const products=(steady.length?'<div class="pchips">'+steady.map(x=>'<span class="state">'+esc(x.p.name+' · '+usageLabels[x.st]+' · '+(x.u.source||'source not recorded'))+'</span>').join('')+'</div>':'')+
-   fix.map(x=>{const q=fitQuestion(x);return '<div class="pfix ask"><div class="line"><b>'+esc(x.p.name)+'</b>'+fitTag(x.verdict)+'</div><p class="small">'+esc(usageLabels[x.st]+' · '+(x.u.source||'source not recorded'))+'</p><p class="small">'+esc(x.why)+'</p>'+(q?say(q.q)+'<p class="small">Ask the '+esc(get(q.who).title)+'. Then check the setup.</p>':'')+'<ul>'+x.p.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'}).join('')+
+   fix.map(x=>{const q=fitQuestion(x);return '<div class="pfix ask"><div class="line"><b>'+esc(x.p.name)+'</b>'+fitTag(x.verdict)+'</div><p class="small">'+esc(usageLabels[x.st]+' · '+(x.u.source||'source not recorded'))+'</p><p class="small">'+esc(x.why)+'</p>'+(q?say(q.q)+'<p class="small">Ask '+esc(whom(q.who))+'. Then check the setup.</p>':'')+'<ul>'+x.p.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'}).join('')+
    (ask.length?'<ol class="pkey">'+checks.map((c,i)=>'<li><span class="pdot">'+(i+1)+'</span>'+c[1]+'</li>').join('')+'</ol>'+ask.map(product).join(''):'');
   return '<div id="planView">'+
-   step('plan','chat','Open','Let them set the agenda',say('What has worked well so far, and what would be most useful to cover today?')+(reports.length?'<div class="plines">'+reports.map(x=>'<span>'+icon('people',18)+esc(x.txt)+'</span>').join('')+'</div>':''))+
+   step('plan','chat','Open','Let them set the agenda',say('What has worked well so far, and what would be most useful to cover today?')+(reports.length?'<div class="plines">'+reports.map(x=>'<span>'+icon('people',18)+esc(x.txt)+'</span>').join('')+'</div>':'')+(trade?section('Common questions for '+trade.name.toLowerCase(),'<p class="small">Typical for the industry. Nothing in your notes says these are a problem here.</p><div class="pchain">'+trade.ask.map(([id,q])=>person(seat(id),'',q)).join('')+'</div>'):''))+
    step('plan','trend','Explore one lead',known.length>1?'Start with the first. The rest are backups':'',leads)+
-   step('plan','link','Connect the teams','Follow the work from Accounting to Finance','<div class="pchain">'+person('am','','Could you show me what your team had to correct last time?')+person('vp','','What changed for you while that was being worked out?')+'</div><p class="plink">'+icon('chat')+'<span>How often does that happen? What did it cost in time or missed opportunities?</span></p>')+
+   step('plan','link','Connect the teams','Follow the work from Accounting to Finance','<div class="pchain">'+acrossTeams('Could you show me what your team had to correct last time?','What changed for you while that was being worked out?').map(([id,[q,...more]])=>person(id,'',q,false,more)).join('')+'</div><p class="plink">'+icon('chat')+'<span>How often does that happen? What did it cost in time or missed opportunities?</span></p>')+
    (products?step('plan','card','Ramp products','Only after they describe the problem',products):'')+
    step('plan','check','Close','Agree on one next step','<div class="pclose">'+[['trend','What feels worth fixing?'],['people','Who should review one example with us?'],['order','When can we meet?'],['match','How will we know it helped?']].map(([i,q])=>'<div>'+emblem('plan',i)+q+'</div>').join('')+'</div>')+'</div>'
  }
@@ -2362,16 +2525,18 @@ const D=(()=>{
   const a=company(),priority=routes.filter(r=>!['ok','ruled'].includes(r.state)),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
   const plan=[a.name+' · Call plan','','Open with the customer','What has worked well so far, and what would be most useful to cover today?',''];
   if(reports.length)plan.push('Reporting lines from your notes',...reports.map(x=>x.txt),'');
+  const trade=INDUSTRIES[a.team?.industry];
+  if(trade)plan.push('Common questions for '+trade.name.toLowerCase()+'. Not from your notes',...trade.ask.map(([id,q])=>get(id).title+'  '+q),'');
   if(!priority.length)plan.push('There are no open issues to assume. Ask about priorities for the next six months.');
   for(const [i,r] of priority.entries()){
    const f=signal(r);plan.push((i+1)+'. '+r.name+' · '+labels[r.state],(f.source||'Account note')+'  “'+f.txt+'”',...r.facts.filter(x=>x!==f).slice(-4).map(x=>'Also  '+x.source+'  “'+x.txt+'”'),'Check this possibility. '+hint(r));
    if(r.memo.note)plan.push('Previous answer. '+r.memo.note);
    if(r.state==='unknown')plan.push('Who handles this and who depends on them?');
-   else [r.main,...r.ids.map((_,j)=>j).filter(j=>j!==r.main)].forEach(j=>plan.push(get(r.ids[j]).title+'  '+question(r,j)));
+   else [r.main,...r.ids.map((_,j)=>j).filter(j=>j!==r.main)].forEach(j=>plan.push([get(r.ids[j]).title,get(r.ids[j]).name].filter(Boolean).join(', ')+'  '+[question(r,j),...alsoAsk(r,j)].join(' ')));
    if(connection(r))plan.push('Check the connection. '+connection(r).q);
    plan.push('Listen for what would rule this out. '+r.topic.disprove,'')
   }
-  plan.push('Connect the teams','Senior Accounting Manager  Could you show me what your team had to correct last time?','VP of Finance  What changed for you while that was being worked out?','How often does that happen? What did it cost in time or missed opportunities?','');
+  plan.push('Connect the teams',...acrossTeams('Could you show me what your team had to correct last time?','What changed for you while that was being worked out?').map(([id,qs])=>get(id).title+'  '+qs.join(' ')),'How often does that happen? What did it cost in time or missed opportunities?','');
   if(cleared.length)plan.push('Working well or ruled out',cleared.map(r=>r.name).join(', '),'');
   const fits=allFits(),named=x=>x.p.name+' ('+(usageLabels[x.st]||'not checked yet').toLowerCase()+(x.st?', '+(x.u.source||'source not recorded'):'')+')';
   const inUse=fits.filter(x=>x.st&&x.st!=='none'),talk=fits.filter(x=>['fix','raise','ask'].includes(x.verdict));
