@@ -20,7 +20,7 @@ const model=take('const profiles =','const replies =')+
  take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take(' // Who is in the meeting and how long',' // In the plan the next question');
 const context={};
 const practice=';const icon=()=>"";globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{question,alsoAsk,readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
-runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,offMap,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.pdfLines=pageLines;globalThis.examplesData=examples;'+
+runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,offMap,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.who=whoIsWho;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.pdfLines=pageLines;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
  'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()};globalThis.shorter=props=>{simulate(props);return shortPlan(routes.filter(r=>!["ok","ruled"].includes(r.state)))};globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars};globalThis.advise={starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}',context);
@@ -161,7 +161,7 @@ const mixed='Coding is a mess, but reconciliation is fine.';
 assert.deepEqual(seen(mixed,{assign:{[mixed]:{topic:'review'}}}),{review:'ask'});
 
 // Words that only look like a topic.
-for(const t of ['We make travel accessories for students.','We issued common stock.','Net bookings were $12 million.','We pay a flat fee for card processing.','Dana Lee is Head of Supply Chain.','We ship to U.S. schools and to partners in two countries.','We sent it to Marketing.'])reads(t,{unplaced:'unknown'});
+for(const t of ['We make travel accessories for students.','We issued common stock.','Net bookings were $12 million.','We pay a flat fee for card processing.','We ship to U.S. schools and to partners in two countries.','We sent it to Marketing.'])reads(t,{unplaced:'unknown'});
 reads('We plan to open new stores next spring.',{growth:'clue'});
 // Notes that could not be placed come after leads you can use, unless they describe a problem.
 assert.equal(cases('Revenue was $4 million.\nWe use Amex and Brex.').routes[0].key,'cards');
@@ -602,5 +602,67 @@ bad({app:'Finance Flow Lab',format:1,accounts:[{name:'A',body:'',answers:{recon:
 const listed='- Something about the parking garage.',without=listed.slice(2),moved=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old list',body:listed,assign:{[listed]:{topic:'cash'}},answers:{['note:'+listed]:{state:'yes',note:'Kept'}}}]})).items[0].a;
 assert.deepEqual(JSON.parse(JSON.stringify([moved.assign,moved.answers])),[{[without]:{topic:'cash'}},{['note:'+without]:{state:'yes',note:'Kept'}}]);
 read=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old one',body:hand,uid:'"><b>'},7]}));assert.equal(read.damaged,1);assert.match(read.items[0].a.uid,/^\w+$/)}
-console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
+// Names in the notes. Each line is something people write, and what follows is who it names.
+{const who=txt=>context.who(txt,[],'fernway goods'),said=txt=>who(txt).people.map(p=>p.name+' = '+(p.id||p.title)).join(', '),lee='Dana Lee = vp',both=lee+', Priya Shah = am';
+for(const t of ['Dana Lee is VP of Finance.','Dana Lee is our new VP Finance.','Dana Lee, VP of Finance','Dana Lee (VP of Finance)','Dana Lee – Vice President of Finance','Dana Lee: VP of Finance','| Dana Lee | VP of Finance |','Dana Lee\tVP of Finance','Dana Lee VP of Finance','DANA LEE, VP OF FINANCE','dana lee is vp of finance','- Dana Lee (she/her), V.P. of Finance','**Dana Lee**, Head of Finance','Dana Lee, MBA, Finance Director at Fernway Goods',
+ 'VP of Finance: Dana Lee','**VP of Finance:** Dana Lee','vp of finance: dana lee','The VP of Finance is Dana Lee.','VP of Finance (Dana Lee)','Name: Dana Lee, Title: VP of Finance','Meet Dana Lee, the VP of Finance.','Contact: Dana Lee, VP of Finance, dana@fernway.example','Dana Lee was promoted to VP of Finance in March.','Dana Lee has been VP of Finance for two years.','Fernway’s VP of Finance, Dana Lee, joined in 2024.'])assert.ok(said(t)===lee&&who(t).only,t);
+for(const t of ['Dana Lee, VP of Finance, and Priya Shah, Senior Accounting Manager, will join the call.','Dana Lee, VP of Finance, Priya Shah, Sr. Accounting Manager','VP of Finance, Dana Lee, Senior Accounting Manager, Priya Shah','You will meet Dana Lee and Priya Shah, the VP of Finance and Senior Accounting Manager.','Dana Lee is VP of Finance and Priya Shah is Senior Accounting Mgr.'])assert.ok(said(t)===both&&who(t).only,t);
+// A line that says something else as well stays a note.
+for(const [t,want] of [['Our controller, Sam Cho, closes the books in ten days.','Sam Cho = ctrl'],['VP of Finance Dana Lee approves every budget by hand.',lee],['The VP of Finance (Dana Lee) approves every purchase.',lee],['Dana Lee, VP of Finance, previously ran planning at a retailer.',lee],['Tom Hill, who is the AP Specialist, enters each bill twice.','Tom Hill = ap'],['Kim, our bookkeeper, chases receipts.','Kim = gl'],['Maya Ortiz, Director of Retail Operations, wants faster approvals.','Maya Ortiz = Director of Retail Operations'],['Jo Fox joined as President last spring and reports to CEO Sam Reed.','Jo Fox = President, Sam Reed = ceo'],['“We find out too late,” says Dana Lee, VP of Finance.',lee]])assert.ok(said(t)===want&&!who(t).only,t);
+for(const [t,want] of [['Nina Patel, Founder & CEO','Nina Patel = ceo'],['Nina Patel is Co-founder and COO.','Nina Patel = coo'],['J. P. Reyes is Treasurer.','J. P. Reyes = treas'],['Siobhán O’Brien is Accounts Payable Manager.','Siobhán O’Brien = ap'],['Jean-Luc van der Berg, CFO','Jean-Luc van der Berg = cfo'],['Иван Петров, CFO','Иван Петров = cfo'],['Ms. Lee is the CFO.','Ms. Lee = cfo'],['Bill Price is our Controller.','Bill Price = ctrl'],['Our controller is Sam.','Sam = ctrl'],['Lena Park, Assistant Controller','Lena Park = Assistant Controller'],['Lena Park is our outside CPA.','Lena Park = cpa'],['Wei Chen – IT Manager','Wei Chen = it']])assert.equal(said(t),want,t);
+// None of these gives anybody a job here.
+for(const t of ['You are meeting the VP of Finance and the Senior Accounting Manager.','She is the VP of Finance.','Is Dana Lee the VP of Finance?','We need to find out whether Dana Lee is the VP of Finance.','Dana Lee was VP of Finance until May.','Dana Lee, VP of Finance, left in May.','Former VP of Finance Dana Lee left in May.','Dana Lee is not the Controller.','Dana Lee may become VP of Finance.','Dana Lee is interviewing for Controller.','Dana Lee is hiring a Controller.','Dana Lee is the VP of Finance’s assistant.','Dana Lee is the owner of the month end close.','Dana Lee is our decision maker.','Dana Lee manages accounts payable.','Dana Lee, CPA',
+ 'Budget owner: Dana Lee','Economic buyer: Dana Lee','Economic Buyer: CFO','Month End Close: Controller','Travel Bookings – Executive Assistant','Controller: Month End Close','VP of Finance: Wants Visibility','VP of Finance: Cost Control','CFO: IPO Readiness','VP of Finance: Skeptical','Controller: Vacant','CFO Dashboard','CFO Board Deck','CFO Approval Required','Our VP of Finance is Overloaded','New York, Controller','Amex Platinum, CFO','Fernway Goods, Controller','Harbor Goods, Controller approval is required over $5,000.','Chase, Amex and Brex cards go to the Controller.','NetSuite is the Controller’s main tool.','On Monday, Controller reviews the close.','Finance Lead, Controller and AP Specialist share one login.','Store Manager buys supplies on a personal card.','The Retail Director reports to the COO.',
+ 'Sarah Kim, Account Executive at Ramp','Sarah Kim is the CEO of Ramp.','You are the Account Manager for Fernway Goods.','month end is controller work','controller is out sick','ap specialist is always behind','card spend - controller','our cfo hates spreadsheets'])assert.equal(said(t),'',t);
+
+const team=(props,x=context.simulate({name:'Fernway Goods',...props}))=>({...x,names:Object.fromEntries(Object.values(x.people).filter(p=>p.name).map(p=>[p.id,p.name])),topics:x.routes.map(r=>r.key.startsWith('note:')?'unplaced':r.key).join()});
+let crew=team({body:'You are meeting with Dana Lee, VP of Finance, and Priya Shah, Senior Accounting Manager.\nDana says the close takes ten days.\nPriya says it takes four days.\nPriya Shah reports to Dana Lee.'});
+assert.deepEqual(crew.names,{vp:'Dana Lee',am:'Priya Shah'});assert.equal(crew.topics,'close');assert.equal(crew.parents.am,'vp');
+assert.deepEqual(Array.from(crew.routes[0].facts,f=>f.who),['vp','am']);assert.equal(crew.routes[0].torn?.length,2);
+// Lists, tables and signatures, with the job on the same line or the next one.
+for(const body of ['Attendees:\n1. Dana Lee, VP of Finance\n2. Priya Shah - Senior Accounting Manager\n\nReceipts are missing.','Dana Lee\nVP of Finance\ndana@fernway.example\n(555) 010-2000\n\nPriya Shah\nSenior Accounting Manager\nFernway Goods\n\nReceipts are missing.','VP of Finance\nDana Lee\nSenior Accounting Manager\nPriya Shah\nReceipts are missing.']){
+ crew=team({body});assert.deepEqual(crew.names,{vp:'Dana Lee',am:'Priya Shah'},body);assert.equal(crew.topics,'receipts',body)}
+for(const [body,want] of [['VPF = Dana\nSAM = Priya',{vp:'Dana',am:'Priya'}],['Maya Chen: Role VP of Finance, Email maya@fernway.example, Notes New to the role\nTom Hill: Title AP Specialist, Tenure Four years, Location Austin',{vp:'Maya Chen',ap:'Tom Hill'}]]){crew=team({body});assert.deepEqual(crew.names,want,body);assert.equal(crew.topics,'',body)}
+// Someone from Ramp is not on this chart, and saying who they are asks for nothing.
+for(const body of ['Jordan Fields, Account Executive, Ramp','Your Ramp Account Executive is Jordan Fields.']){crew=team({body});assert.deepEqual(crew.names,{},body);assert.equal(crew.topics,'',body)}
+// What a brief says about somebody belongs to the person named just before, with or without a pronoun. The rest of it stays a topic.
+crew=team({body:'Priya Raman, the VP of Finance, joined eight months ago from a larger retailer.\nShe reports to the CEO and presents results to the board every quarter.'});
+assert.equal(crew.topics,'');assert.equal(crew.parents.vp,'ceo');
+for(const top of ['Dana Lee, VP of Finance','VP of Finance']){
+ crew=team({body:top+'\n- Joined 8 months ago from a larger retailer\n- Wants a better forecast\n- Skeptical of new tools\n- Reports to the CEO\nPriya Shah, Senior Accounting Manager\n- At the company for four years\n- Closes the books in ten days\n- Reports directly to the VP of Finance'});
+ assert.equal(crew.topics,'budget,close,unplaced',top);assert.equal(crew.parents.vp,'ceo');assert.equal(crew.parents.am,'vp');assert.ok(crew.people.vp.said.includes('Joined 8 months ago from a larger retailer'));assert.equal(crew.people.am.said.length,2)}
+crew=team({body:'Priya Shah is Senior Accounting Manager. She reports to the CFO and spends every Friday matching statements by hand.'});assert.equal(crew.topics,'recon');assert.equal(crew.parents.am,'cfo');
+assert.equal(cases('Procurement reports to the CFO and approves every purchase by email.').routes[0].key,'requests');
+// It takes one person to know who "she" is, and late reports are not a reporting line.
+for(const body of ['Dana Lee is VP of Finance and Priya Shah is Senior Accounting Manager.\nShe reports to the CEO.','Dana Lee is VP of Finance.\nReports to the CEO are late every month.','Dana Lee is VP of Finance.\nThe warehouse counts every delivery.\nReports to the CEO.']){crew=team({body});assert.deepEqual([crew.parents.vp,crew.parents.am],['cfo','ctrl'],body)}
+// The title stays as the notes put it. A short form of the same title changes nothing.
+crew=team({body:'Dana Lee, Head of Finance. Rosa Diaz is our bookkeeper. Nina Patel, Vice President of Sales. Priya Shah, Accounting Manager. The Senior Accounting Manager signs off.'});
+assert.deepEqual(['vp','gl','cro','am'].map(k=>crew.people[k].title),['Head of Finance','Bookkeeper','Vice President of Sales','Senior Accounting Manager']);
+assert.equal(team({body:'Dana Lee is VP Finance.'}).people.vp.title,'VP of Finance');
+// Someone else with a different title gets a box. Two people with one title share it.
+crew=team({body:'Sam Cho is Finance Manager. Dana Lee is VP of Finance. Tom Hill is AP Specialist. Ana Ruiz is AP Specialist. Maya Ortiz is Director of Retail.'});
+assert.deepEqual(crew.names,{vp:'Dana Lee',ap:'Tom Hill and Ana Ruiz','named:finance manager':'Sam Cho','named:director of retail':'Maya Ortiz'});assert.equal(crew.topics,'');
+// What you typed wins. A name you cleared stays away, and its line counts as a note again.
+const line='Dana Lee is VP of Finance.';
+assert.deepEqual(team({body:line,team:{names:{vp:'Sam Cho'}}}).names,{vp:'Sam Cho'});
+crew=team({body:line,team:{names:{vp:' '}}});assert.deepEqual(crew.names,{});assert.equal(crew.topics,'unplaced');
+assert.equal(team({body:line,assign:{[line]:{topic:'close'}}}).topics,'close');
+assert.equal(team({assume:line}).names.vp,undefined);
+// An answer recorded while such a line was still a note stays on the map.
+assert.equal(team({body:line,answers:{['note:'+line]:{state:'yes',note:'She started in May.',rules:3,signature:JSON.stringify([[line,'Account note','clue']])}}}).topics,'unplaced');
+// A first name counts when it can mean only one person and is not an everyday word.
+const speaker=body=>team({body}).routes[0].facts[0].who;
+assert.equal(speaker('José Ruiz is Controller. José says receipts are missing.'),'ctrl');
+assert.equal(speaker('Dana Lee is CFO. Dana Cruz is Controller. Dana says receipts are missing.'),'dana');
+assert.equal(team({body:'Will Tan is CFO. Will receipts be late?'}).people.cfo.aliases.split('|').includes('Will'),false);
+// Someone named in a recorded answer joins the team too.
+crew=team({body:'Accounting matches statements by hand.',answers:{recon:{state:'',signature:'[]',note:'Tom Hill, our AP Specialist, does it every Friday.'}}});assert.equal(crew.names.ap,'Tom Hill');
+// Claude hears who they are once. Names found in the notes never mark an older reading as out of date.
+const named={name:'Fernway Goods',body:line+'\nAccounting matches statements by hand.'},heard=context.ask(named);
+assert.match(heard,/\nPeople\. Dana Lee, VP of Finance\n/);assert.doesNotMatch(heard,/\] Dana Lee is VP of Finance/);
+const key=props=>context.answer(props,()=>({notes:[{n:1,about:['recon'],tone:'problem'}],ideas:[]})).key;
+assert.equal(key(named),key({...named,team:{names:{vp:' '}}}));
+// Import offers the lines that say who is who.
+assert.equal(context.extract(['We chase receipts every month. Our card is Amex.','Dana Lee is VP of Finance at Fernway Goods.']).picks[0].people,true);}
+console.log('Passed account, name, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
 
