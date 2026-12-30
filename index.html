@@ -8,7 +8,7 @@
 <title>Finance Flow Lab | Follow the money</title>
 <style>
 *{box-sizing:border-box}
-:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#172840;--muted:#536780;--line:#d9e2ec;--primary:#205bdb;--good:#087366;--warn:#9b5105;--ink:#15243c;--free:#0a8d7f;--held:#eea430;--paid:#788ba7}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#172840;--muted:#536780;--line:#d9e2ec;--primary:#205bdb;--good:#087366;--warn:#9b5105;--ink:#15243c;--free:#087b70;--held:#eea430;--paid:#788ba7}
 body,h1,h2,h3,p{margin:0}
 body{background:#f6f9fc;font-size:1rem;line-height:1.45}
 button{font:inherit;font-size:.9rem;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:white;color:inherit;border:1px solid var(--line);border-radius:9px;padding:10px 15px;font-weight:600;-webkit-tap-highlight-color:transparent}
@@ -189,8 +189,6 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 @media(max-width:480px){.pfill{grid-template-columns:1fr}.dmenu .option button{min-width:0!important;padding:0 7px}}
 /* Account discovery workspace */
 #discoveryBar{background:white;border-bottom:1px solid var(--line);padding:12px 3% 9px}
-#discover{color:#8aedd6}
-#discover[aria-pressed=true]{color:#fff}
 #accountBtn{background:#e4edff;border:none;color:#174aac;padding:12px}
 .isdiscovery .intro{padding:17px 3%;min-height:88px}
 .isdiscovery h1{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
@@ -217,6 +215,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .clue{--status:#905404;--bg:#fff7e7;--edge:#dcb377}
 .ok,.ruled{--status:#046958;--bg:#e6f8f1;--edge:#5eb7a2}
 .unknown{--status:#6242a6;--bg:#f5efff;--edge:#ae97da}
+.dnode.yes,.state.yes{--status:#fff;--bg:#b12036;--edge:#b12036}
 .context{--status:#234ba1;--bg:#edf4ff;--edge:#97b6e5}
 .dnode:not(.plain){background:var(--bg);border-color:var(--edge)}
 .dnode:not(.plain) .badge,.dnode:not(.plain) b,.dnode:not(.plain) small,.state{color:var(--status,#314866)}
@@ -269,6 +268,79 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 @media(max-width:650px){.top nav button svg{display:none}.dmenu{display:grid;grid-template-columns:1fr auto;gap:6px}.dmenu .scope{grid-column:1/-1;grid-row:2}.dmenu .option button{min-width:70px}.isdiscovery #scene{height:clamp(320px,40svh,400px)}.dlegend{gap:8px}.dlegend span{font-size:.8rem}.top nav button{padding:7px 5px;flex:1 1 auto}.top{padding:7px 9px 4px}#discoveryBar{padding:9px 14px 4px}.isdiscovery .dsub{gap:16px}}
 @media(max-width:425px){.top nav button{font-size:.8rem;padding:6px 3px}.top{padding:6px 8px 4px}.brand{font-size:1rem}.dsub button{font-size:.86rem}.isdiscovery .dsub{gap:11px}.isdiscovery .headline{max-width:calc(100% - 143px)}.isdiscovery #sub{font-size:.77rem}}
 @media(max-width:350px){.top nav{display:grid;grid-template-columns:repeat(3,1fr)}.isdiscovery .headline{max-width:calc(100% - 143px)}.dmenu{gap:3px}.dedit{padding:9px 6px}.dlegend{gap:6px}.dsub button{font-size:.8rem}}
+/* Account actions. Text links here were easy to miss. */
+.dsub{gap:8px!important;margin-top:9px}
+.dsub button.link{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 13px;min-height:36px;color:#213752;font-weight:600;white-space:nowrap}
+.dsub button.link:hover{background:#f0f5fb;text-decoration:none}
+.dsub #brief{background:#e7efff;border-color:#b9cdf0;color:#174aac}
+.dsub #claudeRead{background:var(--ink);border-color:var(--ink);color:#fff}
+.dsub #claudeRead:before{content:"✦";color:#80eed7}
+@media(max-width:480px){.dsub{gap:5px!important}.dsub button.link{padding:0 7px;flex:auto;gap:4px;font-size:.83rem}.dsub button svg{display:none}}
+@media(max-width:350px){.dsub{flex-wrap:wrap}}
+/* Call plan */
+#dm:has(#planView){width:min(96vw,1000px)}
+#planView{margin-top:20px}
+#planView p{margin:0}#planView .plink{margin-top:14px}
+.pstep{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 16px;position:relative;padding-bottom:28px}
+.pstep:last-child{padding-bottom:4px}
+.pstep:not(:last-child):before{content:"";position:absolute;left:18px;top:38px;bottom:0;width:2px;background:var(--line)}
+.pstep>.emblem{width:38px;height:38px;border-radius:50%}
+#dm .pstep h3{margin:0;font-size:1.13rem;letter-spacing:-.02em;min-height:38px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.pstep h3 small{font-size:.9rem;font-weight:450;letter-spacing:0;color:var(--muted)}
+.say{background:#eff5ff;color:#173f8c;border-radius:4px 14px 14px;padding:12px 16px;font-size:1.05rem;font-weight:560;line-height:1.42;overflow-wrap:anywhere}
+.plines,.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.plines span{display:flex;gap:8px;font-size:.9rem;color:#40536c;background:#f3f6fa;border-radius:8px;padding:8px 12px}
+.plead{border:1.5px solid var(--edge);border-radius:14px;margin-top:9px;padding:0;color:var(--ink);overflow:hidden}
+.plead>summary{padding:11px 15px;gap:11px;font-size:1rem;min-height:52px}
+.plead[open]>summary{background:var(--bg)}
+.plead>summary i{font-style:normal;flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:.875rem;color:#fff;background:var(--status)}
+.plead>summary>span:nth-child(2){flex:1;min-width:0;line-height:1.3}
+.plead>summary small{display:block;font-weight:450;color:var(--muted);font-size:.875rem}
+.plead[open]>summary small{display:none}
+.plead>summary:after{margin-left:0}
+.plead summary .state{border:1px solid var(--edge)}
+.pbody{padding:17px 16px 16px}
+.pchain{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:30px}
+.pwho{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px 14px}
+.pwho:not(:last-child):after{content:"";position:absolute;left:calc(100% + 8px);top:calc(50% - 5px);width:9px;height:9px;border:solid #8b9bb3;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.pwho.first{border-color:var(--primary);background:#eff5ff}
+.pwho .emblem{width:30px;height:30px}
+.pwho header{display:flex;align-items:center;gap:9px;margin-bottom:10px;line-height:1.25;font-size:.92rem}
+.pwho header small{display:block;color:var(--muted);font-size:.825rem}
+.pwho p{line-height:1.42;overflow-wrap:anywhere}
+.pwho.first p{font-weight:580;color:#173f8c}
+.pwho em{font-style:normal;font-size:.78rem;font-weight:660;color:#fff;background:var(--primary);border-radius:20px;padding:3px 9px;position:absolute;top:-11px;right:12px}
+.ptests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.ptests>div{border-radius:10px;padding:11px 13px 13px;font-size:.94rem;line-height:1.42;overflow-wrap:anywhere;background:#f3f6fa;border:1.5px solid #f3f6fa}
+.ptests b{display:flex;align-items:center;gap:7px;font-size:.875rem;margin-bottom:5px;color:#40536c}
+.ptests>:is(.clue,.ok) b{color:var(--status)}
+.ptests small{display:block;color:var(--muted);font-size:.825rem;margin-top:6px}
+.ptests>.clue{background:#fff;border:1.5px dashed var(--edge)}
+.ptests>.ok{background:var(--bg);border-color:var(--bg)}
+.plink{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:.94rem;line-height:1.42;color:#40536c}
+.plink svg{flex:none;margin-top:1px;color:#2459c7}
+.pbody>details{margin-top:12px;padding-bottom:0}
+.pbody>details .dquote,.plead .dquote{margin:8px 0 0}
+.pchips .state{border:1px solid var(--edge,var(--line));font-size:.875rem;white-space:normal}
+.pkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.875rem;color:#40536c;margin:14px 0 4px;padding:0;list-style:none}
+.pkey li,.pdots{display:flex;align-items:center;gap:6px}
+.pdot{width:24px;height:24px;border-radius:50%;border:1.5px solid #9fb0c5;display:grid;place-items:center;font-size:.8rem;font-weight:650;color:#4a5f7a;flex:none;background:#fff}
+.pdot.got{background:var(--good);border-color:var(--good);color:#fff}
+.pprod{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;border-top:1px solid var(--line);padding:11px 0;line-height:1.3}
+.pprod small{display:block;color:var(--muted);font-size:.875rem;margin-top:2px}
+.pfix{border:1.5px solid var(--edge);border-radius:12px;padding:13px 15px;margin-top:10px}
+.pfix .say{margin:10px 0}.pfix ul{margin:6px 0 0;padding-left:19px;font-size:.94rem}
+.pclose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pclose div{border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;line-height:1.4;font-size:.96rem}
+.pclose .emblem{display:flex;margin-bottom:9px}
+#planText{margin-top:20px}
+@media(max-width:700px){.pstep{display:block;padding-bottom:26px}.pstep:before{display:none}.pstep>.emblem{position:absolute;left:0;top:0;width:34px;height:34px}#dm .pstep h3{padding-left:44px;min-height:34px;margin-bottom:8px}.pchain{grid-auto-flow:row;gap:26px}.pwho:not(:last-child):after{left:calc(50% - 5px);top:calc(100% + 5px);transform:rotate(135deg)}.ptests{grid-template-columns:1fr}.pclose{grid-template-columns:1fr 1fr}.pbody{padding:17px 12px 13px}.plead>summary{padding:10px 12px;gap:9px}}
+@media print{
+body:has(#planView)>:not(#dm){display:none}
+#dm:has(#planView){position:static;width:auto;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#dm:has(#planView) :is(#dmClose,.dactions,#planText,#dError){display:none}
+.pchain{break-inside:avoid}.ptests>div,.pprod,.pfix,.pclose{break-inside:avoid}.plead>summary,.pstep h3{break-after:avoid}
+}
 
 
 </style>
@@ -303,9 +375,9 @@ Finance Flow Lab</div>
 <dialog id="guide" aria-labelledby="guidetitle">
 <div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
 <p><b>Discovery</b> is called <b>Map</b> on a phone. Select <b>Accounts</b> to start a new company. Enter one fact per line, or import a report and select the passages that matter. You can enter assumptions separately.</p>
-<p>Red means ask about a possible issue. Amber means explore a clue. A green node means the process seems to work or a concern was ruled out. Only your own confirmation with evidence can mark an issue confirmed.</p>
+<p>Light red means ask about a possible issue. Solid red means the customer confirmed it, and only you can mark that, with evidence. Amber means explore a clue. Blue marks the person the work reaches next, who may feel the effect. Purple means the note needs an owner. Green means the process seems to work or a concern was ruled out.</p>
 <p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The map reads your recorded answers too. If one raises a different problem, that problem gets its own lead. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
-<p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> collects questions and evidence.</p>
+<p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> lays out the call step by step, with who to ask first, the evidence and what would rule each lead out.</p>
 <p><b>Products</b> tracks which Ramp products the customer has and whether another would help. Not having a product is never treated as a reason to suggest it. <b>Worth raising</b> appears only after the customer confirms the problem and you record how they work today, what it costs them and that you checked the fit.</p>
 <p>Only selected excerpts, notes and layouts are saved in this browser. Remove an account from Accounts. Local storage can be cleared by your device. Do not use sensitive information on shared devices.</p>
 <h3>Follow one purchase</h3>
@@ -333,9 +405,9 @@ Finance Flow Lab</div>
 'use strict';
 const $ = id => document.getElementById(id);
 const vp = 'VP of Finance', acct = 'Senior Accounting Manager';
+// Icons stay blue. Green and amber are kept for a result, so a color always says something about status.
 const colors = {
- plan:['#2459c7','#e7efff'], money:['#067568','#dbf6ed'], record:['#6746b6','#eee8ff'],
- issue:['#9e5004','#ffefd4'], outside:['#9d4d24','#ffeadf']
+ plan:['#2459c7','#e7efff'], good:['#046958','#dbf6ed'], issue:['#905404','#ffefd4']
 };
 const tone = k=>'--tone:'+colors[k][0]+';--tint:'+colors[k][1];
 
@@ -694,7 +766,7 @@ step('Estimate demand','Inventory Planner','plan','trend',plan,
 'When the team asks for more inventory, what do you need to know before you say yes?',
 'Find out who decides how many to buy and who checks whether the business can afford it. Those can be different people.',
 'The planner estimates demand. If the request gets lost on its way to Finance, explore how Ramp Procurement could collect and route the request.','vp'),
-step('Check the budget',vp,'money','wallet',plan,
+step('Check the budget',vp,'plan','wallet',plan,
 'The supplier quotes $10 per bag. Finance checks whether spending $30 fits the plan and leaves enough for other bills. Approval gives the buyer permission to order.',vp,
 'How do you see what else you’ve already agreed to spend?',
 'The bank can show $100 even when some of it is already spoken for. Listen for how they check open orders.',
@@ -704,32 +776,32 @@ step('Place the order','Procurement Manager','plan','send',order,
 'When this order goes out, how does it get into your cash plan?',
 'You want to know when Finance first sees the $30. If they only see it when the bill arrives, ask what decisions they make in between.',
 'Ramp Procurement can turn an approved request into a purchase order. Ask where their inventory orders live before proposing a change.','buyer','Procurement'),
-step('Receive the bags','Receiving Lead','outside','box',after,
+step('Receive the bags','Receiving Lead','plan','box',after,
 'The warehouse counts three bags and records what arrived. This receiving record is how Accounting can check what the supplier actually delivered.',acct,
 'How does your team find out what arrived?',
 'Learn whether Accounting can see the warehouse count directly or has to contact someone for it.',
 'Where supported, Ramp can use receiving records to help compare deliveries with bills. Check who enters the count.','wh'),
-step('Get the invoice','Accounts Payable Specialist','record','bill',after,
+step('Get the invoice','Accounts Payable Specialist','plan','bill',after,
 'The supplier sends a $30 bill. Accounts payable is the team that handles bills owed to suppliers. The invoice is for the same $30 already ordered. It can arrive before or after the bags.',acct,
 'When a bill comes in, how do you find the order it belongs to?',
 'Look for an actual example. Searching email becomes a problem only if it takes time or causes mistakes.',
 'Ramp Bill Pay can collect bills for review. Ask how the team identifies the right purchase order.','ap','Accounts Payable'),
-step('Check the bill','Accounts Payable Specialist','record','match',after,
+step('Check the bill','Accounts Payable Specialist','plan','match',after,
 'The team checks three records. The order says three bags, the warehouse counted three and the invoice bills for three at the agreed price. This is a three way match.',acct,
 'What happened the last time the bill and the delivery didn’t match?',
 'Learn who investigated, how long it took and whether anything was actually delayed.',
 'With the right setup, Ramp can compare a purchase order, a receiving record and an invoice. People still investigate discrepancies.','ap','Accounts Payable'),
-step('Pay the supplier','Treasury Manager','money','bank','Payment',
+step('Pay the supplier','Treasury Manager','plan','bank','Payment',
 'After approval, the payment clears. The bank balance drops from $100 to $70. The $30 that was spoken for is now paid. The company still has $70 for other things.',vp,
 'How do you decide when to pay an approved bill?',
 'Ask whether they are managing cash timing, payment deadlines or both. Waiting longer to pay does not make the purchase cheaper.',
 'Ramp Bill Pay can route bills for approval and schedule payments. Ask which person can release the payment.','treas'),
-step('Check the books',acct,'record','book',review,
+step('Check the books',acct,'plan','book',review,
 'Accounting compares the $30 bank withdrawal to the payment recorded in its books. This comparison is called reconciliation. The team investigates anything missing or counted twice.',acct,
 'The last time those records differed, how did you track it down?',
 'Identify what needed correcting, who fixed it and whether it delayed the monthly report.',
 'If the team enters the same payment twice, explore how approved bills and payment records sync with their accounting system.','am','Accounting Manager'),
-step('Update the plan',vp,'money','trend',review,
+step('Update the plan',vp,'plan','trend',review,
 'Finance updates its plan with the actual payment. The company has $70 in the bank and three bags to sell. The next decision is how much cash to keep for other needs.',vp,
 'What decision depended on getting the final number?',
 'Connect the work in Accounting to a decision in Finance. If the answer is none, explore another priority.',
@@ -739,11 +811,11 @@ let delivered=2;
 const matchSteps=()=>[
  step('3 bags ordered','Procurement Manager','plan','order','Order',
  'The purchase order records what the buyer agreed to buy. Three bags at $10 each add up to $30.',acct,'Where can you see the price the buyer agreed to?','A bill tells you what the supplier wants to collect. You need the original terms to check it.','A purchase order in Ramp Procurement can carry the agreed quantities and prices.','buyer','Procurement'),
- step(delivered+' bags received','Receiving Lead',delivered===2?'issue':'money','box','Delivery',
+ step(delivered+' bags received','Receiving Lead',delivered===2?'issue':'good','box','Delivery',
  'The warehouse recorded '+delivered+' bags. '+(delivered===2?'The missing bag could be on another truck, or someone might need to correct the count.':'The delivery count now agrees with the order.'),acct,'How do you verify whether a missing item is still on its way?','Separate a physical shortage from a missing entry. They have different fixes.','Receiving information can support matching when the accounting system and workflow are compatible.','wh'),
- step('3 bags billed','Supplier','outside','bill','Invoice',
+ step('3 bags billed','Supplier','plan','bill','Invoice',
  'The supplier billed $30 for three bags. The invoice shows what they want to be paid. It cannot confirm how many bags the warehouse received.',acct,'How do you handle a bill that arrives before the shipment?','Find out whether a bill is waiting for evidence, approval or its payment date.','Bill Pay can put incoming bills in a review workflow. Confirm what must happen before payment.','ap'),
- step('Do they match?','Accounts Payable Specialist','record','match','Decision',
+ step('Do they match?','Accounts Payable Specialist','plan','match','Decision',
  delivered===2?'The order and invoice both say three. The warehouse counted two. That leaves one bag worth $10 to investigate. No cash has moved.':'The buyer ordered three bags, the warehouse counted three and the supplier billed three at $10 each. This bill can go to the approver.',acct,
  'Who checks the difference when those three records disagree?',
  'Learn who can verify the delivery, who can change the order and who can authorize payment.',
@@ -753,11 +825,11 @@ const matchSteps=()=>[
  'The last time you put a bill on hold, what were you waiting for?',
  'Holding the bill can be the right control. Ask whether waiting caused any extra work or missed deadline.',
  'A flagged difference can tell the reviewer what needs checking. People decide how to resolve it under company policy.','ap','Accounts Payable'),
- step('Send for approval','Authorized Approver','money','check','If they match',
+ step('Send for approval','Authorized Approver','good','check','If they match',
  'With all three bags accounted for, the team sends the $30 bill for approval. The bank balance stays at $100 until the payment clears.',vp,'After approval, how do you decide which day to pay?','A clean match settles the amount. Payment timing is a separate decision.','Bill Pay can route eligible bills for approval before scheduling a payment.','treas','Approver')
 ];
 const cashSteps=[
- step('Before the order',vp,'money','wallet','Cash plan','There’s $100 in the bank. In this example nothing else is due, so all $100 is free to use.',vp,'When you check what you can spend, where do you look first?','Listen for the distinction between the bank balance and money already promised.','A budget view can help track spending commitments. A bank balance answers a different question.','vp'),
+ step('Before the order',vp,'plan','wallet','Cash plan','There’s $100 in the bank. In this example nothing else is due, so all $100 is free to use.',vp,'When you check what you can spend, where do you look first?','Listen for the distinction between the bank balance and money already promised.','A budget view can help track spending commitments. A bank balance answers a different question.','vp'),
  {...orderSteps[2],title:'Order accepted'},
  {...orderSteps[4],title:'Invoice received'},
  {...orderSteps[6],title:'Payment cleared'}
@@ -765,13 +837,13 @@ const cashSteps=[
 const cardSteps=[
  step('Buy supplies','Cardholder','plan','card','Purchase','In a separate example, an employee uses a company credit card for event supplies. The card provider records the charge. The company settles with the provider later.',acct,'What goes on each company card today?','Find out why each card exists. Different cards may be useful to different teams.','If the team wants to control future purchases, ask how card limits and spending rules work today.','emp'),
  step('Send the receipt','Cardholder','plan','bill','Evidence','The employee supplies a receipt and explains which event it was for. A card statement alone might only show the store name.',acct,'What do you still have to ask employees for?','A missing receipt and a missing business reason are different problems.','Ramp can collect receipts and remind people about missing information for eligible expenses.','emp'),
- step('Review the cost','Marketing Director','outside','check','Review','The manager checks whether the event supplies were an approved business purchase. A missing explanation can send this back to the employee.',acct,'What happened the last time a purchase came back for review?','Look for who needed more information and whether the wait mattered.','Ramp expense policies and review rules can route transactions for attention.','mkt'),
- step('Assign a category',acct,'record','order','Coding','Accounting marks the charge as event supplies for Marketing. Choosing the kind of cost and team is called coding. A receipt can be attached and the department can still be wrong.',acct,'Which charges do you find yourself correcting more than once?','Find the source of repeat work before suggesting an automatic rule.','Ramp accounting rules may help with repeated coding decisions. Check what the accounting software requires.','am','Accounting Manager'),
- step('Record the charge',acct,'record','book','Accounting','Accounting sends the reviewed charge to the books, the company’s record of transactions. The team checks that it showed up once.',acct,'How do you catch a charge that never made it into the books?','Approval and recording are separate events. Learn where missing entries get noticed.','Explore the supported connection to their accounting software and how they review sync errors.','am','Accounting Manager'),
- step('Compare records','Controller','record','match','Reconciliation','The team compares each provider’s statement with what it recorded. It explains any differences and confirms the amount due.',acct,'How does checking the second card provider compare with checking the first?','More than one card provider can work well. Ask what, if anything, needs extra attention.','If combining card spending would reduce work, first identify the terms or benefits they would need to keep.','ctrl'),
- step('Pay the card bill','Treasury Manager','money','bank','Payment','The company pays the card provider. Cash leaves the bank. This settles what it owes for the purchases already recorded. It does not create another supplies expense.',vp,'How do card payment dates affect your other cash needs?','Ask whether payment timing creates a real tradeoff.','Review statement timing and existing payment arrangements before proposing any change.','treas'),
- step('Close the month',acct,'record','book','Monthly review','Accounting checks the records for the month and resolves missing items. A card bill can be settled before or after this review.',acct,'What was the last item your team had to chase before finishing the month?','Find the last unresolved issue. Saving time earlier might have no effect on when reports are ready.','Check whether receipt collection or accounting automation would address that specific delay.','am','Accounting Manager'),
- step('Review the budget',vp,'money','trend','Decision','Finance checks how much Marketing spent. If a charge landed under the wrong team, the campaign could appear to have more money left than it does.',vp,'Did the corrected number change what you approved next?','A correction can be annoying without changing a business decision. Check the impact directly.','If managers need earlier visibility, explore how their budgets are set up and which costs are included.','vp')
+ step('Review the cost','Marketing Director','plan','check','Review','The manager checks whether the event supplies were an approved business purchase. A missing explanation can send this back to the employee.',acct,'What happened the last time a purchase came back for review?','Look for who needed more information and whether the wait mattered.','Ramp expense policies and review rules can route transactions for attention.','mkt'),
+ step('Assign a category',acct,'plan','order','Coding','Accounting marks the charge as event supplies for Marketing. Choosing the kind of cost and team is called coding. A receipt can be attached and the department can still be wrong.',acct,'Which charges do you find yourself correcting more than once?','Find the source of repeat work before suggesting an automatic rule.','Ramp accounting rules may help with repeated coding decisions. Check what the accounting software requires.','am','Accounting Manager'),
+ step('Record the charge',acct,'plan','book','Accounting','Accounting sends the reviewed charge to the books, the company’s record of transactions. The team checks that it showed up once.',acct,'How do you catch a charge that never made it into the books?','Approval and recording are separate events. Learn where missing entries get noticed.','Explore the supported connection to their accounting software and how they review sync errors.','am','Accounting Manager'),
+ step('Compare records','Controller','plan','match','Reconciliation','The team compares each provider’s statement with what it recorded. It explains any differences and confirms the amount due.',acct,'How does checking the second card provider compare with checking the first?','More than one card provider can work well. Ask what, if anything, needs extra attention.','If combining card spending would reduce work, first identify the terms or benefits they would need to keep.','ctrl'),
+ step('Pay the card bill','Treasury Manager','plan','bank','Payment','The company pays the card provider. Cash leaves the bank. This settles what it owes for the purchases already recorded. It does not create another supplies expense.',vp,'How do card payment dates affect your other cash needs?','Ask whether payment timing creates a real tradeoff.','Review statement timing and existing payment arrangements before proposing any change.','treas'),
+ step('Close the month',acct,'plan','book','Monthly review','Accounting checks the records for the month and resolves missing items. A card bill can be settled before or after this review.',acct,'What was the last item your team had to chase before finishing the month?','Find the last unresolved issue. Saving time earlier might have no effect on when reports are ready.','Check whether receipt collection or accounting automation would address that specific delay.','am','Accounting Manager'),
+ step('Review the budget',vp,'plan','trend','Decision','Finance checks how much Marketing spent. If a charge landed under the wrong team, the campaign could appear to have more money left than it does.',vp,'Did the corrected number change what you approved next?','A correction can be annoying without changing a business decision. Check the impact directly.','If managers need earlier visibility, explore how their budgets are set up and which costs are included.','vp')
 ];
 const sections=[
  ['order','Purchase order','Order','One luggage order','3 bags at $10 each · $100 in the bank'],
@@ -972,7 +1044,7 @@ function foot(){
  $('foot').innerHTML='<div class="moneyrow"><strong>In the bank &nbsp; $'+(100-row[2])+'</strong><button class="link" id="seeCash">'+icon('cash',17)+' See cash flow</button></div>'+bars(row)+keys(row);
  $('seeCash').onclick=()=>switchTab(2,cashIndex[selected])
  }else if(tab===1){
- $('foot').innerHTML='<div class="textfoot">'+emblem(delivered===2?'issue':'money',delivered===2?'pause':'check')+'<span>'+(delivered===2?'<b>Hold the bill.</b> One bag is unconfirmed. The $30 is still spoken for.':'<b>Ready for approval.</b> All three bags are confirmed. No cash has left yet.')+'</span></div>'
+ $('foot').innerHTML='<div class="textfoot">'+emblem(delivered===2?'issue':'good',delivered===2?'pause':'check')+'<span>'+(delivered===2?'<b>Hold the bill.</b> One bag is unconfirmed. The $30 is still spoken for.':'<b>Ready for approval.</b> All three bags are confirmed. No cash has left yet.')+'</span></div>'
  }else $('foot').innerHTML='<div class="textfoot">'+emblem('plan','card')+'<span><b>Card purchase</b> · The employee buys supplies first. The business pays the card provider later.</span></div>'
 }
 function stopVoice(){if(window.speechSynthesis)window.speechSynthesis.cancel()}
@@ -1048,7 +1120,7 @@ function openPeople(id){
  let html='<div class="drawhead"><h2 id="whoTitle">'+(id?profiles[id].title:'Meet the team')+'</h2><form method="dialog"><button class="square" aria-label="Close people">'+icon('close')+'</button></form></div>';
  if(!id){
  html+='<p>Pick a character. Hear a complaint, ask a question and follow the issue to the next person. Each character starts a separate fictional case.</p><div id="directory">';
- for(const [k,p] of Object.entries(profiles))html+='<button data-person="'+k+'">'+emblem(['am','ap','ar','ctrl'].includes(k)?'record':['vp','treas','cfo'].includes(k)?'money':'plan','people')+'<span>'+p.title+'<small>'+p.team+'</small></span></button>';
+ for(const [k,p] of Object.entries(profiles))html+='<button data-person="'+k+'">'+emblem('plan','people')+'<span>'+p.title+'<small>'+p.team+'</small></span></button>';
  html+='</div>'
  }else{
  const p=profiles[id],to=profiles[p.partner],r=replies[id];
@@ -1546,7 +1618,10 @@ const D=(()=>{
  }
  function byRole(id){return routes.filter(r=>r.state!=='unknown'&&r.ids.includes(id))}
  function mainFor(id){return routes.find(r=>r.state!=='unknown'&&r.ids[r.main]===id)}
- function stateFor(id){const r=mainFor(id);return r?.state||(byRole(id).length?'context':'')}
+ // Blue marks the people an open lead reaches next. A process that works affects nobody.
+ const reaches=(r,j)=>j>r.main&&!['ok','ruled','unknown'].includes(r.state);
+ const reachedBy=id=>routes.find(r=>r.ids.some((k,j)=>k===id&&reaches(r,j)));
+ function stateFor(id){const r=mainFor(id);return r&&!(['ok','ruled'].includes(r.state)&&reachedBy(id))?r.state:reachedBy(id)?'context':''}
  function signal(r){return [...r.facts].reverse().find(f=>f.v===r.auto)||r.facts[r.facts.length-1]}
  function getSet(){return choice==='all'?routes.slice(group*3,group*3+3):routes.filter(r=>r.key===choice)}
 
@@ -1680,7 +1755,7 @@ const D=(()=>{
  function assemble(){
   spec=[];links=[];orig=[];
   const a=company();const add=(person,x,y,j,r)=>{
-   const p=get(person),idx=spec.length,st=r?(j===r.main?r.state:''):stateFor(person);
+   const p=get(person),idx=spec.length,st=r?(j===r.main?r.state:reaches(r,j)?'context':''):stateFor(person);
    spec.push({person,p,j,r,st,id:r?r.key+'@'+person:person});orig.push({x,y});return idx
   };
   function connect(i,j,type='',ri=0){links.push({i,j,type,ri})}
@@ -1690,7 +1765,7 @@ const D=(()=>{
     if(route.state==='unknown'){add(route.ids[route.main],1,row,route.main,route);continue}
     route.ids.forEach((id,i)=>{
      const next=add(id,i+(3-route.ids.length)/2,row,i,route);
-     if(i)connect(prev,next,i===route.main?route.state:'',row);
+     if(i)connect(prev,next,i===route.main?route.state:reaches(route,i)?'context':'',row);
      prev=next
     })
    }
@@ -1739,7 +1814,7 @@ const D=(()=>{
    return orig.map(p=>({x:p.x*(W+gx),y:p.y*(H+gy)}))
  }
  function drawLines(){
-  const colors=['#8b9bb3','#cc3c44','#0c8173','#b06612','#2860ba'];
+  const colors=['#8b9bb3','#cc3c44','#0c8173','#b06612','#2860ba','#40536c'];
   let svg='<defs>'+colors.map((c,k)=>'<marker id="dmark'+k+'" orient="auto" markerWidth="10" markerHeight="10" refX="9" refY="5" markerUnits="userSpaceOnUse"><path fill="'+c+'" d="M0 0L10 5 0 10Z"/></marker>').join('')+'</defs>';
   links.forEach(({i,j,type})=>{
    const p=positions[i],q=positions[j],dx=q.x-p.x,dy=q.y-p.y;
@@ -1748,7 +1823,7 @@ const D=(()=>{
    const x=p.x+W/2+u*(W/2+1),y=p.y+H/2+v*(H/2+1);
    const a=q.x+W/2-u*(W/2+3),b=q.y+H/2-v*(H/2+3);
    const mid=horizontal?(x+a)/2:(y+b)/2;
-   let c=active(type)?1:type==='ok'||type==='ruled'?2:type==='clue'?3:i===selected||j===selected?4:0;
+   let c=active(type)?1:type==='ok'||type==='ruled'?2:type==='clue'?3:type==='context'?4:i===selected||j===selected?5:0;
    const d='M'+x+' '+y+'C'+(horizontal?[mid,y,mid,b]:[x,mid,a,mid]).join(' ')+' '+a+' '+b;
    svg+='<path d="'+d+'" fill="none" stroke="'+colors[c]+'" stroke-width="'+(c?2.7:2)+'" '+(isOrg()?'':'marker-end="url(#dmark'+c+')"')+'/>'
   });
@@ -1769,7 +1844,7 @@ const D=(()=>{
    const kids=Object.values(parents).filter(k=>k===s.person).length;
    let task=r?(s.j===r.main?r.name:r.source?'Check with':r.topic.work[s.j]):kids+' direct report'+(kids===1?'':'s');
    if(small&&r&&s.j===r.main)task=({repay:'Repayments',recon:'Match records',cards:'Card issuers',review:'Audit review',requests:'Approvals',vendors:'Renewals',entities:'Locations',ar:'Collections',budget:'Budgets',strategy:'Priorities',growth:'Hiring',staffing:'Hiring plan',close:'Close books',other:r.source?'Handoff':'Assign role'})[r.topic.id]||task;
-   if(!r&&status)task=mainFor(s.person)?.name||byRole(s.person)[0]?.name||task;
+   if(!r&&status)task=(status==='context'?reachedBy(s.person):mainFor(s.person)).name;
    if(!r&&s.person==='cpa'&&!parents.cpa)task='Outside adviser';
    if(r?.state==='unknown'){title='Who owns it?';task='Assign handoff'}
    n.className='node dnode '+(small?'dsmall ':'')+(status||'plain');n.dataset.step=i;
@@ -1785,8 +1860,10 @@ const D=(()=>{
   if(isOrg()&&focus!=='*'&&zoom<.72){scale(.78);reveal(selected)}
  }
  function counts(){
-  let n=routes.filter(r=>active(r.state)).length,unknown=routes.filter(r=>r.state==='unknown').length;
-  return '<div class="dlegend"><span class="ask"><b>'+n+'</b> Ask deeper</span><span class="clue">Explore</span><span class="ok">Clear</span>'+(unknown?'<span class="unknown">'+unknown+' unassigned</span>':'')+'</div>'
+  // The key uses the same words as the boxes and lists only what this account has.
+  const key=['yes','ask','clue','unknown','ok','ruled'].map(k=>[k,routes.filter(r=>r.state===k).length]).filter(x=>x[1]);
+  if(routes.some(r=>r.ids.some((_,j)=>reaches(r,j))))key.push(['context','']);
+  return '<div class="dlegend">'+key.map(([k,n])=>'<span class="'+k+'">'+(n?'<b>'+n+'</b> ':'')+labels[k]+'</span>').join('')+'</div>'
  }
  function top(){
   const a=company(),b=$('discoveryBar'),no=!routes.length;
@@ -2240,6 +2317,46 @@ const D=(()=>{
   });attached();
   if(append){let txt=$('coBody');txt.value=txt.value.trimEnd()+(txt.value.trim()?'\n':'');txt.focus();txt.setSelectionRange(txt.value.length,txt.value.length)}
  }
+ // The same plan to look at. Each lead shows who to ask in the order work moves between them.
+ // A fact, a guess and what would rule it out look different, so a guess never reads as a finding.
+ function planView(priority,cleared,inUse,talk){
+  const step=(key,ico,title,note,body)=>'<section class="pstep">'+emblem(key,ico)+'<div><h3>'+title+(note?' <small>'+note+'</small>':'')+'</h3>'+body+'</div></section>';
+  const say=q=>'<p class="say">“'+esc(q)+'”</p>',plural=(n,one)=>n+' '+one+(n===1?'':'s');
+  const person=(id,task,q,first)=>'<div class="pwho'+(first?' first':'')+'">'+(first?'<em>Ask first</em>':'')+'<header>'+emblem('plan','people')+'<span><b>'+esc(get(id).title)+'</b>'+(task?'<small>'+esc(task)+'</small>':'')+'</span></header><p>“'+esc(q)+'”</p></div>';
+  const known=priority.filter(r=>r.state!=='unknown'),loose=priority.filter(r=>r.state==='unknown');
+  const lead=(r,i)=>{
+   const f=signal(r),rest=r.facts.filter(x=>x!==f),near=connection(r),custom=r.source||r.topic.id==='other';
+   return '<details class="plead '+r.state+'"'+(i?'':' open')+'><summary><i>'+(priority.indexOf(r)+1)+'</i><span>'+esc(r.name)+'<small>Ask the '+esc(get(r.ids[r.main]).title)+'</small></span>'+tag(r.state)+'</summary><div class="pbody">'+
+    '<div class="pchain">'+r.ids.map((id,j)=>person(id,custom?'':r.topic.work[j],question(r,j),j===r.main)).join('')+'</div>'+
+    '<div class="ptests"><div><b>'+icon('bill',17)+'In your notes</b>“'+esc(f.txt)+'”<small>'+esc(f.source||'Account note')+'</small></div>'+
+    '<div class="clue"><b>'+icon('chat',17)+'Possible, not confirmed</b>'+esc(hint(r))+'</div>'+
+    '<div class="ok"><b>'+icon('check',17)+'What would rule it out</b>'+esc(r.topic.disprove)+'</div></div>'+
+    (near?'<p class="plink">'+icon('link')+'<span><b>Links to '+esc(near.other.name)+'.</b> “'+esc(near.q)+'”</span></p>':'')+
+    (r.memo.note?factBlock({source:'Previous answer',txt:r.memo.note}):'')+
+    (rest.length?section('More evidence ('+rest.length+')',rest.map(factBlock).join('')):'')+'</div></details>'
+  };
+  let leads=known.map(lead).join('');
+  if(loose.length)leads+='<details class="plead unknown"'+(known.length?'':' open')+'><summary><i>?</i><span>'+plural(loose.length,'note')+' to place<small>Find out who handles each one and who depends on them</small></span>'+tag('unknown')+'</summary><div class="pbody">'+say('Who handles this and who depends on them?')+loose.map(r=>r.facts.map(factBlock).join('')+(r.memo.note?factBlock({source:'Previous answer',txt:r.memo.note}):'')).join('')+'</div></details>';
+  if(!priority.length)leads=say('What are your priorities for the next six months?');
+  if(cleared.length)leads+='<div class="pchips">'+cleared.map(r=>'<span class="state '+r.state+'">'+icon('check',16)+esc(r.name)+' · '+esc(labels[r.state])+'</span>').join('')+'</div>';
+  // Products to ask about share one checklist, so what is still unknown can be compared at a glance.
+  const checks=[['status','Know if they have it'],['problem','Problem confirmed'],['today','How they do it today'],['impact','What it costs them'],['decision','Fit checked']];
+  const fix=talk.filter(x=>x.verdict==='fix'),ask=talk.filter(x=>x.verdict!=='fix'),steady=inUse.filter(x=>x.verdict!=='fix');
+  const product=x=>{
+   const gaps=x.missing.map(m=>m[0]),got=checks.filter(([k])=>!gaps.includes(k)),q=x.verdict==='raise'&&fitQuestion(x);
+   return '<div class="pprod"><div><b>'+esc(x.p.name)+'</b><small>'+esc((usageLabels[x.st]||'Not checked yet')+(x.lead?' · '+x.lead.name:''))+'</small>'+x.missing.filter(m=>m[0]==='needs').map(m=>'<small>'+esc(m[1])+'</small>').join('')+(q?'<small>Ask the '+esc(get(q.who).title)+'. “'+esc(q.q)+'”</small>':'')+'</div>'+
+    '<div class="pdots" role="img" aria-label="'+esc(got.length+' of '+checks.length+' known'+(got.length?'. '+got.map(c=>c[1]).join(', '):''))+'">'+checks.map(([k],i)=>'<span class="pdot'+(gaps.includes(k)?'':' got')+'">'+(gaps.includes(k)?i+1:'✓')+'</span>').join('')+'</div></div>'
+  };
+  const products=(steady.length?'<div class="pchips">'+steady.map(x=>'<span class="state">'+esc(x.p.name+' · '+usageLabels[x.st]+' · '+(x.u.source||'source not recorded'))+'</span>').join('')+'</div>':'')+
+   fix.map(x=>{const q=fitQuestion(x);return '<div class="pfix ask"><div class="line"><b>'+esc(x.p.name)+'</b>'+fitTag(x.verdict)+'</div><p class="small">'+esc(usageLabels[x.st]+' · '+(x.u.source||'source not recorded'))+'</p><p class="small">'+esc(x.why)+'</p>'+(q?say(q.q)+'<p class="small">Ask the '+esc(get(q.who).title)+'. Then check the setup.</p>':'')+'<ul>'+x.p.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'}).join('')+
+   (ask.length?'<ol class="pkey">'+checks.map((c,i)=>'<li><span class="pdot">'+(i+1)+'</span>'+c[1]+'</li>').join('')+'</ol>'+ask.map(product).join(''):'');
+  return '<div id="planView">'+
+   step('plan','chat','Open','Let them set the agenda',say('What has worked well so far, and what would be most useful to cover today?')+(reports.length?'<div class="plines">'+reports.map(x=>'<span>'+icon('people',18)+esc(x.txt)+'</span>').join('')+'</div>':''))+
+   step('plan','trend','Explore one lead',known.length>1?'Start with the first. The rest are backups':'',leads)+
+   step('plan','link','Connect the teams','Follow the work from Accounting to Finance','<div class="pchain">'+person('am','','Could you show me what your team had to correct last time?')+person('vp','','What changed for you while that was being worked out?')+'</div><p class="plink">'+icon('chat')+'<span>How often does that happen? What did it cost in time or missed opportunities?</span></p>')+
+   (products?step('plan','card','Ramp products','Only after they describe the problem',products):'')+
+   step('plan','check','Close','Agree on one next step','<div class="pclose">'+[['trend','What feels worth fixing?'],['people','Who should review one example with us?'],['order','When can we meet?'],['match','How will we know it helped?']].map(([i,q])=>'<div>'+emblem('plan',i)+q+'</div>').join('')+'</div>')+'</div>'
+ }
  function brief(){
   const a=company(),priority=routes.filter(r=>!['ok','ruled'].includes(r.state)),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
   const plan=[a.name+' · Call plan','','Open with the customer','What has worked well so far, and what would be most useful to cover today?',''];
@@ -2271,10 +2388,15 @@ const D=(()=>{
   }
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const txt=plan.join('\n');
-  modal('Call plan','<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+'</div><pre id="dPlan">'+esc(txt)+'</pre>');
-  bind('copyPlan',async()=>{try{await navigator.clipboard.writeText(txt);$('copyPlan').textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents($('dPlan'));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);$('copyPlan').textContent='Text selected'}});
+  modal('Call plan','<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details>');
+  bind('printPlan',()=>window.print());
+  bind('copyPlan',async()=>{try{await navigator.clipboard.writeText(txt);$('copyPlan').textContent='Copied'}catch{$('planText').open=true;let r=document.createRange();r.selectNodeContents($('dPlan'));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);$('copyPlan').textContent='Text selected'}});
   bind('savePlan',()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));link.download='Call_plan.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)})
  }
+ // Paper cannot be tapped, so a printed plan shows every lead in full.
+ let shut=[];
+ addEventListener('beforeprint',()=>{shut=[...dialog.querySelectorAll('#planView details:not([open])')];shut.forEach(d=>d.open=true)});
+ addEventListener('afterprint',()=>{shut.forEach(d=>d.open=false);shut=[]});
  $('discover').onclick=showCompany;
  return {showCompany,drawLines,pick,layoutKey,createGraph,render,prev:()=>isOrg()?nextRoute(-1):brief(),next:()=>isProd()||isOrg()||routes.length>1?nextRoute(1):editFacts(false,true)}
 })();
