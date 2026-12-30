@@ -443,7 +443,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 @media print{
 body:has(#planView)>:not(#dm){display:none}
 #dm:has(#planView){position:static;width:auto;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-#dm:has(#planView) :is(#dmClose,#planSize,#roomAdd,.dactions,#planText,#dError){display:none}
+#dm:has(#planView) :is(#dmClose,#planSize,#roomAdd,.dactions,.lline,#planText,#dError){display:none}
 #dm::backdrop{display:none}
 .pchain{break-inside:avoid}.ptests>div,.pprod,.pfix,.pclose{break-inside:avoid}.plead>summary,.pstep h3{break-after:avoid}
 }
@@ -471,6 +471,30 @@ body:has(#planView)>:not(#dm){display:none}
 .clock{display:grid;gap:5px;margin:8px 0 10px;font-size:.875rem;color:#4a627f}.clock i,.talkers i{display:block;height:6px;border-radius:3px;background:#e4ebf4;overflow:hidden}.clock b,.talkers b{display:block;height:100%;background:var(--primary)}
 #dm .say1.two p{background:#eef2f8}#dm .say1.now p{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
 .sayrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}#dm .sayrow label{margin:0}#voices:not([hidden]){display:inline-flex;align-items:center;gap:6px}.knew li b{font-weight:600}
+/* Live call. Big enough to read at a glance, beside a video call. The three taps stay in one place. */
+#dm:has(#live){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding:10px max(14px,calc((100vw - 760px)/2)) 12px}
+#dm:has(#live)[open]{display:flex;flex-direction:column}
+#dm:has(#live) .drawhead{margin:0 0 6px;flex:none}#dm:has(#live) h2{font-size:1rem;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dm:has(#live) #dError:empty{display:none}
+#live{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+.lhow{margin:6px 0;padding-left:24px;font-size:1.12rem;line-height:1.7}
+.ltop{display:flex;align-items:center;gap:14px;min-height:44px}
+#liveClock{font-size:1.75rem;font-variant-numeric:tabular-nums;letter-spacing:-.03em;min-width:3.1em}#liveClock.late{background:var(--ink);color:#fff;border-radius:9px;padding:0 9px}
+#dm .ltop select{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:600;padding:6px 10px;text-overflow:ellipsis}
+.lwho{display:flex;gap:8px}.lwho button{flex:1;min-width:0;flex-direction:column;gap:3px;padding:8px 6px;min-height:52px}.lwho small,.ltaps small{font-weight:450;font-size:.85rem}
+.lwho small{color:var(--muted)}.lwho [aria-pressed=true]{border-color:var(--primary);background:#eff5ff;color:#173f8c;box-shadow:inset 0 0 0 1px var(--primary)}.lwho [aria-pressed=true] small{color:#173f8c}
+.lask{flex:1 0 auto;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:10px;background:#eff5ff;border-radius:16px;padding:16px 18px;color:#173f8c}
+#dm .lask p{font-size:clamp(1.55rem,1.1rem + 2vw,2.3rem);font-weight:650;line-height:1.22;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere}.lask small{font-size:1rem;color:#3d5c8c}
+.ltaps{display:flex;gap:8px}.ltaps button{flex:1 1 0;min-width:0;flex-direction:column;gap:4px;min-height:72px;padding:8px 6px;font-size:1.05rem;border-width:1.5px}.ltaps span{overflow-wrap:anywhere}
+#liveNudge{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:11px;padding:4px 6px 4px 13px;font-weight:600;line-height:1.25}#liveNudge:not(:empty){background:var(--ink);color:#fff}#liveNudge button{flex:none;min-height:44px;color:var(--ink);border:0}
+.llayers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.llayers button{min-height:46px;padding:4px;font-size:.85rem;gap:3px;border:1.5px solid #b7c6da;display:block}
+.llayers .got{background:#e7efff;border-color:var(--primary);color:#173f8c}.llayers .known{background:var(--primary);border-color:var(--primary);color:#fff}.llayers .part{background:repeating-linear-gradient(135deg,#dfe9fc 0 6px,#f3f7ff 6px 12px);border-color:#7fa3ea}.llayers .now{outline:2px solid var(--ink);outline-offset:1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lfoot{display:flex;gap:8px}.lfoot button{flex:1;min-height:44px;padding:6px}
+.lnote{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}#dm .lnote h3{margin:0;font-size:1.1rem}.lnote small{font-weight:450;color:var(--muted)}
+#planGo{margin:0 0 14px}
+@media(min-width:700px){.llayers{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-height:700px){.lask{min-height:130px;padding:10px 16px}#live{gap:7px}.ltaps button{min-height:60px}#liveNudge{min-height:46px}}
 .talkers{display:grid;gap:7px;margin:10px 0 18px;font-size:.93rem}.talkers div{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr 3em;gap:10px;align-items:center}.talkers span:last-child{text-align:right}
 </style>
 </head>
@@ -1513,13 +1537,13 @@ const D=(()=>{
   if(!plainId(a.uid))a.uid=uid();
   for(const k of ['extra','answers','assign','org','team','products'])if(!isMap(a[k]))a[k]={};
   for(const k of ['deal','reading','meeting'])if(k in a&&!isMap(a[k]))delete a[k];
-  for(const k of ['sources','practice'])if(k in a&&!Array.isArray(a[k]))delete a[k];
+  for(const k of ['sources','practice','live'])if(k in a&&!Array.isArray(a[k]))delete a[k];
   if('assume' in a&&typeof a.assume!=='string')a.assume='';
   if('edited' in a&&!Number.isFinite(a.edited))delete a.edited;
   if(Object.entries(a.extra).some(([k,r])=>!plainId(k)||r?.id!==k))return null;
   // The app reads the account once before it is kept, so a damaged file cannot stop the app from opening.
   const kept=data;data={active:a.uid,accounts:[a]};
-  try{parse();allFits();calls();shortPlan(routes.filter(r=>!['ok','ruled'].includes(r.state)));return a}catch{return null}finally{data=kept;parse()}
+  try{parse();allFits();calls();liveCalls().forEach(liveTouched);shortPlan(routes.filter(r=>!['ok','ruled'].includes(r.state)));return a}catch{return null}finally{data=kept;parse()}
  }
  function readBackup(text){
   let x;try{x=JSON.parse(text.replace(/^\uFEFF/,''),(k,v)=>k==='__proto__'?undefined:v)}catch{}
@@ -3234,6 +3258,11 @@ const D=(()=>{
   if(id==='outcome')return 'What works well enough today that you would not want it touched?';
   return ''
  }
+ // A decision that still holds stays as it was. Otherwise the box decides.
+ function saveAnswers(r,{pain,dig,money,yes,ruled=false,note=r.memo.note||''}){
+  const state=yes?'yes':ruled?'ruled':r.state==='yes'?'':r.memo.state||'',keep=!yes&&!ruled&&r.state!=='yes'&&r.memo.state;
+  company().answers[r.key]={...(keep?{...r.memo,note}:decide(r,state,note)),pain,dig:Object.fromEntries(Object.entries(dig).filter(([k])=>pain[k])),money}
+ }
  // One set of answers, seen three ways. Text typed in one view stays when the view changes.
  function funnel(r,at='',frame='layers',kept={}){
   const a=company(),draft=kept.draft||{...painOf(r),...a.deal},dig=kept.dig||{...r.memo.dig},money=kept.money||{...r.memo.money,said:[...(r.memo.money?.said||[])]},steps={...background,...stages,...dealSteps};
@@ -3285,9 +3314,7 @@ const D=(()=>{
   bind('saveFunnel',()=>{
    const pick=from=>Object.fromEntries(Object.keys(from).filter(k=>draft[k]).map(k=>[k,draft[k]])),pain=pick({...background,...stages}),yes=$('fYes').checked;
    if(yes&&!pain.problem&&!r.memo.note){frame='layers';at='problem';nav();edit();return error('Write down the problem in the customer’s words before you mark it confirmed.')}
-   // A decision that still holds stays as it was. Otherwise the box decides.
-   const state=yes?'yes':r.state==='yes'?'':r.memo.state||'',keep=!yes&&r.state!=='yes'&&r.memo.state;
-   a.answers[r.key]={...(keep?r.memo:decide(r,state,r.memo.note||'')),pain,dig:Object.fromEntries(Object.entries(dig).filter(([k])=>pain[k])),money};a.deal=pick(dealSteps);
+   saveAnswers(r,{pain,dig,money,yes});a.deal=pick(dealSteps);
    // Stay on this topic with the others around it, so the next one is still a tap away.
    commit(()=>{parse();const now=routes.find(x=>x.key===r.key);mode='work';group=Math.max(0,Math.floor(routes.indexOf(now)/3));render(now?.key)})
   })
@@ -3900,7 +3927,7 @@ const D=(()=>{
   const suggest=!rec?'':plan?'<div class="scard rcard"><i>'+icon('trend',16)+'</i><div><div class="line"><b>Then suggest one change'+mins(time?.change)+'</b><button class="link" data-rec>Edit</button></div><p class="sask">“'+esc(said('Suggest'))+'”</p>'+['Start small','Agree on the test'].filter(said).map(k=>'<p class="small"><b>'+k+'.</b> “'+esc(said(k))+'”</p>').join('')+(rec.state==='yes'?'':'<p class="small"><b>Only if they confirm the problem.</b></p>')+'</div></div>':
    '<div class="sline ssuggest"><b>Suggest</b><div><button data-rec>Plan one change to suggest</button><small>For once they confirm a problem. Skip it if they don’t.</small></div></div>';
   const say=(label,q,note='',n=0)=>'<div class="sline"><b>'+label+mins(n)+'</b><div class="say"><p>“'+esc(q)+'”</p>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
-  return {html:'<div id="planShort">'+say('Open',open,'Then agree. “'+agree+'”',time?.open)+
+  return {idea,order:[...fresh,...known.filter(r=>!fresh.includes(r)),...priority.filter(r=>r.state!=='unknown'&&!known.includes(r))],html:'<div id="planShort">'+say('Open',open,'Then agree. “'+agree+'”',time?.open)+
     (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+mins(time?.topics[0])+'</b><span class="state">Not confirmed</span></div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p>'+others.map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+'</div></div>':'')+
     (cards.map((c,i)=>'<div class="scard '+c.r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(c.r.name)+mins(time?.topics[i+!!idea])+'</b>'+tag(c.r.state)+'</div><p class="sask">“'+esc(c.ask)+'”</p><p class="small"><b>Ask '+esc(c.who)+'.</b> '+c.heard+' '+esc(c.quotes)+'</p>'+
       steps(c).map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+(c.away?'<p class="small saway">Not in the meeting: '+esc(c.away)+', who does this work.</p>':'')+(c.talked?layerStrip(c.r)+'<p class="small">'+learned(c.r).length+' of '+layers.length+' layers answered</p>':'')+'</div></div>').join('')||(idea?'':say('Ask','What are your priorities for the next six months?',here&&priority.length?'None of your open topics is about their work.':'',time?.topics[0])))+
@@ -3908,6 +3935,93 @@ const D=(()=>{
    text:[company().name+' · Short call plan',...(here||room.minutes?[roomLine(room)]:[]),'','Open'+tmin(time?.open)+'. '+open,'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title+tmin(time?.topics[0]),'Ask '+titled(idea.who)+'  '+idea.ask,...others.map(x=>x.join('  ')),idea.why,'']:[]),
     ...cards.flatMap((c,i)=>[(i+1)+'. '+c.r.name+' · '+labels[c.r.state]+tmin(time?.topics[i+!!idea]),'Ask '+c.who+'  '+c.ask,...(here?steps(c).map(x=>x.join('  ')):c.then.map(([q,who])=>'Then '+who+'  '+q)),...(c.away?['Not in the meeting: '+c.away+', who does this work.']:[]),c.heard+'  '+c.quotes,'']),...(plan?[...recText(rec),'']:[]),...(cards.length||idea?[]:['Ask'+tmin(time?.topics[0])+'. What are your priorities for the next six months?','']),'Close'+tmin(time?.close)+'. '+end].join('\n')}
  }
+ // Live call. Every tap is one move, and the screen is worked out from the moves, so a tap can be taken back.
+ // A tap says you covered something. It never becomes the customer's answer. Only words you write down afterwards do.
+ const listenFor={problem:'a real, recent example',cause:'where it started',size:'a number',consequence:'work that waited or was redone',impact:'a decision or an amount',urgency:'a date or a limit',outcome:'a result they would measure'};
+ // Asked when an answer was vague. Short, and still about the last real example.
+ const askAgain={
+  problem:['Could you take me through the last time it happened?','What did you end up doing?'],
+  cause:['What was different that time?','Where did it first go off track?'],
+  size:['Roughly how long, from start to finish?','Was that a typical month?'],
+  consequence:['What did you put aside to deal with it, if anything?','Who was waiting on you?'],
+  impact:['When did you need that, and when did you get it?','What did you hold off on, if anything?'],
+  urgency:['Is there a date behind that?','What would you do first, this or something else?'],
+  outcome:['What number would you look at first?','What would you stop doing by hand?']
+ };
+ const LATER='new';
+ // The topic in play. The customer can raise one that is not in the notes, so any workflow can be picked.
+ function liveTopic(key){
+  const r=routes.find(x=>x.key===key&&x.state!=='unknown');if(r)return r;
+  const t=Object.hasOwn(topics,key)&&key!=='other'?topics[key]:null,ids=[...new Set((t?t.ids:['am','vp']).map(id=>seat(id)))].filter(id=>people[id]);
+  return {key,name:t?t.name:'Something new',topic:t||topics.other,ids,at:ids.map((_,i)=>[i]),main:Math.max(0,ids.indexOf(seat(t?t.ids[t.ids.length===3?1:t.ids.length-1]:'am'))),facts:[],memo:{},state:'',added:true}
+ }
+ function livePlan(){
+  const {order,idea}=shortPlan(routes.filter(r=>!['ok','ruled'].includes(r.state)));let list=order;
+  // Claude's idea opens the call when it leads the short plan, on the topic that holds its notes.
+  const at=idea&&order.find(r=>r.facts.some(f=>idea.facts.includes(f.txt)));if(at)list=[at,...order.filter(r=>r!==at)];
+  return {keys:list.map(r=>r.key),idea:at?{key:at.key,ask:idea.ask,who:Object.values(people).find(p=>normalized(p.title)===normalized(idea.who||''))?.id||''}:null}
+ }
+ const liveMoves=['topic','got','vague','mark','ask','no','close','worth','next'];
+ // Reads what was tapped. An older or damaged record is skipped, not trusted.
+ const liveCalls=()=>(Array.isArray(company().live)?company().live:[]).filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&Number.isFinite(c.at)&&Array.isArray(c.moves)).map(c=>({...c,minutes:+c.minutes||0,who:(Array.isArray(c.who)?c.who:[]).filter(id=>typeof id==='string'),moves:c.moves.filter(m=>m&&liveMoves.includes(m.do)&&(m.key===undefined||typeof m.key==='string')&&(m.layer===undefined||Object.hasOwn(stages,m.layer)))}));
+ function liveState(moves){
+  const s={phase:'open',key:'',step:0,at:'',force:'',tapped:{},vague:{},out:[],worth:{},heard:{},run:{who:'',n:0}};
+  const heard=who=>{if(!who)return;s.heard[who]=(s.heard[who]||0)+1;s.run=s.run.who===who?{who,n:s.run.n+1}:{who,n:1}};
+  const go=key=>{s.at=s.force='';s.key=key||'';s.phase='ask';if(key)s.out=s.out.filter(k=>k!==key)};
+  for(const m of moves){
+   const own=m.key?(s.tapped[m.key]||={}):{};
+   if(m.do==='topic')go(m.key);
+   if(m.do==='got'){own[m.layer]='got';heard(m.who);s.at=s.force=''}
+   if(m.do==='vague'){own[m.layer]='part';const k=m.key+' '+m.layer;s.vague[k]=(s.vague[k]||0)+1;heard(m.who);s.at=m.layer;s.force=m.who||''}
+   if(m.do==='mark'){own[m.layer]=m.on?'got':'open';if(!m.on)s.at=m.layer;else if(s.at===m.layer)s.at='';s.force='';s.phase='ask'}
+   if(m.do==='ask'){s.force=m.who;s.at=''}
+   if(m.do==='no'){heard(m.who);s.out.push(m.key);go(m.to);if(!m.to)s.phase='empty'}
+   if(m.do==='worth'){s.worth[m.key]=!!m.yes;if(m.yes||!m.to){s.phase='close';s.step=0}else go(m.to)}
+   if(m.do==='close'){s.phase='close';s.step=0}
+   if(m.do==='next')s.step++
+  }
+  return s
+ }
+ // Covered on this call, answered before it, thin or still open.
+ const layerNow=(s,r,k)=>s.tapped[r.key]?.[k]||(layerState(r,k)==='got'?'known':'open');
+ // What to ask now, whom, and what would count as an answer.
+ function liveNext(call,plan=livePlan()){
+  const s=liveState(call.moves),who=call.who.filter(id=>people[id]),rest=plan.keys.filter(k=>k!==s.key&&!s.out.includes(k)&&s.worth[k]===undefined);
+  const later=rest.find(k=>!s.tapped[k])||'';
+  if(s.phase==='open')return {s,phase:'open',q:'Does the time still work? What would be most useful to cover today?',then:agree,first:plan.keys[0]||LATER};
+  if(s.phase==='close'){
+   const good=Object.keys(s.worth).filter(k=>s.worth[k]),r=good.length&&liveTopic(good[good.length-1]),change=r&&recOf(r).change?recLines(r).find(x=>x[0]==='Suggest')?.[1]:'';
+   // Without a clear yes, ask for one before asking for a next step.
+   const steps=[...(good.length?[]:['What feels worth fixing, if anything?']),...(change?[change]:[]),'Who should look at one example with us, and which day works?','How will we know it helped?'];
+   return {s,phase:'close',q:steps[Math.min(s.step,steps.length-1)],last:s.step>=steps.length-1,note:!good.length&&!s.step?'Nothing is worth it? Agree that you don’t need a next step.':''}
+  }
+  if(s.phase==='empty'||!s.key)return {s,phase:'empty',q:'What are your priorities for the next six months?'};
+  const r=liveTopic(s.key),finance=financeIn(r,who),team=[...who].sort((a,b)=>partIn(r,b)-partIn(r,a)).find(id=>id!==finance&&partIn(r,id)>1);
+  const owner=k=>who.length?stages[k].who==='main'?team||finance||who[0]:finance||team||who[0]:seat(stageWho(r,k));
+  const start=plan.idea?.key===r.key&&(!who.length||who.includes(plan.idea.who))?plan.idea:null;
+  const asks=k=>{
+   const talked=Object.keys(painOf(r)).length>0,opener=k==='problem'&&!talked&&!r.added?start?.ask||question(r,r.main):'',usual=stageAsk(r,k);
+   return [...new Set([opener,/\blast\b/.test(opener)&&opener!==usual?'':usual,...askAgain[k]])].filter(Boolean).slice(0,3)
+  };
+  const spent=k=>(s.vague[r.key+' '+k]||0)>=asks(k).length,open=k=>['open','part'].includes(layerNow(s,r,k))&&!spent(k);
+  let k=s.at&&(open(s.at)||s.tapped[r.key]?.[s.at]==='open')?s.at:s.force&&layers.find(k=>open(k)&&owner(k)===s.force)||layers.find(open);
+  if(!k)return {s,r,phase:'check',who:finance||team||who[0]||'',q:'Is this worth fixing now, or does something else come first?',later};
+  const id=s.force||(k==='problem'&&start?.who&&!s.vague[r.key+' problem']?start.who:owner(k)),n=s.vague[r.key+' '+k]||0,list=asks(k);
+  // Someone brought in on a layer that belongs to another person gets their own side of it.
+  const side=s.force&&!n&&owner(k)!==s.force,j=r.ids.indexOf(id),q=side?j>=0&&j!==r.main&&!r.added?question(r,j):'How does that look from your side?':list[Math.min(n,list.length-1)];
+  return {s,r,phase:'ask',layer:k,who:id,q,again:n>0,later}
+ }
+ // One nudge at a time. The clock comes first, then whoever has been quiet.
+ function liveNudge(call,at,seconds){
+  const s=at.s,left=call.minutes?call.minutes*60-seconds:null,share=call.minutes?shareTime(call.minutes,1,Object.keys(s.tapped).some(k=>recOf(routes.find(r=>r.key===k)).change)):null;
+  if(left!==null&&left<=(share.close+share.change)*60&&at.phase!=='close')return {text:left>60?Math.ceil(left/60)+' minutes left. Agree on a next step.':left>0?'Last minute. Agree on a next step.':'Time is up. Agree on a next step.',do:'close',label:'Agree next step',late:true};
+  if(!['ask','check'].includes(at.phase))return null;
+  const quiet=call.who.find(id=>people[id]&&!s.heard[id]&&id!==at.who);
+  return quiet&&s.run.n>1?{text:'You haven’t heard from '+whom(quiet)+' yet.',do:'ask',who:quiet,label:'Ask them now'}:null
+ }
+ const clockText=n=>{const v=Math.floor(Math.abs(n));return (n<0?'+':'')+Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
+ // Topics you touched, with the layers to write down. Ruled out here is still only a tap.
+ const liveTouched=call=>{const s=liveState(call.moves),keys=[...new Set(call.moves.flatMap(m=>['got','vague','mark','no','worth'].includes(m.do)&&m.key?[m.key]:[]))];return keys.map(k=>({r:liveTopic(k),layers:layers.filter(x=>['got','part'].includes(s.tapped[k]?.[x])),out:s.out.includes(k),worth:s.worth[k]})).filter(x=>x.layers.length||x.out||x.worth!==undefined)};
  const layerStrip=r=>'<div class="fstrip" role="img" aria-label="'+learned(r).length+' of '+layers.length+' layers answered">'+layers.map(id=>'<i class="'+layerState(r,id)+'"></i>').join('')+'</div>';
  // In the plan the next question is in view. The other layers stay folded.
  function planFunnel(r){
@@ -3923,11 +4037,106 @@ const D=(()=>{
    who.map(id=>'<button class="pchip" data-leave="'+esc(id)+'" aria-label="Remove '+esc(called(get(id)))+'">'+esc(called(get(id)))+icon('close',15)+'</button>').join('')+
    (who.length<4&&rest.length?'<select id="roomAdd" aria-label="Add a person to the meeting">'+tselect('',who.length?'Add a person':'anyone','')+(!who.length&&pair.length>1?'<optgroup label="Often together">'+tselect(pair.join(' '),pair.map(id=>get(id).title).join(' and '),'')+'</optgroup>':'')+'<optgroup label="One person">'+rest.map(p=>tselect(p.id,called(p),'')).join('')+'</optgroup></select>':'')+'</div>'
  }
- function wireRoom(room,full){
-  const set=(patch,at)=>{const next={...room,...patch},a=company();if(next.who.length||next.minutes)a.meeting=next;else delete a.meeting;save();top();brief(full());($(at)||$('roomTime')).focus({preventScroll:true})};
+ function wireRoom(room,full,again=()=>brief(full())){
+  const set=(patch,at)=>{const next={...room,...patch},a=company();if(next.who.length||next.minutes)a.meeting=next;else delete a.meeting;save();top();again();($(at)||$('roomTime')).focus({preventScroll:true})};
   $('roomTime').onchange=e=>set({minutes:+e.target.value||0},'roomTime');
   if($('roomAdd'))$('roomAdd').onchange=e=>e.target.value&&set({who:[...room.who,...e.target.value.split(' ')].slice(0,4)},'roomAdd');
   dialog.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>set({who:room.who.filter(id=>id!==b.dataset.leave)},'roomAdd'))
+ }
+ // The live call screen. Three choices, always in the same place, and nothing to type.
+ const liveOpen=()=>liveCalls().filter(c=>c.end===undefined&&Date.now()-c.at<(c.minutes+60)*6e4).pop();
+ function keepCall(call){
+  const a=company(),list=liveCalls().filter(c=>c.id!==call.id);a.live=[...list,call].sort((x,y)=>x.at-y.at).slice(-30);save()
+ }
+ function liveView(call=null){
+  const room=roomOf(),plan=livePlan(),since=()=>(Date.now()-call.at)/1000;
+  modal('Live call · '+company().name,'<div id="live"></div>',call?['live',call.id]:null);
+  const box=$('live');let shown='';
+  const short=id=>esc(get(id).name||get(id).title);
+  if(!call){
+   box.innerHTML=roomRow(room)+'<ol class="lhow"><li>Ask the big question.</li><li>Tap how they answered. The next question changes right away.</li><li>Tap a layer when they cover it on their own.</li></ol><p class="small">'+(room.minutes?'':'Without a length, the clock counts up and won’t tell you when to wrap up. ')+(room.who.length?'':'Pick who is there to be reminded of anyone you haven’t heard from. ')+'Nothing is recorded or sent. If you share your screen, share only the window you want them to see.</p><div class="dactions">'+button('liveGo','Start the clock','primary')+button('liveBack','Back to the plan')+'</div>';
+   wireRoom(room,()=>false,()=>liveView());
+   bind('liveBack',()=>brief());
+   bind('liveGo',()=>{call={id:uid(),at:Date.now(),minutes:room.minutes,who:room.who,moves:[]};keepCall(call);liveView(call)});return
+  }
+  // Keeps a phone or laptop from going dark in the middle of the call, where the browser allows it.
+  let awake=null,over=false;
+  const stay=()=>{if(document.visibilityState==='visible')navigator.wakeLock?.request('screen').then(x=>{if(over)x.release();else awake=x}).catch(()=>{});};
+  const move=m=>{call.moves.push({t:Math.round(since()),...m});keepCall(call);draw()};
+  const finish=()=>{call.end=Math.round(since());keepCall(call);liveNotes(call)};
+  const nudge=at=>{
+   const n=liveNudge(call,at,since()),left=call.minutes?call.minutes*60-since():since(),el=$('liveClock');
+   el.textContent=clockText(call.minutes?left:since());el.className=n?.late||left<0?'late':'';
+   const key=n?n.text+n.label:'';if(key===shown)return;shown=key;
+   $('liveNudge').innerHTML=n?'<span>'+esc(n.text)+'</span><button id="liveDo">'+esc(n.label)+'</button>':'';
+   bind('liveDo',()=>move(n.do==='close'?{do:'close'}:{do:'ask',who:n.who,key:at.r?.key}))
+  };
+  let now=null;
+  function draw(){
+   const focus=document.activeElement?.id,at=now=liveNext(call,plan),s=at.s,r=at.r,ids=call.who.filter(id=>people[id]);
+   const base=r?{key:r.key,...(at.layer?{layer:at.layer}:{}),...(at.who?{who:at.who}:{})}:{};
+   // Each phase offers up to three taps.
+   const taps=at.phase==='open'?[...(plan.keys.length?plan.keys.slice(0,2):[]),LATER].map((k,i)=>[liveTopic(k).name,i?'They raised this':k===LATER?'Follow what they raise':'Start here',{do:'topic',key:k}]):
+    at.phase==='ask'?[['Got it','Go deeper',{do:'got',...base}],['Vague','Ask again',{do:'vague',...base}],['Not a problem',at.later?'Next topic':'Move on',{do:'no',...base,to:at.later}]]:
+    at.phase==='check'?[['Worth fixing','Agree a next step',{do:'worth',key:r.key,yes:true}],['Not now',at.later?'Next topic':'Wrap up',{do:'worth',key:r.key,yes:false,to:at.later}]]:
+    at.phase==='empty'?[['They named one','Explore it',{do:'topic',key:LATER}],['Nothing new','Wrap up',{do:'close'}]]:
+    at.last?[['Done','End the call',null]]:[['Got it','Next',{do:'next'}],['Done','End the call',null]];
+   const listed=[...new Set([...plan.keys,...(s.key?[s.key]:[])])].filter(k=>k!==LATER),others=Object.keys(topics).filter(k=>k!=='other'&&!listed.includes(k));
+   box.innerHTML='<div class="ltop"><b id="liveClock" aria-label="'+(call.minutes?'Time left':'Time so far')+'"></b>'+(at.phase==='open'?'<span class="small">Opening</span>':at.phase==='close'?'<span class="small">Next step</span>':
+     '<select id="liveTopic" aria-label="Topic">'+(s.key?'':tselect('','Pick a topic',''))+listed.map(k=>tselect(k,liveTopic(k).name,s.key)).join('')+tselect(LATER,'Something new',s.key)+'<optgroup label="Not in your notes">'+others.map(k=>tselect(k,topics[k].name,s.key)).join('')+'</optgroup></select>')+'</div>'+
+    (ids.length&&at.phase!=='open'&&at.phase!=='close'?'<div class="lwho" role="group" aria-label="Ask someone next">'+ids.map((id,i)=>'<button id="lw'+i+'" data-ask="'+esc(id)+'" aria-pressed="'+(id===at.who)+'"><span>'+short(id)+'</span><small>'+(id===at.who?'Ask now':s.heard[id]?'Heard':'Not heard yet')+'</small></button>').join('')+'</div>':'')+
+    '<div class="lask" aria-live="polite">'+(at.who?'<small>'+(at.again?'Ask again, ':'Ask ')+esc(whom(at.who))+'</small>':'')+'<p>'+esc(at.q)+'</p>'+(at.then?'<small>Then: '+esc(at.then)+'</small>':at.layer?'<small>Listen for '+listenFor[at.layer]+'</small>':at.note?'<small>'+esc(at.note)+'</small>':'')+'</div>'+
+    '<div class="ltaps">'+taps.map(([a,b],i)=>'<button id="lt'+i+'"'+(i?'':' class="primary"')+'><span>'+esc(a)+'</span><small>'+esc(b)+'</small></button>').join('')+'</div>'+
+    '<div id="liveNudge" role="status"></div>'+
+    (r?'<div class="llayers" role="group" aria-label="Tap a layer once it is covered">'+layers.map(k=>{const st=layerNow(s,r,k),on=st==='got'||st==='known';return '<button id="ll_'+k+'" class="'+st+(k===at.layer?' now':'')+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+stages[k].name+(st==='part'?'<span class="sr">, vague</span>':'')+'</button>'}).join('')+'</div>':'')+
+    '<div class="lfoot">'+button('liveUndo','Undo')+(at.phase==='close'||at.phase==='open'?'':button('liveClose','Agree next step'))+button('liveEnd','End call')+'</div>';
+   taps.forEach(([,,m],i)=>bind('lt'+i,()=>m?move(m):finish()));
+   if(r)layers.forEach(k=>bind('ll_'+k,()=>move({do:'mark',key:r.key,layer:k,on:!['got','known'].includes(layerNow(s,r,k))})));
+   box.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>r&&move({do:'ask',key:r.key,who:b.dataset.ask}));
+   if($('liveTopic'))$('liveTopic').onchange=e=>e.target.value&&move({do:'topic',key:e.target.value});
+   $('liveUndo').disabled=!call.moves.length;bind('liveUndo',()=>{call.moves.pop();keepCall(call);draw()});
+   bind('liveClose',()=>move({do:'close'}));bind('liveEnd',finish);
+   shown='-';nudge(at);if(focus&&$(focus)&&box.contains($(focus)))$(focus).focus({preventScroll:true})
+  }
+  draw();stay();document.addEventListener('visibilitychange',stay);
+  const tick=setInterval(()=>nudge(now),1000);
+  hush=()=>{over=true;clearInterval(tick);document.removeEventListener('visibilitychange',stay);awake?.release().catch(()=>{})}
+ }
+ // After the call. Words written here are the customer's answers. The taps only say which boxes to show.
+ function liveNotes(call){
+  const list=liveTouched(call),told=x=>x.out&&!x.layers.length;
+  modal('What did they say?','<p>'+(list.length?'Write it down while it’s fresh. Leave anything blank. Your taps show what you covered, and only what you write here counts as their answer.':'You didn’t mark anything on this call.')+'</p>'+
+   list.map(({r,layers:ls,out,worth},i)=>'<section class="lnote"><h3>'+esc(r.name)+(out?' <small>You tapped “Not a problem”</small>':worth?' <small>You tapped “Worth fixing”</small>':'')+'</h3>'+
+    ls.map(k=>'<label for="ln_'+i+'_'+k+'">'+stages[k].name+' <small>'+stages[k].about+'</small></label><textarea id="ln_'+i+'_'+k+'" rows="2">'+esc(painOf(r)[k]||'')+'</textarea>').join('')+
+    (out?'<label for="ln_'+i+'_out">Why it isn’t a problem</label><textarea id="ln_'+i+'_out" rows="2">'+esc(r.memo.note||'')+'</textarea>'+(r.added?'':'<label class="excerpt"><input type="checkbox" id="ly_'+i+'"><span>The customer ruled this out</span></label>'):
+     r.added?'<p class="small">This wasn’t in your notes, so it will be added there.</p>':'<label class="excerpt"><input type="checkbox" id="ly_'+i+'"'+(r.state==='yes'?' checked':'')+'><span>The customer confirmed this is a problem worth fixing</span></label>')+'</section>').join('')+
+   field('Next step you agreed on','lnNext',call.next||'',2,'Who, what and which day')+
+   '<div class="dactions actionEnd">'+button('lnSave','Save','primary')+button('lnLater','Later')+button('lnDrop','Delete this call')+'</div><p class="small">Only practicing? Delete the call and nothing is kept.</p>',['liveNotes',call.id]);
+  bind('lnLater',()=>brief());
+  bind('lnDrop',()=>{const b=$('lnDrop');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to delete';return}const a=company();a.live=liveCalls().filter(c=>c.id!==call.id);if(!a.live.length)delete a.live;save();brief()});
+  bind('lnSave',()=>{
+   const a=company(),val=id=>($(id)?.value||'').trim(),work=list.map((x,i)=>({...x,yes:!!$('ly_'+i)?.checked,note:val('ln_'+i+'_out'),pain:Object.fromEntries(x.layers.map(k=>[k,val('ln_'+i+'_'+k)]))}));
+   for(const x of work){
+    if(x.yes&&x.out&&!x.note)return error('Write down why '+x.r.name+' isn’t a problem before you rule it out.');
+    if(x.yes&&!x.out&&!x.pain.problem&&!painOf(x.r).problem&&!x.r.memo.note)return error('Write down the '+x.r.name+' problem in the customer’s words before you mark it confirmed.')
+   }
+   for(const x of work){
+    const words=Object.values(x.pain).concat(x.note).filter(Boolean);
+    if(x.r.added){const fresh=words.filter(w=>!a.body.includes(w));if(fresh.length)a.body=[a.body.trimEnd(),...fresh].filter(Boolean).join('\n');continue}
+    const r=routes.find(y=>y.key===x.r.key);if(!r)continue;
+    const pain=Object.fromEntries(Object.entries({...painOf(r),...x.pain}).filter(e=>e[1])),same=JSON.stringify(pain)===JSON.stringify(painOf(r)),note=x.out?x.note:r.memo.note||'';
+    if(same&&note===(r.memo.note||'')&&(x.out?!x.yes:x.yes===(r.state==='yes')))continue;
+    saveAnswers(r,{pain,dig:r.memo.dig||{},money:r.memo.money,yes:x.yes&&!x.out,ruled:x.yes&&x.out,note})
+   }
+   call.next=val('lnNext');call.noted=true;keepCall(call);parse();
+   commit(()=>{parse();mode='work';render(list.find(x=>!x.r.added)?.r.key||'')})
+  })
+ }
+ // The last call, in one line on the plan.
+ function liveLine(){
+  const call=liveCalls().filter(c=>c.end!==undefined||c!==liveOpen()&&Date.now()-c.at>=(c.minutes+60)*6e4).pop();if(!call)return '';
+  const n=liveTouched(call).reduce((n,x)=>n+x.layers.length,0);
+  return '<p class="small lline"><b>Last live call, '+new Date(call.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'.</b> You covered '+n+(n===1?' layer':' layers')+'.'+(call.next?' Next step: '+esc(call.next):'')+' <button class="link" id="liveWrite">'+(call.noted?'Edit what they said':'Write down what they said')+'</button></p>'
  }
  function brief(all=false){
   const a=company(),room=roomOf(),priority=forRoom(routes.filter(r=>!['ok','ruled'].includes(r.state))),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
@@ -3973,11 +4182,12 @@ const D=(()=>{
   const rec=recTopic(priority);if(rec&&recOf(rec).change)plan.push(...recText(rec),'');
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const full=plan.join('\n'),short=shortPlan(priority);let txt=short.text;
-  modal('Call plan · '+a.name,'<div class="option" id="planSize">'+button('showShort','Short')+button('showFull','Full plan')+'</div>'+roomRow(room)+'<div class="dactions">'+button('copyPlan','Copy plan')+(window.claude&&!saveFile?'':button('savePlan','Save as text'))+(window.claude?'':button('printPlan','Print or save as PDF'))+(askClaude&&(!ideas.length||a.reading.key!==readKey())?button('askPlan','Ask Claude for ideas'):'')+'</div>'+short.html+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall',window.claude?'Practice this call':'Practice on a sample customer','primary')+'</div>');
+  modal('Call plan · '+a.name,'<div class="option" id="planSize">'+button('showShort','Short')+button('showFull','Full plan')+'</div>'+roomRow(room)+'<div class="dactions" id="planGo">'+button('startLive',liveOpen()?'Back to live call':'Start live call','primary')+button('practiceCall',window.claude?'Practice this call':'Practice on a sample customer')+'</div>'+liveLine()+'<div class="dactions">'+button('copyPlan','Copy plan')+(window.claude&&!saveFile?'':button('savePlan','Save as text'))+(window.claude?'':button('printPlan','Print or save as PDF'))+(askClaude&&(!ideas.length||a.reading.key!==readKey())?button('askPlan','Ask Claude for ideas'):'')+'</div>'+short.html+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details>');
   // Copy, save and print follow the view on screen.
   const size=all=>{$('planShort').hidden=all;$('planView').hidden=!all;pressed($('showShort'),!all);pressed($('showFull'),all);txt=all?full:short.text;$('dPlan').textContent=txt;$('copyPlan').textContent='Copy plan'};
   bind('showShort',()=>size(false));bind('showFull',()=>size(true));size(all===true);
   wireRoom(room,()=>!$('planView').hidden);
+  bind('startLive',()=>liveView(liveOpen()));bind('liveWrite',()=>liveNotes(liveCalls().filter(c=>c.id!==liveOpen()?.id).pop()));
   bind('practiceCall',()=>practiceCall(priority.find(r=>r.state!=='unknown')?.key));
   dialog.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>recommend(recTopic(priority),true));
   bind('printPlan',()=>window.print());bind('askPlan',()=>reading());
@@ -3997,7 +4207,7 @@ const D=(()=>{
  const claudeReady=Promise.resolve(window.claude?.use?.('sample')).catch(()=>null).then(f=>{if(!window.claude)return;askClaude=f||false;$('claudeGuide').hidden=!f;if(!$('discoveryBar').hidden)top()});
  window.claude?.use?.('downloads').then(f=>{saveFile=f}).catch(()=>{});
  // A new version reloads the page there. Put back the form that was open and what was typed in it.
- const openers={recommend:(key,back,kept)=>{const r=routes.find(x=>x.key===key);if(r)recommend(r,back,kept)},practice:id=>{const s=calls().find(x=>x.id===id);if(s)talk(s)},role:roleForm,product:productForm,products:fillProducts,facts:(create,picked,team)=>editFacts(false,false,create,false,picked,team),record:key=>{const r=routes.find(x=>x.key===key);if(r)record(r)},funnel:(key,kept={})=>{const r=routes.find(x=>x.key===key);if(r)funnel(r,kept.at,kept.frame,kept)}};
+ const openers={live:id=>{const c=liveCalls().find(x=>x.id===id);if(c)liveView(c)},liveNotes:id=>{const c=liveCalls().find(x=>x.id===id);if(c)liveNotes(c)},recommend:(key,back,kept)=>{const r=routes.find(x=>x.key===key);if(r)recommend(r,back,kept)},practice:id=>{const s=calls().find(x=>x.id===id);if(s)talk(s)},role:roleForm,product:productForm,products:fillProducts,facts:(create,picked,team)=>editFacts(false,false,create,false,picked,team),record:key=>{const r=routes.find(x=>x.key===key);if(r)record(r)},funnel:(key,kept={})=>{const r=routes.find(x=>x.key===key);if(r)funnel(r,kept.at,kept.frame,kept)}};
  const typed=()=>[...dialog.querySelectorAll('input:not([type=file],[type=checkbox]),textarea,select')].filter(e=>e.id).map(e=>[e.id,e.value]);
  window.claude?.hot?.snapshot?.(()=>form&&dialog.open?{form,uid:data.active,typed:typed()}:{});
  window.claude?.hot?.ready?.(async d=>{
