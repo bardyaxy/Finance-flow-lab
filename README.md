@@ -18,7 +18,7 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 3. Use **Import file** to review a text PDF, HTML filing, Markdown, CSV, SRT transcript or plain text file. If the file is short, choose **Put all of it in my notes**. Otherwise select the passages to keep, then tap **Build my map**. Search the document for a term if the suggested excerpts miss something.
 4. Tap a box and check the source. Light red means a reason to ask. Solid red means a confirmed problem, which takes your own explicit decision and supporting note. Amber means a clue. Blue marks the person the work reaches next. Purple means the note needs an owner. Green means the process appears to work or a customer ruled out the issue.
 5. Use **Next topic** to go through the map one topic at a time. The last topic leads to the call plan. Switch between **What to ask** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles, or fewer once you set a company size. **Edit team** changes who is on it. It also lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different topic.
-6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with an opening, three things to ask and a close. At the top, fill in **I have 25 minutes with** and pick who will be there. The plan then leads with what those people can speak to, gives each of them a question, and covers fewer topics when time is short. The minutes beside each part are a suggested split. Once you have written down answers in the pain funnel, it picks up at the first layer that is still open. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
+6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with an opening, up to three things to ask and a close. A call of half an hour or less gets one topic and a backup. At the top, fill in **I have 25 minutes with** and pick who will be there. The plan then leads with what those people can speak to, gives each of them a question, and covers fewer topics when time is short. The minutes beside each part are a suggested split. The next question follows the last answer you recorded. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
 7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team. The public page says that a practice call needs the private copy.
 
 ## Use it during a live call
@@ -26,12 +26,24 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 **Start live call** is at the top of the **Call plan**. It fills the window, so make the window narrow and put it beside your video call.
 
 1. It opens with a question to set the agenda. Pick what the customer wants to talk about.
-2. After that you see one question, who to ask and what to listen for. Tap **Got it** to go a layer deeper, **Vague** to ask about the same layer again, or **Not a problem** to move to the next topic. The next question comes from fixed rules, so it changes at once and uses no AI.
-3. Tap a layer when the customer covers it without being asked. Tap it again to go back to it. Tap a person to ask them next. Change the topic at the top, also to one that is not in your notes. **Undo** takes back the last tap.
+2. After that you see one question and who to ask. Tap the **closest answer** and the next question follows from it. **Unsure** asks once more in a simpler way, then moves on. If it works for them or nothing changed, the app suggests leaving it alone. You can also type a few of their words. The next question comes from fixed rules, so it changes at once and uses no AI.
+3. Open **Covered** to tap a layer when the customer covers it without being asked. Tap it again to go back to it. Tap a person to ask them next. Change the topic at the top, also to one that is not in your notes. **Undo** takes back the last tap.
 4. After two answers in a row from one person, it reminds you of anyone you have not heard from. When time is nearly up, it reminds you to agree on a next step.
 5. **End call** shows a box for each layer you covered. Write down what they said and the next step. A tap means you covered something. Only what you write counts as the customer's answer, and a problem is confirmed only when you tick that box.
 
 It does not listen to or record the call. It cannot hear who is speaking, so “heard” means you tapped an answer to a question for that person. Reopening the page brings an unfinished call back with its clock. If you share your screen, share only the window you want the customer to see.
+
+## How the next question is chosen
+
+The map, the pain funnel, both call plans and the live call all use the same rules, so they show the same next question.
+
+1. Each topic opens with a question that does not assume a problem. A question about a late bill needs a note or an answer about lateness.
+2. What the customer said last picks the next question. “It is a required approval” and “We enter the same data twice” lead to different places. Open **Why ask, and what you might hear** to see each path.
+3. Once it is clear how the work happens, the app asks how many, what it affected and whether it matters. You never need all seven layers.
+4. A topic can end with nothing to fix. It can also turn into another topic, or into an offer to review how the account is used today.
+5. If the best person is not in the meeting, the others are asked only what they have seen. Somebody who joined in the last six months is not asked about the past.
+
+A count of checked invoices is not a count of problems. A meeting date is not a deadline. The app points these out under the answer you type. It matches words, so a tap or a clearer sentence can correct it.
 
 ## Dig into one problem
 
