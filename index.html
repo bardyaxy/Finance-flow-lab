@@ -208,9 +208,10 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .dnode{border-radius:14px;white-space:normal;line-height:1.12;justify-content:space-between;align-items:stretch;padding:13px 14px;gap:6px}
 .dnode .badge,.state{font-size:.81rem;line-height:1.1;font-weight:660;min-height:18px;letter-spacing:.01em;justify-content:flex-start;gap:6px}
 .badge{color:#51657e}
-.dnode b,.dnode small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.dnode b{font-size:1rem;letter-spacing:-.015em;line-height:1.1}
+.dnode b,.dnode small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;flex-shrink:0}
+.dnode b{font-size:1rem;letter-spacing:-.015em;line-height:1.1;padding-bottom:.12em}
 .dnode small{font-size:.875rem;white-space:normal;line-height:1.14;margin:0}
+.dnode.full{padding:7px 14px;gap:3px}
 .dnode[aria-pressed=true]{outline:2px solid #2562d9;outline-offset:2px;box-shadow:0 0 0 6px #235be513}
 .ask,.yes{--status:#b12036;--bg:#fff0f1;--edge:#dc7881}
 .clue{--status:#905404;--bg:#fff7e7;--edge:#dcb377}
@@ -224,7 +225,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .dnode:is(.ask,.yes) .badge:before,.dlegend span:before{content:"";display:inline-block;height:9px;width:9px;background:var(--status);border-radius:3px;flex-shrink:0}
 .node.dnode.dsmall{padding:10px 7px;gap:4px;text-align:center;border-radius:11px}
 .dsmall .badge{font-size:.76rem;justify-content:center}.dsmall .grip,.dsmall .badge:before{display:none!important}
-.dsmall b{font-size:.91rem}.dsmall small{font-size:.83rem}
+.dsmall b{font-size:.91rem}.dsmall small{font-size:.83rem}.node.dnode.dsmall.full{padding:5px 7px;gap:2px}
 .node.dnode.drow{padding:0 11px;border-radius:8px;justify-content:center;box-shadow:none}
 .drow .badge,.drow small{display:none}.drow b{font-size:.9rem;-webkit-line-clamp:2;line-height:1.12;letter-spacing:-.01em}
 .state{background:var(--bg,#f0f3f8);padding:6px 10px;border-radius:6px;white-space:nowrap}
@@ -307,6 +308,9 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .trow label small{display:block;font-weight:450;color:var(--muted);font-size:.83rem}
 .trow.off label span{color:var(--muted);font-weight:450}
 .trow.tnew{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+#whoFound{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}#whoFound[hidden]{display:none}
+#whoFound small{flex-basis:100%;color:var(--muted);font-size:.875rem}
+#whoFound button{display:block;border-radius:20px;padding:8px 14px;font-weight:450;text-align:left;background:#eff5ff;border-color:#cfe0ff;color:#173f8c}#whoFound b{font-weight:660}
 .dfoot{display:flex;gap:16px;flex-shrink:0}
 @media(max-width:480px){.tpair,.trow.off{grid-template-columns:1fr}.trow.tnew{grid-template-columns:1fr auto}.trow.tnew input{grid-column:1/-1}}
 /* Pain funnel. Blue shows how much is known and navy shows how far it reaches. The other colors each mean a status. */
@@ -531,7 +535,7 @@ Finance Flow Lab</div>
 <div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
 <p><b>Prepare a call</b> takes four steps. <b>1.</b> Add your customer and what you know about them. Paste a brief or import a report. <b>2.</b> The map shows who to ask about what. <b>Next topic</b> walks you through it. <b>3.</b> The call plan puts it in order. <b>4.</b> Practice before the real call. Use <b>Switch company</b> to move between customers.</p>
 <p><b>Learn the basics</b> explains how money moves through a company, using small examples.</p>
-<p>Set the <b>company size</b> and <b>industry</b> to start from a team that fits. Open <b>Who is on the team?</b> to untick roles they don’t have, choose who does that work instead, add names or add a role. The map, questions and call plan follow. The starting team is an example, so check it with the customer. Use <b>Edit team</b> under the org chart to change it later.</p>
+<p>Set the <b>company size</b> and <b>industry</b> to start from a team that fits. Open <b>Who is on the team?</b> to untick roles they don’t have, choose who does that work instead or add a role. A note such as “Dana Lee is VP of Finance” puts the name on the map for you. The map, questions and call plan follow. The starting team is an example, so check it with the customer. Use <b>Edit team</b> under the org chart to change it later.</p>
 <p><b>Pain funnel</b> follows one problem through seven layers, in any order. Solid blue is answered, striped is partly answered and white is still open. The scale beside it shows how far the effect reaches, and stays dashed until the customer confirms the problem.</p>
 <p>Light red means ask about a possible issue. Solid red means the customer confirmed it, and only you can mark that, with evidence. Amber means explore a clue. Blue marks the person the work reaches next, who may feel the effect. Purple means the note needs an owner. Green means the process seems to work or a concern was ruled out.</p>
 <p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can move a note to another topic, choose who hands work to whom, and record the answer. The map reads your recorded answers too. If one raises a different problem, that problem gets its own topic. Say who told you what. When two people tell it differently or give different numbers for the same thing, both notes stay in view and the topic stays open. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three topics. Use Next topic or choose from the list to see the rest.</p>
@@ -1322,7 +1326,7 @@ const D=(()=>{
  role('tech','ceo','Chief Technology Officer','CTO','Technology','Owns the technology strategy and business systems.','Reliable tools, access and cost.','Needs the business owner to verify whether an application is still useful.','cto|technology lead');
  role('hr','ceo','Head of People','People lead','People','Coordinates headcount planning, onboarding and departures.','Hiring on time and giving employees the right access.','Needs Finance to confirm approved roles and IT to manage accounts.','hr|people team|human resources');
  role('legal','ceo','','Legal','Legal','','','','counsel|legal');
- role('vp','cfo','','VP Finance','Finance','','Budget left, forecast accuracy and decisions made on time.','','vp finance|vp of finance|finance vp|finance lead');
+ role('vp','cfo','','VP Finance','Finance','','Budget left, forecast accuracy and decisions made on time.','','vp finance|vp of finance|finance vp|finance lead|vpf');
  role('ctrl','cfo','','Controller','Accounting','','Closing on time with evidence for the numbers.','','financial controller|corporate controller');
  role('treas','cfo','','Treasury','Treasury','','Cash in the right account by each payment deadline.','','treasury|cash manager');
  role('fp','vp','Financial Planning Analyst','Planning','Finance','Builds the forecast and asks departments to explain differences from plan.','When costs become visible and how much forecasts change.','Needs Accounting to verify actual costs and managers to confirm future plans.','fp&a|fpa|financial planning|finance analyst');
@@ -1372,6 +1376,245 @@ const D=(()=>{
   return m?+(m[1]||m[2]||m[3]).replace(/,/g,''):0
  }
  const sizeFor=n=>n?Object.keys(SIZES).find(k=>n<=SIZES[k].top):'';
+ // Who is who. "Dana Lee is VP of Finance", "VP of Finance: Dana Lee" and "Dana Lee (VP of Finance)" each give a job a name.
+ // These are titles people use for the roles in the example chart. The wording in the note is kept.
+ const jobTitles=(()=>{
+  const vp='(?:(?:senior |executive |[se])?(?:vp|vice president))',top='(?:'+vp+'|director|head)',of='(?: of|,)? ',boss='(?:manager|director|lead|head|supervisor)',desk='(?:specialist|manager|lead|clerk|coordinator|analyst|supervisor)',admin='(?:admin(?:istrator)?|manager|lead)',founder='(?:co[- ]?)?founder',and='(?:,| and| &) ';
+  return Object.entries({
+   ceo:'(?:president'+and+')?(?:ceo|chief executive(?: officer)?)(?:'+and+'(?:president|'+founder+'))?|'+founder+'|owner(?! (?:of|for)\\b)',cfo:'cfo|chief financial officer',
+   coo:'coo|chief operating officer|'+top+of+'operations|operations (?:director|vp|head)',cro:'cro|chief revenue officer|'+vp+of+'sales|head of sales',
+   tech:'cto|cio|chief (?:technology|information) officer|'+top+of+'(?:technology|engineering)',hr:'chief people officer|'+top+of+'(?:people|hr|human resources)|(?:hr|human resources|people) '+boss,
+   legal:'(?:general |legal )?counsel|head of legal',vp:'vpf|'+top+of+'finance|finance (?:vp|'+boss+')',treas:'treasurer|(?:treasury|cash) manager|'+top+of+'treasury',
+   ctrl:'(?:(?:financial|corporate|group) )?(?:controller|comptroller)|chief accounting officer|'+top+of+'accounting|accounting director',
+   fp:'(?:fp&a|fpa|financial planning(?: (?:and|&) analysis)?) '+desk+'|'+top+of+'(?:fp&a|financial planning(?: (?:and|&) analysis)?)|(?:senior )?financ(?:e|ial) analyst',
+   am:'(?:(?:senior|sr\\.?) )?accounting (?:manager|lead|supervisor)|(?:senior|sr\\.?) accountant',ap:'(?:ap|accounts payable) '+desk,ar:'(?:ar|accounts receivable|collections) '+desk,
+   gl:'(?:(?:staff|junior|general ledger|gl) )?accountant|bookkeeper',cpa:'(?:(?:outside|external|independent) )?cpa|(?:outside|external|independent) accountant',
+   buyer:'(?:procurement|purchasing) (?:director|head|'+desk+')|'+top+of+'(?:procurement|purchasing)|buyer',supply:'supply chain (?:director|head|planner|'+desk+')|'+top+of+'supply chain|inventory (?:manager|planner)',
+   wh:'(?:warehouse|receiving) '+desk,store:'(?:store|branch|location|site|clinic|restaurant) manager',mkt:'cmo|chief marketing officer|marketing '+boss+'|'+top+of+'marketing',
+   sales:'sales '+boss+'|director of sales',rep:'sales rep(?:resentative)?',it:'(?:it|information technology) (?:'+admin+'|director|head)|'+top+of+'(?:it|information technology)',
+   erp:'(?:accounting|finance|business) systems (?:'+admin+'|analyst)|(?:erp|netsuite) '+admin,payroll:'payroll (?:'+admin+'|specialist|coordinator|clerk)'
+  }).map(([id,rx])=>{rx='(?:(?:interim|acting) )?(?:'+founder+and+')?(?:'+rx+')';return {id,rx,ahead:new RegExp('^'+rx+"(?![\\w&'’-])",'i')}})
+ })();
+ // Words that start a sentence or name a team, a tool or a kind of work. They are never part of somebody's name.
+ const notNames=new Set(("a an the our their its his her your my this that these those here there it they we i he she who what when where why how which if but and or so as at by for from in of on to with without into about after before since until while because although though however also then than now once both each every any all some most many more less no not yes ok none nobody everyone everybody someone anyone tbd unknown vacant open pending same other others next last new former current first second third high low medium weak "+
+  "i'm we're they're it's that's he's she's you you're meet met meeting meetings call calls called contact contacts ask asked email spoke talk talked interview hi hello dear thanks note notes attendees attendee participants participant present invitees background overview summary context goal goals objective objectives agenda key main primary secondary important priorities priority pain point points needs wants concerns metrics criteria challenge challenges question questions step steps introduction introductions case study business example role roles title titles name names team board deck dashboard review update checklist town hall program project transformation initiative daily tasks hours "+
+  "monday tuesday wednesday thursday friday saturday sunday january february march july september october november december today yesterday tomorrow month monthly quarter quarterly year annual weekly end "+
+  "account accounts accounting payable payables receivable receivables finance financial treasury tax audit payroll operations operation ops sales marketing engineering product products technology it hr human resources people legal procurement purchasing supply chain warehouse receiving store stores location locations office city customer customers client clients vendor vendors supplier suppliers teams department departments group division company corp inc llc ltd goods software service services solutions systems system bank card cards expense expenses report reports reporting invoice invoices bills billing payment payments purchase purchases order orders budget budgets budgeting approval approvals approver receipt receipts inventory spend spending reimbursement reimbursements travel trip trips event events cash flow revenue forecast forecasting planning plan contract contracts renewal renewals statement statements reconciliation ledger general process processes workflow workflows policy data design digital brand retail wholesale logistics fulfillment manufacturing production quality facilities security information risk compliance success experience development management relations communications growth strategy strategic analytics corporate regional global national commercial field "+
+  "chief executive officer president vp vpf svp evp vice director head manager lead leader senior sr jr junior staff assistant associate deputy interim acting controller comptroller treasurer counsel accountant bookkeeper analyst specialist coordinator administrator admin clerk supervisor buyer planner partner founder cofounder co-founder owner cpa cfo ceo coo cto cro cmo cio fp&a fpa ap ar gl erp cardholder employee employees rep reps representative adviser advisor outside external independent decision maker economic champion sponsor stakeholder stakeholders reviewer requester user users gatekeeper influencer blocker coach detractor reluctant hesitant absent confident leaving hiring hired missing waiting onboarding retiring close controls macro micro cost costs control visibility efficiency savings accuracy speed automation integration faster better real manual reducing improving focus focused cares owns leads manages approves reviews signs handles runs oversees responsible strong friendly detail detailed big small long short full part early late ready busy always never often only very too time money cash").split(' '));
+ // A place or a brand owns the words that follow it, as in "New York" and "Amex Platinum".
+ const notPeople=new Set('new north south east west san los las el fort lake ramp brex amex american chase visa mastercard netsuite oracle sap quickbooks xero intacct concur expensify coupa airbase workday adp gusto rippling salesforce slack stripe paypal shopify amazon google microsoft excel zoom series'.split(' '));
+ // First names that are also ordinary words. On their own they never stand in for the full name.
+ const alsoWords=new Set('angel april art ash august autumn banks bill bud carol case cash chase chip christian cliff crystal dale dawn dean don dot drew earl eve faith forest frank gene grace grant guy heath holly hope hunter ivy jack jade joy june king lance major mark mason max may melody mercy miles norm olive page parker pat patience pearl penny porter price ray rich robin rose ruby rusty sage sandy skip sky star sterling sue summer trip trinity victor wade will'.split(' '));
+ const jobWord='(?:vice president|president|vp|director|manager|head|lead|supervisor|coordinator|analyst|officer|treasurer|planner|controller|accountant|specialist|administrator|assistant|clerk|business partner|chief of staff)';
+ const otherTitle=new RegExp("^(?:(?!(?:is|are|was|were|has|have|had|will|who|that|which|with|to|from|at|in|on|by|for|of|and|or|but|not|no|we|they|he|she|it|you|i|our|the|their|a|an|his|her|its|my|your|this|says?|said|wants?|needs?|asked|meets?|met|meeting|call|notes?|contacts?|attendees?|participants?|former|outgoing|previous|departing|retired|last|next|another|other|future|potential|only|just|still|very|also|now|then|so|if|when|as|than|week|month|quarter|year|today|yesterday|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\\b)\\p{L}[\\p{L}&/-]* ){0,3}"+jobWord+"(?![\\w&'’-])(?: of (?!(?:the|our|a|an|this|that|all|each|every|their|its|his|her)\\b)[\\p{L}&/-]+(?![\\p{L}'’]))?",'iu');
+ const plainTitle=/^(?:(?:the|our|senior|assistant|associate|deputy|general|regional) )*(?:vp|vice president|director|manager|head|lead|supervisor|coordinator|analyst|officer|planner|specialist|administrator|assistant|clerk)$/i;
+ // The people who sell to this customer are not on its org chart.
+ const sellers=/^(?:(?:senior|strategic|enterprise|key) )*(?:account (?:manager|executive|director)|customer success|solutions?|implementation|onboarding|sales development|business development)\b/i,atRamp=/^[ ,]*(?:(?:at|from|with|for|of) )?ramp\b/i;
+ function titleAt(s,own,firm=''){
+  let id='',len=0,odd=0,m=s.match(otherTitle);
+  for(const [k,t] of own)if(t.length>len&&new RegExp('^'+words(t)+"(?![\\w&'’-])",'i').test(s)){id=k;len=t.length}
+  for(const j of jobTitles){const x=s.match(j.ahead);if(x&&x[0].length>len){id=j.id;len=x[0].length}}
+  if(m){
+   let far=m[0].length;
+   // "Head of Supply Chain" keeps going while the next word belongs to a job, not to a person.
+   for(let x;/ of /i.test(m[0])&&(x=s.slice(far).match(/^ (?:(?:and|&) )?\p{Lu}[\p{L}&/-]*/u))&&notNames.has(normalized(x[0]).replace(/^(?:and|&) /,''));)far+=x[0].length;
+   const job=s.slice(0,far);
+   if(far>len&&(!len||!/^ (?:of|and|&) /i.test(s.slice(len)))&&!plainTitle.test(job)&&!sellers.test(job)&&normalized(job).split(' ').filter(w=>!notNames.has(w)&&(firm.split(' ').includes(w)||++odd>1)).length<1){id='';len=far}
+  }
+  if(!len)return null;
+  const more=s.slice(len).match(/^ (?:and|&) (?:operations|accounting|strategy|analytics|administration|admin|people|hr|it|finance|tax|treasury|planning|marketing|sales|growth)(?=[,.;:)]|$| (?:at|for|since|who|is|was|has|joined)\b)/i);
+  if(more)len+=more[0].length;
+  return atRamp.test(s.slice(len))?null:{id,title:s.slice(0,len)}
+ }
+ function namesIn(txt,firm){
+  const out=[];
+  for(const m of txt.matchAll(/(?<![\p{L}\p{N}@.&'’/-])\p{Lu}[\p{L}'’.-]*(?: (?:(?:de|da|di|del|van|von|der|den|la|le|bin|al) )*\p{Lu}[\p{L}'’.-]*)*/gu)){
+   let i=m.index,run=[],sir=null;
+   const end=()=>{
+    if(run.length&&run.length<5){
+     const last=run[run.length-1],from=run[0].i,to=last.i+last.part.length,name=txt.slice(from,to),one=run.length<2,l=normalized(name);
+     if(!firm.includes(l)&&(run.every(x=>/^\p{Lu}+$/u.test(x.part))||!run.some(x=>/^\p{Lu}{3,}$/u.test(x.part)))&&(!one||name.length>2&&!/^\p{Lu}{2,4}$/u.test(name)))out.push({from:sir?sir.i:from,to,name:sir&&one?sir.word+' '+name:name,one:one&&!sir})
+    }
+    run=[];sir=null
+   };
+   for(const word of m[0].split(' ')){
+    const part=word.replace(/['’]s$/,'').replace(/(?<=\p{L}{2})\.+$/u,''),key=normalized(part);
+    if(!run.length&&/^(?:mr|mrs|ms|mx|dr|prof)$/.test(key))sir={i,word};
+    else{
+     if(notPeople.has(key)&&!run.length){run=[];break}
+     if(notNames.has(key))end();else run.push({i,part});
+     if(part!==word&&!/^(?:Jr|St)\.$/.test(word))end()
+    }
+    i+=word.length+1
+   }
+   end()
+  }
+  return out
+ }
+ const leadIn="(?:(?:the|our|their|its|your|his|her|a|an|new|newly hired|current|first|company['’]s|\\p{L}[\\p{L}&]*['’]s|now|also|currently|still) )*";
+ const isTheir=new RegExp("^(?:['’]s (?=(?:the|our|their|a|an|now) )|,?(?: who)?(?: is|['’]s) |(?:,? who)?(?: has been| was)?(?: just| recently| then)? (?:named|hired|appointed|promoted|made|brought (?:in|on))(?: (?:as|to))? |(?:,? who)? (?:became|has become|has been|will be|(?:joined|joins|started|came in|stepped in)(?: \\S+){0,4}? as|works as|serves as|acts as) )"+leadIn,'iu');
+ const inBrackets=/^ ?\((?:(?:the|our|their|its) )*/i,nextTo=new RegExp('^(?:, (?:who is )?| ?[-–—|:·/] ?| ?\\t+ ?| )'+leadIn,'iu');
+ const linkBack=new RegExp("(?: is(?: named| called| now)?|, named|,? called| named|['’]s name is|, who is|,| ?[-–—|:·/]| ?\\t+| ?\\(|) ?$",'i');
+ // Somebody who left, or who may not have the job, stays off the chart.
+ const goneBy=/^,? (?:(?:and|but|who|has|had|just|recently|then|also) )*(?:until\b|left (?:the (?:company|business|team|firm)|last|in|us|earlier|this|on|at)\b|resigned|retired|quit|stepped down|departed|moved on|is (?:leaving|gone|retiring)|was (?:let go|laid off|fired))/i,oldJob=/(?:\b(?:former|formerly|previous|previously|outgoing|departing|retired|past|old|last)|\bramp(?:['’]s)?) $/i,unsure=/\b(?:if|whether|is|was) (?:the |our )?$/i;
+ const feeling=/(?:ical|tral|tial|cial|[stc]ive|ful|less|ous|[ai]ble|[aif]stic|atic|ific|(?<!fr|m|e|mild|jar|l)ed)$/i;
+ const fillers=new Set(("a an the our their its his her your my this that these it it's that's s next one two three four five six seven eight nine ten few couple there and or with to on at in of for as by from is are am be being will would you you'll we we'll i i'll who whom who's also both meet meets meeting met speak speaks speaking spoke talk talks talking call calls zoom attend attends attending attendee attendees participant participants present contact contacts main key primary people person persona personas stakeholder stakeholders panel respectively name names named called title titles role roles team currently today tomorrow customer following include includes including intro introduction introductions hi hello mr mrs ms mx dr prof north south america american americas us usa uk emea global").split(' '));
+ // These say something about a person, so they belong to an introduction only when somebody is named.
+ const arrivals=new Set('new newly now last first interim acting since started starts hired appointed promoted became become has have been was were works working serves serving join joins joined joining years year months month weeks ago recently just here still january february march april may june july august september october november december company business firm organization previously formerly prior before came moved over spent tenure location office based email phone mobile linkedin note notes bio'.split(' '));
+ const tidyLine=x=>(/\p{Ll}/u.test(x)?x.replace(/\bSAM\b(?=\s*(?:[:=|(),–—-]|is\b|$))/g,'Senior Accounting Manager'):x).replace(/[*_`#>]+/g,' ').replace(/\s*(?:\t+|=+|→|->)\s*/g,' | ').replace(/(^|\s)@(?=\p{L})/gu,'$1').replace(/\b(?:V\.P|C\.[A-Z]\.O|[SE]\.V\.P)\./g,v=>v.replace(/\./g,'')).replace(/\bmgr\b\.?/gi,'Manager')
+  .replace(/(^|[,;|–—-]\s*)(?:(?:full |contact )?name|(?:job )?title|role|position)\s*:\s*/gi,'$1').replace(/([:,;|]\s*)(?:(?:job )?title|role|position) (?=\p{L})/giu,'$1').replace(/\s*\((?:he|she|they|ze|xe)\/[^)]*\)/gi,'')
+  .replace(/(?<=\p{Lu}[\p{L}'’.-]+),? \(?(?:CPA|CMA|CFA|CFE|CIA|CTP|MBA|JD|PhD|Ph\.D\.?|Esq\.?)\)?(?=\s*(?:[,;.)|–—-]|is\b|$))/gu,'').replace(/,(?=\p{L})/gu,', ').replace(/ {2,}/g,' ').replace(/ (?=[,;:)])/g,'').trim();
+ const ourJobs=/\b(?:(?:senior|strategic|enterprise|key) )*(?:account (?:manager|executive|director)|(?:customer success|solutions?|implementation|onboarding|sales development|business development) (?:manager|consultant|engineer|specialist|lead|associate|architect|director|rep(?:resentative)?))\b/gi;
+ // Counts the job titles in what is left of a line. It is -1 when the line says something else as well.
+ // Where somebody came from and when they started is background, so it does not count as something else.
+ function besides(rest,firm,named){
+  let jobs=0;rest=rest.replace(/\S+@\S+/g,' ');
+  for(const j of jobTitles)rest=rest.replace(new RegExp('(?<![\\p{L}\\p{N}&-])(?:'+j.rx+")(?![\\p{L}\\p{N}&'’-])",'giu'),()=>{jobs++;return ' '});
+  if(firm)rest=rest.replace(new RegExp(words(firm),'gi'),' ');
+  if(named)rest=rest.replace(/\b(?:joined|came|moved|started|arrived|hired|recruited)\b[^,.;:]*? from [^,.;]+/gi,x=>topicsOf(x).length?x:' ').replace(/\b(?:[Ll]ocation|[Oo]ffice|[Cc]ity|[Rr]egion|[Bb]ased)\b:? (?:in )?\p{Lu}[\p{L}.'’-]*(?:,? \p{Lu}[\p{L}.'’-]*){0,3}/gu,' ');
+  rest=rest.replace(/\p{Lu}[\p{L}&-]*['’]s(?!\p{L})/gu,' ').replace(/\b(?:at|in|from|of|for|with)\s+(?:the )?\p{Lu}[\p{L}'’.&-]*(?:,? \p{Lu}[\p{L}'’.&-]*){0,3}/gu,' ');
+  return rest.toLowerCase().replace(/’/g,"'").split(/[^\p{L}'-]+/u).map(w=>w.replace(/^['-]+|['-]+$/g,'')).every(w=>!w||fillers.has(w)||named&&arrivals.has(w))?jobs:-1
+ }
+ // Lines already read, kept while the company name and the job titles stay the same, so typing in a long note stays quick.
+ const rosters=new Map(),bare=new Map();let readFor=[];
+ function fresh(own,firm){
+  if(own!==readFor[0]||firm!==readFor[1]){const key=JSON.stringify([firm,own]);if(key!==readFor[2]){rosters.clear();bare.clear()}readFor=[own,firm,key]}
+  if(rosters.size>999)rosters.clear();if(bare.size>999)bare.clear()
+ }
+ // What a line is by itself: a job title, somebody's name, or neither.
+ function alone(raw,own,firm){
+  fresh(own,firm);if(bare.has(raw))return bare.get(raw);
+  const line=tidyLine(raw).replace(/^(?:[-–—·]|\d+[.)])\s*/,''),x=line.replace(/[,:]$/,''),t=x&&titleAt(x.replace(/^(?:the|your|our|their) |[.]$/gi,''),own,firm),names=x?namesIn(x,firm):[];
+  const out={line,x,job:t&&t.title.length===x.replace(/^(?:the|your|our|their) |[.]$/gi,'').length?t:null,name:names.length===1&&names[0].name===x&&!names[0].one&&!topicsOf(x.replace(/^Bill /,'')).length?x:''};
+  bare.set(raw,out);return out
+ }
+ function whoIsWho(raw,own=[],firm=''){
+  fresh(own,firm);if(rosters.has(raw))return rosters.get(raw);
+  const txt=tidyLine(raw),people=[],spans=[],free=(a,b)=>!spans.some(x=>a<x[1]&&b>x[0]);let only=false;
+  const link=(n,t,from)=>{people.push({name:n.name,id:t.id,title:t.title});spans.push([n.from,n.to],[from,from+t.title.length]);return true};
+  const about=n=>topicsOf(n.name.replace(/^Bill /,'')).length>0;
+  if(/\b(?:chief|c[a-z]o|executive|founder|owner|vpf?|[se]vp|president|director|manager|head|lead|supervisor|coordinator|analyst|officer|treasurer|planner|controller|comptroller|counsel|accountant|bookkeeper|cpa|specialist|administrator|admin|assistant|clerk|buyer|partner|rep(?:resentative)?)\b/i.test(txt)&&!/\?\s*$/.test(txt)){
+   const names=namesIn(txt,firm),settled=/^\s*(?:[,.;:)|/–—-]|$)|^ (?:at|here|for|and|&)\b/;
+   const lastJob=x=>{
+    for(const w of [...x.matchAll(/(?<![\p{L}\p{N}&'’-])\p{L}/gu)].slice(-8)){
+     const t=titleAt(x.slice(w.index),own,firm);
+     // "Budget owner" and "economic buyer" are parts somebody plays, not jobs.
+     if(t&&w.index+t.title.length===x.length&&free(w.index,x.length)&&(!/^(?:owner|buyer)$/i.test(t.title)||/(?:^|[,.;:(|–—-] ?|\b(?:the|our|their|its|your|and|with|by|is|new|current) |['’]s )$/i.test(x.slice(0,w.index))))return {...t,from:w.index}
+    }
+   };
+   // "Dana Lee and Priya Shah, the VP of Finance and Senior Accounting Manager" pairs them in order.
+   names.forEach((a,i)=>{
+    const b=names[i+1];if(!b||!/^,? (?:and|&) $/.test(txt.slice(a.to,b.from)))return;
+    const cut=(from,rx)=>{const m=txt.slice(from).match(rx);return m&&from+m[0].length},at=cut(b.to,/^(?:, | are | ?[-–—:(] ?)(?:(?:the|our|their|its) )*/i),one=at&&titleAt(txt.slice(at),own,firm),
+     next=one&&cut(at+one.title.length,/^,? (?:and|&) (?:(?:the|our|their|its) )*/i),two=next&&titleAt(txt.slice(next),own,firm);
+    if(two){link(a,one,at);link(b,two,next);return}
+    const second=lastJob(txt.slice(0,a.from).replace(linkBack,'')),first=second&&/ (?:and|&) (?:(?:the|our|their|its) )*$/i.test(txt.slice(0,second.from))&&lastJob(txt.slice(0,second.from).replace(/,? (?:and|&) (?:(?:the|our|their|its) )*$/i,''));
+    if(first){link(a,first,first.from);link(b,second,second.from)}
+   });
+   for(const n of names){
+    if(!free(n.from,n.to))continue;
+    const left=txt.slice(0,n.from),right=txt.slice(n.to);
+    const ahead=(rx,ok=()=>true)=>{const m=right.match(rx),from=n.to+(m?.[0].length||0),t=m&&titleAt(txt.slice(from),own,firm);return t&&free(from,from+t.title.length)&&!goneBy.test(txt.slice(from+t.title.length))&&ok(txt.slice(from+t.title.length),m[0],from+t.title.length)&&link(n,t,from)};
+    if(ahead(isTheir,after=>!/^['’]/.test(after)&&!unsure.test(left))||ahead(inBrackets,after=>/^\s*[),;/]|^ (?:at|for)\b/.test(after)))continue;
+    // "Our controller, Sam Cho" and "CFO: Dana Lee" name the job first.
+    const gap=left.match(linkBack),before=left.slice(0,gap.index),t=lastJob(before),from=t?.from;
+    if(t&&free(from,before.length)&&!oldJob.test(left.slice(0,from))&&!goneBy.test(right)&&!(n.one&&(feeling.test(n.name)||!settled.test(right)))&&!(/\(/.test(gap[0])&&!/^ ?[,)]/.test(right))){
+     // Side by side, a job and a name have to read like a sentence or a list. A heading such as "CFO Board Deck" does not.
+     const list=people.length||titleAt(right.trim(),own,firm),flows=/^ \p{Ll}/u.test(right)||settled.test(right)&&right.trim()&&/\p{Ll}/u.test((left.slice(0,from)+right).replace(/\b(?:and|of|the)\b/g,''));
+     if(gap[0].trim()?!/[:|–—/-]/.test(gap[0])||!about(n):!n.one&&!about(n)&&(list||flows)){link(n,t,from);continue}
+    }
+    // A bare list such as "Dana Lee, VP of Finance". A heading such as "Month End: Controller" is no name.
+    ahead(nextTo,(after,sep,to)=>{
+     const comma=/^, /.test(sep),close=settled.test(after)||names.some(x=>x.from===to+1);
+     return n.one?(comma||/(?:the|our|their) $/i.test(sep))&&close:comma||!about(n)&&(sep.trim()||close)
+    })
+   }
+   // Notes typed in a hurry have no capitals. Only a whole line of name and job counts there.
+   if(!people.length&&txt===txt.toLowerCase()){
+    const word="[\\p{L}'’-]{2,}",who='('+word+'(?: '+word+'){1,2})',plain=/^(?:always|never|often|usually|really|very|too|so|super|quite|pretty|totally|completely|mostly|only|out|off|up|down|over|under|behind|ahead|against|brand|busy|happy|unhappy|tired|sick|gone|good|bad|great|fine|slow|late|early|hard|easy|short|long|back|away|part|full|time|worried|responsible|swamped|overloaded|stressed|frustrated)$/;
+    const line=txt.replace(/[.!]$/,''),ok=x=>x.split(' ').every(w=>!notNames.has(w)&&!fillers.has(w)&&!arrivals.has(w)&&!plain.test(w)&&!feeling.test(w))&&!topicsOf(x).length;
+    const whole=(name,job)=>{const t=name&&ok(name)&&titleAt(job,own,firm);if(t&&t.title.length===job.length){people.push({name,id:t.id,title:t.title});only=true}};
+    const first=line.match(new RegExp('^'+who+'(?: is(?: now)?|,| -|:) (?:the |our |their |a )?(.+)$','u')),last=line.match(new RegExp('^(?:the |our |their )?(.+?)(?: is| -|:|,) '+who+'$','u'));
+    if(first)whole(first[1],first[2]);
+    if(last&&!people.length)whole(last[2],last[1])
+   }
+   // Without anything else to say, the line is an introduction. It belongs on the org chart, not among the topics.
+   // The same goes for somebody from Ramp, who is not on this chart at all.
+   if(!only){
+    const ours=!people.length&&names.length>0&&names.every(n=>!n.one)&&/\bramp\b/i.test(txt),gone=ours?names.map(n=>[n.from,n.to]):spans;
+    let rest=[...txt].map((c,i)=>gone.some(x=>i>=x[0]&&i<x[1])?' ':c).join('');
+    if(ours)rest=rest.replace(/\bramp(?:['’]s)?(?!\p{L})/giu,' ').replace(ourJobs,' ');
+    const jobs=besides(rest,firm,people.length>0);
+    only=jobs>=0&&(people.length>0||ours||jobs>0&&(!/\b(?:to|from|between|with)\b/i.test(txt)||/\b(?:meet|meets|meeting|met|speak|speaking|talk|talking|call) (?:with|to)\b/i.test(txt)))
+   }
+  }
+  const nice=x=>x===x.toLowerCase()||x===x.toUpperCase()&&/ /.test(x)?x.toLowerCase().replace(/(?<![\p{L}'’])\p{L}/gu,c=>c.toUpperCase()):x;
+  const out={people:people.map(p=>({...p,name:nice(p.name)})),only};
+  rosters.set(raw,out);return out
+ }
+ // "VP Finance" and "Vice President of Finance" are one job, and so are "CFO" and "Chief Financial Officer".
+ const sameJob=t=>normalized(t).replace(/\bvice president\b/g,'vp').replace(/\bvpf\b/g,'vp finance').replace(/\bsr\b\.?/g,'senior').replace(/\baccounts payable\b/g,'ap').replace(/\baccounts receivable\b/g,'ar').replace(/\bchief (\w)\w* officer\b/g,'c$1o').replace(/&/g,' and ').replace(/,|\b(?:of|the)\b/g,' ').replace(/\s+/g,' ').trim();
+ // Capitals for a title that was typed without them.
+ const neat=t=>(t===t.toUpperCase()&&/ /.test(t)?t.toLowerCase():t).replace(/(?<![\p{L}&'’])\p{Ll}[\p{L}&]*/gu,w=>/^(?:of|and|the|for)$/.test(w)?w:/^(?:[se]?vp|c[a-z]o|cpa|hr|it|ap|ar|gl|erp|fp&a|fpa)$/.test(w)?w.toUpperCase():w[0].toUpperCase()+w.slice(1));
+ const shortTitle=t=>t.length>16?t.slice(0,15)+'…':t;
+ const newRole=(id,title)=>({id,parent:'',name:'',title,compact:shortTitle(title),team:'From your notes',job:'Named in your notes. Ask what this person handles.',care:'Ask how success is measured.',limit:'Ask who else has the details.',aliases:''});
+ const nameWords=x=>normalized(x).replace(/^(?:mr|mrs|ms|mx|dr|prof)\b\.? /,'').split(' ');
+ // "Dana" and "Ms. Lee" may both be Dana Lee.
+ const samePerson=(a,b)=>{const [x,y]=[nameWords(a),nameWords(b)];return !!a&&!!b&&(x.every(w=>y.includes(w))||y.every(w=>x.includes(w)))};
+ // A contact list can put the name and the job on lines of their own.
+ function listed(body,own,firm){
+  const pairs=[];let run=[];
+  const end=()=>{
+   if(run.length>1&&run.length%2===0&&run.every((x,i)=>!!x.job===!!run[i%2].job)&&!run[0].job!==!run[1].job)for(let i=0;i<run.length;i+=2){const [a,b]=[run[i],run[i+1]],job=a.job||b.job;pairs.push({name:a.name||b.name,id:job.id,title:job.title,txt:a.txt+'\n'+b.txt,lines:[a.txt,b.txt]})}
+   run=[]
+  };
+  for(const row of body.split('\n')){
+   const txt=row.trim().replace(/^[•*]\s*/,''),{x,job,name}=alone(txt,own,firm);
+   if(job)run.push({txt,job});else if(name)run.push({txt,name});else if(x)end()
+  }
+  end();return pairs
+ }
+ const listHead=/^(?:(?:the|your|our|their|key|main|call|meeting|customer|finance) )*(?:attendees?|participants?|contacts?|people|personas?|stakeholders?|team|who(?:['’]s| is) who|who(?:['’]ll| will)? (?:you(?:['’]ll| will)? meet|will be on the call|is on the call)|(?:you are |you will be )?meeting with):?$/i;
+ // An email address, a phone number, the company's own name and "You are the Account Manager" leave nothing to ask about.
+ const plainDetail=(x,firm)=>/^(?:[\w-]+:? )?(?:\S+@\S+\.\w+|(?:https?:\/\/|www\.)\S+)$/i.test(x)||/^(?:[\w-]+:? )?[+(]?\d[\d\s().-]+$/.test(x)&&x.replace(/\D/g,'').length>9||!!firm&&normalized(x).replace(/[.,:]$/,'')===firm||
+  /^(?:you(?:['’]re| are)|i(?:['’]m| am)|your role(?: is)?:?) (?:now )?(?:(?:the|an?|their|our) )?(?:[\w-]+ ){0,3}account (?:manager|executive)(?:,? (?:at|for|with)(?: [A-Z&][\w&.'’-]*){1,4})?\.?$/i.test(x);
+ // "She joined in March" and a bullet such as "Reports to the CEO" are about the person named just before.
+ const sameOne=/^(?:(?:she|he|they)(?:['’](?:s|ve|re))? |(?=(?:(?:now|also|directly) )?(?:reports? (?:directly )?to|joined|started|promoted|hired|has been|been|previously|formerly|came|moved|new to|based in|tenure|(?:at|with) the (?:company|business|firm)|in (?:the|this|her|his|their) (?:role|job|seat)|(?:\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten) (?:years?|months?))\b))/i;
+ // Bullets about somebody can go on for a while before one of them says who they report to.
+ const goesOn=/^(?:(?:also|really|mostly|currently|now) )?(?:wants?|needs?|cares?|owns?|runs?|manages?|leads?|oversees?|focus(?:ed|es)?|worr(?:ied|ies)|skeptical|responsible|likes?|prefers?|asks?|asked|says?|said|thinks?|feels?|hates?|loves?|values?|measured|motivated|spends?|handles?|approves?|reviews?|signs?|closes?|gets?|has|is|was|goals?|priorit\w+|concerns?|challenges?|pain points?|background|responsibilities|team|direct reports?)\b/i;
+ // Everyone these notes name, by role. Two people with one title share a box. A different title gets a box of its own.
+ function roster(texts,own=[],firm='',body=''){
+  const team={},only=new Set(texts.filter(x=>listHead.test(x)||plainDetail(x,firm))),usual=id=>own.find(x=>x[0]===id)?.[1]||roles[id]?.title||'',met=listed(body,own,firm);
+  for(const x of met)x.lines.forEach(y=>only.add(y));
+  let one=null;const asides=new Map(),lines={},bullet=x=>x.trim().match(/^(?:[-–—•*·▪◦]|\d+[.)])\s+(.+)/)?.[1].trim(),bullets=new Set(body.split('\n').map(bullet).filter(Boolean));
+  for(const txt of texts){
+   const parts=sentences(txt).map(x=>whoIsWho(x,own,firm)),all=parts.flatMap(x=>x.people).map(x=>({...x,txt})),{line,job}=alone(txt,own,firm);
+   if(parts.every(x=>x.only))only.add(txt);
+   met.push(...all);
+   const about=one&&!all.length&&line.match(sameOne);
+   if(about){asides.set(txt,one);if(besides(line.slice(about[0].length),firm,true)>=0)only.add(txt)}
+   else if(all.length)one=all.length<2?all[0]:null;
+   else one=job?.id?{key:job.id}:goesOn.test(line)||bullets.has(bullet(txt)||txt)?one:null
+  }
+  const fits=x=>x.id&&sameJob(x.title)===sameJob(usual(x.id))?0:1;
+  for(const x of met.sort((a,b)=>fits(a)-fits(b))){
+   const {name,id,title,txt}=x;
+   const job=neat(title),there=team[id],key=id&&(!there||there.names.some(n=>samePerson(n,name))||sameJob(there.title)===sameJob(job))?id:'named:'+normalized(job);
+   const p=team[key]||={title:job,names:[],from:[]},at=p.names.findIndex(n=>samePerson(n,name));
+   if(at<0)p.names.push(name);else if(nameWords(name).length>nameWords(p.names[at]).length)p.names[at]=name;
+   if(!p.from.includes(txt))p.from.push(txt);
+   x.key=key
+  }
+  for(const [txt,{key}] of asides)if(only.has(txt))(team[key]?.from||(lines[key]||=[])).push(txt);
+  let whole;
+  for(const [id,p] of Object.entries(team)){
+   p.name=p.names.length>1?p.names.slice(0,-1).join(', ')+' and '+p.names[p.names.length-1]:p.names[0];
+   // Keep the title from the notes when it says something else. "Accounting Manager" is only short for the full title when the notes use both.
+   const now=sameJob(usual(id)),said=sameJob(p.title),short=said.split(' ').every(w=>now.split(' ').includes(w))&&(whole||=texts.map(sameJob)).some(x=>x.includes(now));
+   if(now!==said&&!short)p.as=p.title
+  }
+  return {team,only,asides,lines}
+ }
 
  const topics={};
  // A topic stores a specific handoff, one question per person and a way to disprove it.
@@ -1581,7 +1824,7 @@ const D=(()=>{
   }catch{}
   setBackedUp(0,same);return brought
  }
- let people={},everyone={},fromNotes={},parents={},routes=[],reports=[],warnings=[],told=[],mode='work',focus='',group=0,choice='all',nodeKeys=[],links=[],spec=[],orig=[];
+ let people={},everyone={},fromNotes={},intros=new Set(),parents={},routes=[],reports=[],warnings=[],told=[],mode='work',focus='',group=0,choice='all',nodeKeys=[],links=[],spec=[],orig=[];
  // The person who does this work here. Without that role it is whoever you chose, or the usual stand in.
  function seat(id,skip=''){
   if(people[id]&&id!==skip)return id;
@@ -1591,13 +1834,14 @@ const D=(()=>{
  const whom=id=>{const p=get(id);return p.name?p.name+', '+p.title:'the '+p.title};
  const called=p=>p.name?p.name+', '+p.title:p.title;
  // A job title that Claude gives back may belong to someone you named.
- const titled=t=>{const p=Object.values(people).find(x=>normalized(x.title)===normalized(t||''));return p?whom(p.id):'the '+(t||'customer')};
- const normalized=v=>String(v).toLowerCase().replace(/[’‘]/g,"'").replace(/[‐‑–—]/g,' ').replace(/\s+/g,' ').trim();
- const words=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
+ const titled=t=>{const p=Object.values(people).find(x=>[x.title,x.usual||''].some(y=>y&&normalized(y)===normalized(t||'')));return p?whom(p.id):'the '+(t||'customer')};
+ const unaccent=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const normalized=v=>unaccent(v).toLowerCase().replace(/[’‘]/g,"'").replace(/[‐‑–—]/g,' ').replace(/\s+/g,' ').trim();
+ const words=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const tselect=(val,txt,selected)=>'<option value="'+esc(val)+'"'+(val===selected?' selected':'')+'>'+esc(txt)+'</option>';
- const options=(id,omit)=>Object.values(people).filter(r=>r.id!==omit).sort((a,b)=>a.title.localeCompare(b.title)).map(r=>tselect(r.id,r.title,id)).join('');
+ const options=(id,omit)=>Object.values(people).filter(r=>r.id!==omit).sort((a,b)=>a.title.localeCompare(b.title)).map(r=>tselect(r.id,r.title+(r.name?' · '+r.name:''),id)).join('');
  // "U.S. customers" is one phrase. "In the U.S. We" is two sentences.
- const shortForm=/\b(?:U\.S|U\.K|E\.U|Inc|Corp|Co|Ltd|Mr|Mrs|Ms|Dr|Jr|Sr|St|vs|e\.g|i\.e)\.$/i;
+ const shortForm=/\b(?:U\.S|U\.K|E\.U|Inc|Corp|Co|Ltd|Mr|Mrs|Ms|Dr|Jr|Sr|St|vs|e\.g|i\.e)\.$|(?:^|\s)[A-Z]\.$/i;
  function sentences(text,next=/\S/){
   const out=[];let from=0;
   for(const m of text.matchAll(/(?<=[.!?])\s+/g)){
@@ -1654,7 +1898,7 @@ const D=(()=>{
   const out=new Map();
   for(const text of body.split(/[\n;]+/)){
    let before='';
-   for(const sentence of sentences(text))for(const piece of sentence.split(/,?\s+(?:but|however|whereas|although)\s+(?=(?:our |we |I |they |accounting |finance |payroll |cards?\b|travel |ap |receipts?\b|procurement ))/i))for(const part of statements(piece))for(const x of findings(part,before)){
+   for(const sentence of sentences(text))if(!/^\s*\d{1,3}[.)]\s*$/.test(sentence))for(const piece of sentence.split(/,?\s+(?:but|however|whereas|although)\s+(?=(?:our |we |I |they |accounting |finance |payroll |cards?\b|travel |ap |receipts?\b|procurement ))/i))for(const part of statements(piece))for(const x of findings(part,before)){
     before=x.txt;x.txt=x.txt.replace(/^[•*]\s*/,'');x.whole=piece.trim().replace(/^[•*]\s*/,'');
     if(x.txt&&!out.has(x.txt))out.set(x.txt,x)
    }
@@ -1713,6 +1957,7 @@ const D=(()=>{
  // Before a colon only a person or a team counts. "Travel: receipts are missing" has a heading, not a speaker.
  const talker=/\b(?:teams?|departments?|accounting|finance|marketing|sales|procurement|purchasing|operations|ops|it|hr|legal|treasury|payroll|ap|ar|warehouse|engineering|support|leadership|management|board|c[efotmr]+o|vp|president|controller|managers?|directors?|accountants?|bookkeeper|clerks?|buyers?|reps?|founders?|owner|head|lead|analyst|auditors?|cpa|bank|suppliers?|vendors?|customers?)$|\b(?:vp|head|director|president) of\b/;
  function voice(txt){
+  txt=unaccent(txt);
   const l=normalized(txt),reply=objects.exec(l)||agrees.exec(l),echo=reply&&!/,| .*\b(?:i|we|you)\b|\b(?:i|we|you)\b.* /.test(reply[1])&&reply,tally=!echo&&txt.trim().match(tallies),m=echo||(tally&&(talker.test(normalized(tally[1]))||records.test(normalized(tally[1])))?[,,,tally[1],,tally[2]]:txt.trim().match(says)),end=!m&&txt.trim().match(saysLast);
   const name=normalized(echo?m[1]:m?m[1]||m[3]:end?end[2]||end[3]:'').replace(/^(?:(?:and|but|while|yet|however|the|our|their|my|his|her),? )+/,'');
   if(!name||!echo&&m?.[4]&&!talker.test(name)||/^(?:i|we|you|they|he|she|people|some|everyone|nobody|no one|who|which|this|that)$/.test(name)||name==='it'&&!/\bIT\b/.test(txt))return {who:'',said:m&&!echo&&!m[4]?normalized(m[2]||m[5]):l,told:txt,echo:echo&&(objects.test(l)?'no':'yes')};
@@ -1890,7 +2135,7 @@ const D=(()=>{
  const saidIn=memo=>[memo.note||'',...Object.values(memo.pain||{})].filter(Boolean).join('\n');
  const HEARD='Customer answer · ';
  // Raise this number when a rule change cuts or files the same notes differently.
- const RULES=3;
+ const RULES=4;
  const decide=(r,state,note)=>({...Object.fromEntries(['pain','dig','money','rec'].filter(k=>r.memo?.[k]).map(k=>[k,r.memo[k]])),state,note,signature:r.now,rules:RULES});
  const overlap=(a,b)=>a.includes(b)||b.includes(a);
  // A new note reopens a decision. A later answer reopens it only if it disagrees.
@@ -1976,8 +2221,8 @@ const D=(()=>{
  function parse(){
   const a=company(),bundles=new Map(),team=a.team||{};
   everyone=Object.fromEntries(Object.values({...roles,...a.extra}).map(p=>{
-   const title=!a.extra[p.id]&&usualTitle(team,p.id),name=team.names?.[p.id]||'';
-   return [p.id,{...p,...(title?{title,compact:title}:{}),name,aliases:[p.aliases,title&&p.title,name.replace(/\|/g,' ')].filter(Boolean).join('|')}]
+   const title=!a.extra[p.id]&&usualTitle(team,p.id),name=(team.names?.[p.id]||'').trim();
+   return [p.id,{...p,...(title?{title,compact:title}:{}),name,aliases:[p.aliases,title&&p.title].filter(Boolean).join('|')}]
   }));
   people={...everyone};
   parents=Object.fromEntries(Object.values(people).map(r=>[r.id,r.parent]));
@@ -1994,6 +2239,25 @@ const D=(()=>{
    if(assumes.has(txt))return {source:'Your assumption',maybe:true};
    return sourceMap.get(txt)||{}
   };
+  // People your notes name join the team. A name or a title you typed yourself stays.
+  const mentions=[...entries.filter(x=>notes.has(x)||!assumes.has(x)),...Object.values(a.answers).flatMap(x=>split(saidIn(x)))],own=Object.values(everyone).filter(p=>p.title!==roles[p.id]?.title).map(p=>[p.id,p.title]);
+  const found=roster(mentions,own,normalized(a.name),a.body);intros=found.only;fromNotes={};
+  for(const [id,x] of Object.entries(found.team)){
+   const p=people[id]=everyone[id]||=newRole(id,x.title);parents[id]||='';fromNotes[id]=true;p.said=x.from;p.noted=x.name;
+   if(!Object.hasOwn(team.names||{},id))Object.assign(p,{name:x.name,names:x.names});
+   else if(!(p.name=team.names[id].trim()))x.from.forEach(y=>intros.delete(y)); // You cleared this name, so its line is a note again.
+   if(x.as&&!a.extra[id]&&p.title!==x.as)Object.assign(p,{usual:p.title,title:x.as,compact:shortTitle(x.as),aliases:p.aliases+'|'+p.title})
+  }
+  for(const [id,x] of Object.entries(found.lines))if(people[id])people[id].said=x;
+  const meant=txt=>found.asides.get(txt)?.key;
+  // A first name stands for one person only when nobody else has it and it is not an everyday word.
+  const known=Object.values(everyone).flatMap(p=>p.name?[...new Set([...(p.names||[p.name]),...(samePerson(p.name,p.noted||'')?[p.noted]:[])])].map(n=>({p,n:n.replace(/\|/g,' ')})):[]),first=x=>x.n.split(' ')[0];
+  for(const x of known){
+   const one=first(x),alone=/^\p{Lu}[\p{L}'’-]{2,}$/u.test(one)&&!alsoWords.has(normalized(one))&&!notNames.has(normalized(one))&&!known.some(y=>first(y)===one&&y.n!==x.n);
+   x.p.aliases+='|'+x.n+(alone?'|'+one:'')
+  }
+  // A line with nothing but somebody's name adds nothing either.
+  for(const x of mentions)if(known.some(y=>[y.n,first(y)].includes(x.replace(/[.,:]$/,''))))intros.add(x);
   function add(key,txt,kind,pair,source){
    if(!bundles.has(key))bundles.set(key,{key,topic:topics[kind],facts:[],ids:pair||topics[kind].ids,source,first:bundles.size});
    const meta=metadata(txt),l=normalized(txt),{who:name,said,echo}=voice(txt),who=name&&(findPeople(name==='it'?'information technology':name)[0]||name),before=bundles.get(key).facts,was=before[before.length-1]?.v;
@@ -2012,20 +2276,26 @@ const D=(()=>{
    const title=m[1].trim().replace(/s$/,'').replace(/\b(?!of\b|and\b)[a-z]/g,c=>c.toUpperCase()).replace(/\bVp\b/g,'VP');
    const known=findPeople(normalized(title))[0],id='named:'+normalized(title);
    if(known||/^(?:VP|Director|Manager|Head|Lead|Officer|Supervisor|Coordinator)$/.test(title))return known;
-   people[id]=everyone[id]||={id,parent:'',name:team.names?.['named:'+normalized(title)]||'',title,compact:title.length>16?title.slice(0,15)+'…':title,team:'From your notes',job:'Named in your notes. Ask what this person handles.',care:'Ask how success is measured.',limit:'Ask who else has the details.',aliases:''};
+   people[id]=everyone[id]||={...newRole(id,title),name:(team.names?.[id]||'').trim()};
    parents[id]||='';return id
   }
-  const reporting=txt=>named(txt).match(/^(.+?)\s+(?:now |directly )?(?:reports?|reporting|answer[s]?) (?:directly )?to (.+)/);
+  const reporting=txt=>((meant(txt)?'- ':'')+named(txt)).match(/^(.+?)\s+(?:now |directly )?(?:reports?|reporting|answer[s]?) (?:directly )?to (.+)/);
   const subject=txt=>{
    const m=reporting(txt),boss=m&&!/\b(?:that|how|why|whether|about)\b/.test(m[2])&&findPeople(m[2])[0];if(!boss)return {};
-   const found=findPeople(m[1]);if(found.length)return {boss,subs:found};
+   // "She reports to the CEO and chases receipts" says two things. "Reports to the CEO are late" is about the reports.
+   const [near,...rest]=m[2].split(/,| (?:and|but|who|while) /),also=topicsOf(rest.join(', '));
+   if(m[1]==='-'&&/\b(?:are|is|were|was|take|get|come|go|arrive|need|have|contain|show|miss)\b|n't\b/.test(near))return {};
+   const found=findPeople(m[1]);if(found.length||meant(txt))return {boss,also,subs:found.length?found:[meant(txt)]};
    const id=namedRole(txt.slice(0,txt.search(/\s+(?:now |directly )?(?:reports?|reporting|answers?) (?:directly )?to /i)));
-   return {boss,subs:id?[id]:[]}
+   return {boss,also,subs:id?[id]:[]}
   };
   const file=(at,txt)=>{for(const x of at)add(x[0],txt,...x.slice(1))};
+  const outsider=/\b(?:outside|external|outsourced|independent) (?:accountant|cpa)\b/,freeCpa=txt=>{if(people.cpa)parents.cpa='';reports.push({who:'cpa',boss:'',txt})};
   function place(txt,skip){
+   // A line that only says who someone is belongs on the org chart. File it by hand to keep it as a topic.
+   if(intros.has(txt)&&!Object.hasOwn(a.assign,txt)){if(outsider.test(normalized(txt)))freeCpa(txt);return}
    const before=prior;prior=null;
-   const l=normalized(txt),routing=Object.hasOwn(a.assign,txt)?a.assign[txt]:null,ids=findPeople(named(txt));
+   const l=normalized(txt),routing=Object.hasOwn(a.assign,txt)?a.assign[txt]:null,ids=findPeople(named(txt));let also=[];
    if(!routing&&!metadata(txt).maybe){
     const said=subject(txt),boss=said.boss&&seat(said.boss),subs=said.subs||[];
     if(subs.length){
@@ -2034,11 +2304,11 @@ const D=(()=>{
       if(safeParent(who,boss)){parents[who]=boss;reports.push({who,boss,txt})}
       else warnings.push('Could not apply this reporting line because it would make a loop. '+txt)
      }
-     return
+     also=said.also;if(!also.length)return
     }
    }
-   if((!routing||routing.by)&&!metadata(txt).maybe&&/\b(?:outside|external|outsourced|independent) (?:accountant|cpa)\b/.test(l)){
-     if(people.cpa)parents.cpa='';reports.push({who:'cpa',boss:'',txt});
+   if((!routing||routing.by)&&!metadata(txt).maybe&&outsider.test(l)){
+     freeCpa(txt);
      if(!routing&&status(l)!=='ask')return
    }
    if(routing?.from&&routing?.to&&everyone[routing.from]&&everyone[routing.to]){
@@ -2050,7 +2320,7 @@ const D=(()=>{
     if(before.held)file(before.at,before.held);
     file(before.at,txt);prior={...before,held:''};return
    }
-   let hits=topicsIn(txt).filter(k=>k!==skip);
+   let hits=(also.length?also:topicsIn(txt)).filter(k=>k!==skip);
    if(notes.has(txt)&&last.length){
     const back=/^(?:(?:now|today|these days|currently|last \w+|before|previously|back then|at first),? )?(?:it |it's |this |that |that's |they're |they (?:are|were|come|came|arrive|get|got|take|took|go|went|sit|pile)\b|these |no (?:problems?|issues?|friction)|we (?:don'?t have (?:a |any )?(?:problems?|issues?)|spend)|everything (?:runs|works)|takes |all good|works? )/.test(said)||who&&/\b(?:it|this|that|these|those)\b/.test(said);
     // "The CFO says it takes ten days" and "Finance disagrees" are about what was named before them.
@@ -2075,7 +2345,6 @@ const D=(()=>{
   }
   // Name new roles first, so a line can refer to a role that another line introduces.
   // A job title in your notes is better evidence than a starting point, so it puts that person on the team.
-  fromNotes={};
   for(const txt of entries)if(!metadata(txt).maybe&&!Object.hasOwn(a.assign,txt)){const {boss,subs=[]}=subject(txt);if(subs.length)for(const id of [boss,...subs])fromNotes[id]=true}
   const missing=/\b(?:no|not|without|never|lacks?|need\w*|want\w*|looking|vacan\w*|open|former|left|replac\w*|hir(?:e|es|ing)|recruit\w*|instead|if)\b|n't\b/;
   for(const txt of [...entries.filter(x=>!metadata(x).maybe),...Object.values(a.answers).flatMap(x=>split(x.note||''))]){
@@ -2313,15 +2582,15 @@ const D=(()=>{
  // It gets numbered notes and answers with those numbers, so every quote on screen stays the customer's own text.
  const tones={problem:'ask',working:'ok',unclear:'clue'};
  const placed=txt=>routes.filter(r=>r.facts.some(f=>f.txt===txt));
- const toRead=()=>told.filter(x=>placed(x.txt).length||!reports.some(y=>y.txt===x.txt));
+ const toRead=()=>told.filter(x=>placed(x.txt).length||(x.from||!intros.has(x.txt))&&!reports.some(y=>y.txt===x.txt));
  // What you said about the company and its people. The example roles alone say nothing about a customer, so they stay out.
- function aboutCompany(){
-  const t=company().team||{},set=t.size||Object.keys(t.roles||{}).length,known=Object.values(people).filter(p=>set||p.name);
+ function aboutCompany(see=p=>p){
+  const t=company().team||{},set=t.size||Object.keys(t.roles||{}).length,known=Object.values(people).map(see).filter(p=>set||p.name);
   return [...(SIZES[t.size]?['Size. '+SIZES[t.size].name]:[]),...(INDUSTRIES[t.industry]?['Industry. '+INDUSTRIES[t.industry].name]:[]),...(known.length?[(set?'Likely roles, not all confirmed. ':'People. ')+known.map(called).join('; ')]:[])]
  }
- // A short fingerprint of the notes and decisions, to tell when a reading is out of date.
+ // A short fingerprint of the notes and decisions, to tell when a reading is out of date. Names read from the notes add nothing to it.
  function readKey(){
-  const s=JSON.stringify([told.map(x=>x.source+' '+x.txt).sort(),Object.entries(company().answers).filter(([,x])=>x.state).map(([k,x])=>k+' '+x.state).sort(),...aboutCompany()]);
+  const s=JSON.stringify([told.map(x=>x.source+' '+x.txt).sort(),Object.entries(company().answers).filter(([,x])=>x.state).map(([k,x])=>k+' '+x.state).sort(),...aboutCompany(p=>({title:p.usual||p.title,name:(company().team?.names?.[p.id]||'').trim()}))]);
   let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;
   return s.length+'.'+h
  }
@@ -2371,7 +2640,7 @@ const D=(()=>{
   const a=company(),x=a.reading;
   return !x?[]:x.notes.flatMap(([txt,about,v])=>{
    const note=told.find(y=>y.txt===txt),at=placed(txt),answered=at.filter(r=>r.memo.state||saidIn(r.memo));
-   if(!note||x.kept.includes(txt)||Object.hasOwn(a.assign,txt)&&a.assign[txt].by!=='claude'||answered.some(r=>!topics[r.key]))return [];
+   if(!note||intros.has(txt)&&!Object.hasOwn(a.assign,txt)||x.kept.includes(txt)||Object.hasOwn(a.assign,txt)&&a.assign[txt].by!=='claude'||answered.some(r=>!topics[r.key]))return [];
    // A funnel answer already sits with its topic. It opens another one only when it names a problem there.
    if(note.layer&&!at.length&&v!=='ask')return [];
    // A lead already shows the answer recorded on it. Repeat a sentence there only when it could change what the lead says.
@@ -2499,7 +2768,7 @@ const D=(()=>{
   }catch{}
   nodes=spec.map((s,i)=>{
    let n=document.createElement('button');
-   const r=s.r,status=s.st,info=labels[status]||(r?(s.j===0?'From':'Then check'):parents[s.person]?s.p.team:s.person==='ceo'?'Executive':'Independent');
+   const r=s.r,status=s.st,info=labels[status]||(r?(s.j===0?'From':'Then check'):parents[s.person]||s.person.startsWith('named:')?s.p.team:s.person==='ceo'?'Executive':'Independent');
    let title=small?s.p.compact:s.p.title;
    const kids=Object.values(parents).filter(k=>k===s.person).length;
    let task=r?(s.j===r.main?r.name:r.source?'Check with':r.at[s.j].map(k=>r.topic.work[k]).join(' · ')):kids+' direct report'+(kids===1?'':'s');
@@ -2507,7 +2776,11 @@ const D=(()=>{
    if(!r&&status)task=(status==='context'?reachedBy(s.person):mainFor(s.person)).name;
    if(!r&&s.person==='cpa'&&!parents.cpa)task='Outside adviser';
    if(r?.state==='unknown'){title='Who owns it?';task='Assign handoff'}
-   if(!r&&s.p.name)task=s.p.name+(small?'':' · '+task);
+   // A name joins the line under the title when there is room for both.
+   if(s.p.name&&r?.state!=='unknown'){
+    const both=s.p.name+' · '+task,lines=(t,size)=>Math.ceil(t.length*size/(W-31));
+    if(!small&&lines(both,7.4)<3)task=both;else if(!r)task=s.p.name
+   }
    n.className='node dnode '+(isAll()?'drow ':small?'dsmall ':'')+(status||'plain');n.dataset.step=i;
    n.style.cssText+=';width:'+W+'px;height:'+H+'px';
    n.innerHTML='<span class="badge">'+esc(info)+grip+'</span><b>'+esc(title)+'</b><small>'+esc(task)+'</small>';
@@ -2517,6 +2790,8 @@ const D=(()=>{
    n.onkeydown=e=>{const delta={ArrowUp:[0,-12],ArrowDown:[0,12],ArrowLeft:[-12,0],ArrowRight:[12,0]}[e.key];
    if(delta){e.preventDefault();positions[i].x+=delta[0];positions[i].y+=delta[1];move(i);drawLines();saveLayout();reveal(i)}};return n
   });
+  // Four lines of text need the space around them.
+  nodes.filter(n=>{const end=n.lastChild;return end.offsetTop+end.offsetHeight>n.clientHeight-6}).forEach(n=>n.classList.add('full'));
   nodes.forEach((n,i)=>move(i));drawLines();fit(false);
   // On a phone the full chart fills the width and scrolls down.
   if(isAll()&&small){const wide=Math.max(...positions.map(p=>p.x))+W;zoom=Math.min(1,(scene.clientWidth-24)/(wide+9));origin={x:(scene.clientWidth-wide*zoom)/2,y:14};view()}
@@ -2593,15 +2868,17 @@ const D=(()=>{
  function rolePanel(s){
   const r=s.p,id=s.person,kids=Object.keys(people).filter(k=>parents[k]===id);
   const mentioned=reports.some(item=>item.who===id&&parents[id]===item.boss);
-  const reason=Object.hasOwn(company().org,id)?'Your reporting line':mentioned?'From your notes':r.custom?'Custom role':'Example reporting line';
+  const loose=id.startsWith('named:')&&!r.custom&&!parents[id];
+  const reason=Object.hasOwn(company().org,id)?'Your reporting line':mentioned?'From your notes':r.custom?'Custom role':loose?'Reporting line not known yet':'Example reporting line';
   let h=line('<span class="caption">'+esc(r.team)+'</span>',tag(s.st))+'<h2>'+esc(r.title)+'</h2>'+(r.name?'<p><b>'+esc(r.name)+'</b></p>':'')+'<p>'+esc(r.job)+'</p>';
   const covers=Object.keys(everyone).filter(k=>!people[k]&&k!==id&&Object.hasOwn(roles,k)&&seat(k)===id);
   if(covers.length)h+='<p class="notice">Also does the work of the '+esc(covers.map(k=>everyone[k].title).join(', '))+'. '+(covers.every(k=>company().team?.cover?.[k])?'You chose this.':'Check that with the customer.')+'</p>';
-  h+='<div class="lineage"><small>'+reason+'</small><div>'+(parents[id]?'Reports to '+esc(get(parents[id]).title):id==='ceo'?'Top of this example':id==='cpa'?'Outside adviser':'Independent role')+'</div></div>';
+  h+='<div class="lineage"><small>'+reason+'</small><div>'+(parents[id]?'Reports to '+esc(get(parents[id]).title):id==='ceo'?'Top of this example':id==='cpa'?'Outside adviser':loose?'Ask who they report to':'Independent role')+'</div></div>';
   h+='<div class="dactions">'+button('focusPerson','Show team','primary')+button('changeRole','Edit role')+'</div>';
   let related=byRole(id);
   if(related.length)h+='<h3>Topics that involve them</h3><div class="dlist">'+related.map(r=>'<button data-route="'+routes.indexOf(r)+'">'+esc(r.name)+tag(r.state)+'</button>').join('')+'</div>';
   if(warnings.length)h+='<p class="notice">'+esc(warnings.join(' '))+'</p>';if(!routes.length)h+='<p>Add notes to see which roles you may want to speak with.</p>'+button('returnFacts','Add notes','primary');
+  if(r.said)h+=section('In your notes ('+r.said.length+')',r.said.map(txt=>factBlock({source:told.find(x=>x.txt===txt)?.source,txt:txt.replace('\n',', ').replace(/^[-–—] /,'')})).join(''));
   h+=section('What matters to this role?','<p>'+esc(r.care)+'</p>',true)+section('What do they need from others?','<p>'+esc(r.limit)+'</p>');
   if(kids.length)h+=section('Direct reports ('+kids.length+')','<div class="dlist">'+kids.map(k=>'<button data-kid="'+esc(k)+'">'+esc(get(k).title)+'</button>').join('')+'</div>');
   if(profiles[id])h+=button('customerRole','Practice a separate case');
@@ -2767,8 +3044,9 @@ const D=(()=>{
    if(id&&!safeParent(k,parent))return error('That reporting line would make a loop. Choose a different manager.');
    const away=!id&&Object.values(everyone).find(y=>!people[y.id]&&normalized(y.title)===normalized(title));
    if(away)return error('That role is in the list under Edit team. Tick it there to put it on the map.');
-   setTeam(a,{names:{...a.team?.names,[k]:$('dName').value.trim()}});
-   const {name,aliases,...rest}=p;
+   const called=$('dName').value.trim();
+   setTeam(a,{names:{...a.team?.names,[k]:called===(p.noted||'')?'':called||' '}});
+   const {name,names,noted,said,usual,aliases,...rest}=p;
    a.extra[k]={...rest,aliases:(a.extra[k]||roles[k]||p).aliases||'',id:k,title,compact:title===p.title?p.compact:title.length>16?title.slice(0,15)+'…':title,team:$('dTeam').value||'Team',parent,job:$('dJob').value||'Ask what this person handles.',care:$('dCare').value||'Ask how success is measured.',limit:$('dLimit').value||'Ask who else has the details.',custom:true};
    a.org[k]=parent;commit(()=>jump(k))
   });
@@ -3565,51 +3843,68 @@ const D=(()=>{
      let line=part.trim();if(line.length>1200)continue;
      let v=normalized(line);if(seen.has(v))continue;seen.add(v);
      const hits=topicsIn(line);
-     const maybe=conditional.test(line);
+     const maybe=conditional.test(line),people=sentences(line).some(x=>whoIsWho(x).people.length);
      const noise=/^(?:item \d|table of contents|page \d)|\b(?:auditor.s report|notes to consolidated|unaudited|form 10.k|financial statements and supplementary)\b/i.test(line);
      let weight=(hits.length?3:0)+(status(v)==='ask'?4:0)+(/\b(?:we |our |the company )/.test(v)?2:0)+(/\b(?:increased|decreased|due to|because|primarily|as a result|adopted|implemented|experienced|incurred)\b/.test(v)?4:0)+(/\d/.test(v)?1:0)+(hits.some(k=>!['strategy','cash','review','close'].includes(k))?1:0)-(maybe?4:0)-(noise?6:0)-(line.length<35?1:0);
      const source=name+(pages.length>1||/\.pdf$/i.test(name)?' · p. '+(i+1):'')+' · passage '+n;
-     all.push({txt:line,source,maybe,hits,weight,rank:all.length})
+     all.push({txt:line,source,maybe,hits,people,weight,rank:all.length})
     }
    }
   }
   let ranked=all.filter(x=>x.hits.length).sort((a,b)=>b.weight-a.weight||a.rank-b.rank),leads=[];
   for(const x of ranked){if(x.weight<2||!x.hits.some(k=>!tagged.has(k)))continue;leads.push(x);x.hits.forEach(k=>tagged.add(k))}
-  const picks=[...new Set([...leads,...ranked])];
+  // Who is who comes first, so the names reach the org chart.
+  const picks=[...new Set([...all.filter(x=>x.people).slice(0,2),...leads,...ranked,...all.filter(x=>x.people)])];
   return {all,picks,blanks}
  }
  // Company size, industry and who is on the team. Everything here is optional and can be changed later.
  function teamSetup(draft,create,open){
   const t={size:'',industry:'',...structuredClone(draft.team||{})},extra=structuredClone(draft.extra||{});
   for(const k of ['roles','names','cover'])t[k]||={};
-  const known=create?{}:fromNotes,all=()=>({...roles,...(create?{}:Object.fromEntries(Object.entries(everyone).filter(([k])=>k.startsWith('named:')))),...extra});
+  // People the notes name, read again as you type. Only a name you change here is stored.
+  let found={};
+  const known=create?{}:fromNotes,all=()=>({...roles,...(create?{}:Object.fromEntries(Object.entries(everyone).filter(([k,p])=>k.startsWith('named:')&&!p.said))),...Object.fromEntries(Object.entries(found).filter(([k])=>k.startsWith('named:')).map(([k,p])=>[k,newRole(k,p.title)])),...extra});
   let touched=!create||!!t.size;
-  const usual=()=>{const u=usualRoles(t,all());for(const k in known)u.add(k);return u};
+  const usual=()=>{const u=usualRoles(t,all());for(const k in {...known,...found})u.add(k);return u};
   const on=(id,u=usual())=>t.roles[id]??u.has(id);
-  const title=id=>!extra[id]&&usualTitle(t,id)||all()[id].title;
+  const title=id=>!extra[id]&&(found[id]?.as||usualTitle(t,id))||all()[id].title,noted=id=>found[id]?.name||'';
   const choose=(label,id,set,now)=>'<div>'+dropdown(label,id,tselect('','Not sure yet',now)+Object.entries(set).map(([k,v])=>tselect(k,v.name,now)).join(''))+'</div>';
   const html='<div class="tpair">'+choose('Company size','coSize',SIZES,t.size)+choose('Industry','coTrade',INDUSTRIES,t.industry)+'</div><p class="small" id="sizeNote" hidden></p>'+
-   '<details id="teamBox"'+(open?' open':'')+'><summary><span>Who is on the team? <small id="teamCount"></small></span></summary><p class="small">Untick anyone they don’t have and choose who does that work instead. Add names where you know them. A job title in your notes puts that person on the map, unless you untick it here.</p><div id="teamRows"></div>'+
+   '<details id="teamBox"'+(open?' open':'')+'><summary><span>Who is on the team? <small id="teamCount"></small></span></summary><p class="small">Untick anyone they don’t have and choose who does that work instead. Names and job titles in your notes are filled in for you. Change any that are wrong.</p><div id="teamRows"></div>'+
    '<div class="trow tnew"><input id="addTitle" maxlength="90" aria-label="Job title to add" placeholder="Another job title"><div class="scope"><select id="addBoss" aria-label="Reports to"></select></div>'+button('addPerson','Add')+'</div></details>';
+  // Names found in the notes show right under them. Choose one to change it.
+  function who(){
+   const list=Object.keys(found).filter(id=>on(id)&&(t.names[id]??noted(id)).trim()),box=$('whoFound');box.hidden=!list.length;
+   box.innerHTML='<small>People in your notes</small>'+list.map(id=>'<button data-who="'+esc(id)+'"><b>'+esc((t.names[id]??noted(id)).trim())+'</b> '+esc(title(id))+'</button>').join('');
+   box.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{$('teamBox').open=true;const x=[...$('teamRows').querySelectorAll('[data-name]')].find(y=>y.dataset.name===b.dataset.who);x.scrollIntoView({block:'center'});x.focus({preventScroll:true})})
+  }
   function draw(keep){
+   who();
    const people=all(),u=usual(),here=Object.keys(people).filter(id=>on(id,u)),names=ids=>ids.map(id=>[id,title(id)]).sort((a,b)=>a[1].localeCompare(b[1]));
    $('teamCount').textContent=here.length+' of '+Object.keys(people).length+' roles';
    const auto=id=>[...list(standIns[id]),people[id].parent,'ceo','vp','am',...here].find(k=>k&&k!==id&&here.includes(k));
    $('teamRows').innerHTML=Object.keys(people).map(id=>{
     const yes=here.includes(id),k=esc(id);
-    return '<div class="trow'+(yes?'':' off')+'"><label><input type="checkbox" data-on="'+k+'"'+(yes?' checked':'')+'><span>'+esc(title(id))+'<small>'+esc(people[id].team)+'</small></span></label>'+
-     (yes?'<input data-name="'+k+'" maxlength="90" aria-label="Name of the '+esc(title(id))+'" placeholder="Name, if known" value="'+esc(t.names[id]||'')+'">':
+    return '<div class="trow'+(yes?'':' off')+'"><label><input type="checkbox" data-on="'+k+'"'+(yes?' checked':'')+'><span>'+esc(title(id))+'<small>'+esc(people[id].team)+(noted(id)&&people[id].team!=='From your notes'?' · In your notes':'')+'</small></span></label>'+
+     (yes?'<input data-name="'+k+'" maxlength="90" aria-label="Name of the '+esc(title(id))+'" placeholder="Name, if known" value="'+esc((t.names[id]??noted(id)).trim())+'">':
      '<div class="scope"><select data-cover="'+k+'" aria-label="Who does the '+esc(title(id))+' work">'+tselect('',auto(id)?'Likely '+title(auto(id)):'Nobody yet',t.cover[id]||'')+names(here).map(([x,n])=>tselect(x,n,t.cover[id])).join('')+'</select></div>')+'</div>'
    }).join('');
    const boss=$('addBoss').value;$('addBoss').innerHTML=tselect('','Reports to nobody',boss)+names(here).map(([x,n])=>tselect(x,'Reports to '+n,boss||(here.includes('ceo')?'ceo':''))).join('');
    const rows=$('teamRows');
    rows.querySelectorAll('[data-on]').forEach(b=>b.onchange=()=>{const id=b.dataset.on;if(b.checked===usual().has(id))delete t.roles[id];else t.roles[id]=b.checked;draw(id)});
-   rows.querySelectorAll('[data-name]').forEach(b=>b.oninput=()=>{t.names[b.dataset.name]=b.value.trim()});
+   rows.querySelectorAll('[data-name]').forEach(b=>b.oninput=()=>{const id=b.dataset.name,v=b.value.trim();if(v===noted(id))delete t.names[id];else t.names[id]=v||' ';who()});
    rows.querySelectorAll('[data-cover]').forEach(b=>b.onchange=()=>{t.cover[b.dataset.cover]=b.value});
    if(keep)[...rows.querySelectorAll('[data-on]')].find(b=>b.dataset.on===keep)?.focus({preventScroll:true})
   }
+  function meet(texts,firm){
+   const own=Object.keys({...roles,...extra}).map(id=>[id,extra[id]?.title||usualTitle(t,id)]).filter(x=>x[1]),before=JSON.stringify(found);
+   found=roster(texts.flatMap(x=>x.split(/[\n;]+/)),own,normalized(firm),texts[0]).team;
+   if(JSON.stringify(found)===before)return;
+   draw()
+  }
   // A headcount in the notes suggests a size. It never replaces one you picked.
-  function suggest(texts){
+  function suggest(texts,firm){
+   meet(texts,firm);
    const n=texts.map(headcount).find(Boolean),size=sizeFor(n),note=$('sizeNote');
    if(!touched&&size!==t.size){t.size=size;$('coSize').value=size;draw()}
    note.hidden=!n||touched&&t.size===size;
@@ -3637,8 +3932,8 @@ const D=(()=>{
    '<p class="small">Use facts you can share on this device. This rules based map reads files in your browser. Saved notes stay here. No file is sent to GitHub.'+(askClaude?' Claude reads them only when you choose Ask Claude.':'')+'</p>'+
    (!create&&current.sample?'<div class="notice">You’re editing an example. '+button('newInstead','Add your own customer','link')+'</div>':'')+
    field('Company','coName',draft.name,0,'Company or practice name')+
-   field('What do you know?','coBody',draft.body,7,'One fact per line. For example, Accounting matches statements by hand. Procurement reports to the CFO.')+
-   '<div class="dactions">'+button('toPassages','Review pasted text')+button('openUpload','Import file')+'</div>'+
+   field('What do you know?','coBody',draft.body,7,'One fact per line. For example, Dana Lee is VP of Finance. Accounting matches statements by hand. Procurement reports to the CFO.')+
+   '<div class="dactions">'+button('toPassages','Review pasted text')+button('openUpload','Import file')+'</div><div id="whoFound" hidden></div>'+
    '<div id="uploader" '+(importOpen?'':'hidden')+'><label for="localDoc">A 10 K, report or meeting notes</label><input type="file" id="localDoc" accept=".pdf,.html,.htm,.txt,.md,.markdown,.srt,.csv,.tsv,.xhtml,application/pdf,text/html,text/plain"><p class="small">PDF with selectable text, HTML, Markdown, CSV or plain text. Scanned pages need text recognition first.</p></div>'+
    '<p id="readProgress" role="status"></p><div id="docReview" hidden><label for="searchDoc">Find any passage in this file</label><input type="search" id="searchDoc" placeholder="Try inventory, commitments or invoice"><div id="choices"></div><div class="dactions">'+button('moreDoc','Show more')+button('topDoc','Select first 5 matches')+'</div></div><div id="attached"></div>'+
    setup.html+
@@ -3651,7 +3946,7 @@ const D=(()=>{
    if(form?.[0]==='facts')form.splice(2,2,sources,setup.now);
    $('attached').innerHTML=sources.length?section('Selected evidence ('+sources.length+')',sources.map((s,i)=>factBlock(s)+button('removeEx'+i,'Remove excerpt','link')).join('')):'';
    sources.forEach((s,i)=>bind('removeEx'+i,()=>{sources.splice(i,1);attached();if(doc)drawReview()}));
-   setup.suggest([$('coBody').value,...sources.map(x=>x.txt)]);
+   setup.suggest([$('coBody').value,...sources.map(x=>x.txt)],$('coName').value);
    $('applyFacts').textContent='Build my map'+(sources.length?' ('+sources.length+')':'')
   }
   function matches(){
@@ -3661,7 +3956,7 @@ const D=(()=>{
   const copySource=x=>({source:x.source,txt:x.txt,maybe:x.maybe});
   function drawReview(){
    let list=matches(),subset=list.slice(0,more);
-   $('choices').innerHTML='<p class="small">'+list.length+' passages. Select the excerpts to use. Possible risks stay labeled.</p>'+subset.map((x,i)=>'<label class="excerpt"><input type="checkbox" data-ex="'+i+'" '+(sources.some(t=>t.txt===x.txt)?'checked':'')+'><span><b>'+esc(x.source)+'</b><small>'+esc((x.maybe?'Possible risk · ':'')+x.hits.slice(0,3).map(k=>topics[k].name).join(' · '))+'</small>'+esc(x.txt)+'</span></label>').join('');
+   $('choices').innerHTML='<p class="small">'+list.length+' passages. Select the excerpts to use. Possible risks stay labeled.</p>'+subset.map((x,i)=>'<label class="excerpt"><input type="checkbox" data-ex="'+i+'" '+(sources.some(t=>t.txt===x.txt)?'checked':'')+'><span><b>'+esc(x.source)+'</b><small>'+esc((x.maybe?'Possible risk · ':'')+[...(x.people?['Names people']:[]),...x.hits.slice(0,3).map(k=>topics[k].name)].join(' · '))+'</small>'+esc(x.txt)+'</span></label>').join('');
    $('moreDoc').hidden=more>=list.length;$('topDoc').disabled=!list.length;
    $('choices').querySelectorAll('[data-ex]').forEach(b=>b.onchange=()=>{
     const x=subset[+b.dataset.ex];sources=sources.filter(v=>v.txt!==x.txt);
@@ -3681,7 +3976,7 @@ const D=(()=>{
    if(tx&&review([tx],'Pasted text')){$('coBody').value='';$('readProgress').scrollIntoView({block:'nearest'})}
    else progress('Paste the text into the facts box first.')
   }
-  setup.wire();$('coBody').oninput=()=>setup.suggest([$('coBody').value,...sources.map(x=>x.txt)]);
+  setup.wire();$('coBody').oninput=$('coName').oninput=()=>setup.suggest([$('coBody').value,...sources.map(x=>x.txt)],$('coName').value);
   bind('toPassages',pasted);
   $('searchDoc').oninput=()=>{more=8;drawReview()};
   bind('moreDoc',()=>{more+=10;drawReview()});
