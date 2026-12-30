@@ -2077,6 +2077,13 @@ const D=(()=>{
   return !!a&&Math.abs(a[0]-a[1])>a[1]/10
  }
  const missed=new RegExp("\\b(?:can't|cannot|couldn't|could not|unable|struggl\\w*|hard|difficult|rarely|hardly|seldom|fail\\w*)\\b[^,]{0,50}\\b"+reach+"|\\b(?:not|never|\\w+n't|wants?|needs?|wish|trying|(?:'d|would) like|hop(?:e|es|ing))\\b(?:(?! and )[^,]){0,40}\\b"+reach);
+ // "We never had a late one" is not about a late one. Looks back to the start of the clause for a word that takes it away.
+ const denies=/\b(?:no|not|never|nothing|nobody|none|neither|nor|without|cannot|hardly|rarely|seldom|\w+n't)\b/,notDenial=/\b(?:not (?:every\w*|all|always|only|just|sure|yet|un\w+|rare)|without (?:fail|exception)|no (?:idea|doubt|wonder|way|process|owner|system|rules?|polic\w+|alerts?|reminders?|plan|time|tools?|visibility)|(?:not|never|nobody|no one|none|cannot|\w+n't) (?:\w+ly |been |able to |(?:of )?(?:us|them) )*(?:able|stop\w*|avoid\w*|tell\w*|told|see(?!n)\w*|know\w*|knew|find\w*|get\w*|got|say\w*|said|help\w*|own\w*|fix\w*|solv\w*|resolv\w*|catch\w*|caught|handl\w*|track\w*|send\w*|sent|submit\w*|check\w*|follow\w*|prevent\w*|chas\w*|look\w*|approv\w*|record\w*|answer\w*|done|finish\w*|recover\w*|manag\w*|clear\w*|match\w*))\b/g;
+ const hitch=/\b(?:late|later|overdue|past due|slip\w*|wait\w*|stuck|sits?|slow|twice|again|duplicat\w*|re-?enter\w*|retyp\w*|rekey\w*|chas\w*|remind\w*|ask\w*|missing|manual\w*|by hand|spreadsheets?|wrong|short|errors?|mistakes?|mismatch\w*|differ\w*|surpris\w*|overtime|weekends?|after|delay\w*|missed|moved?)\b/;
+ function denied(n,m){
+  const clause=n.slice(0,m.index).split(/[,;.:!?]|\b(?:and|but|so|because|until|unless|except|why|how|which|whether|if|when|then|while|since)\b/).pop().replace(notDenial,' '),at=clause.search(denies);
+  return at<0||clause.slice(at).trim().split(/\s+/).length>9?'':clause.slice(at)+n.slice(m.index).split(/[,;.!?]|\b(?:but|so|because)\b/)[0]
+ }
  function status(v){
   v=v.replace(/\b(?:fewer|less) manual\b/g,'fewer');
   if(/\b(?:no|without|never had|not aware of any) (?:a |any )?(?:material weaknesses?|control deficiencies|significant deficiencies)|\b(?:do not|don't|doesn't|does not) (?:have to|need to) (?:manually |chase|wait|rekey)|\b(?:no longer|never) (?:has to |need to )?(?:spend|struggle|chase|waiting|missing|manually)/.test(v))return 'ok';
@@ -2089,6 +2096,9 @@ const D=(()=>{
   // "Fine until month end" is a problem at month end.
   if(fine)return /\b(?:until|unless|except)\b/.test(v)?'ask':'ok';
   const mismatch=v.match(/(?:billed|ordered|invoiced|charged|received|counted)\s+(?:for |us for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b.*?(?:billed|ordered|charged|invoiced|received|counted|arrived|got|delivered)\s+(?:only |for |us for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/);
+  // A problem they say does not happen is good news, as long as nothing else in the sentence is wrong.
+  const hit=v.match(issue),not=hit&&denied(v,hit);
+  if(not&&hitch.test(not)&&!/\bwithout (?:fail|exception)\b/.test(v)){const left=v.replace(not,' ');if(![issue,hurts,soured,target,letDown].some(x=>x.test(left)))return 'ok'}
   return issue.test(v)||hurts.test(v)||soured.test(v)||target.test(v)||oldWay.test(v)||letDown.test(v)||mismatch&&mismatch[1]!==mismatch[2]||/\b(?:not|never) (?:on time|resolved|working|smooth)|(?:can'?t|don'?t) (?:get|track)|(?:bill|invoice).*does not match/.test(v)?'ask':'clue'
  }
  // "The CFO says it takes ten days" is one person's view. Who holds it decides whether a later note settles the question.
@@ -2293,7 +2303,7 @@ const D=(()=>{
  // A step names who can answer (do is whoever does the work, lead is whoever runs finance), why it is worth asking, and up to four answers with the words that give each away.
  // An answer leads to another step, to >another topic, or to dig, where the layers take over. No first question assumes that something is wrong.
  const step=(who,q,why,to,more={})=>({who,q,why,to,layer:'cause',...more});
- const eased=/\b(?:automatic\w*|on (?:its|their) own|by itself|no (?:manual|extra) work|right away|same day)\b/,byHand=/\b(?:by hand|manual\w*|spreadsheets?|line by line|csvs?|export\w*|download\w*)\b/,again=/\b(?:twice|re-?enter\w*|retyp\w*|rekey\w*|same (?:data|information|details|thing|numbers?|work)|double entry|(?:enter|type|key)\w* .{0,30}\bagain|duplicat\w*|repeat\w*)\b/,mustDo=/\b(?:requir\w*|polic(?:y|ies)|a control|controls|auditors?|mandatory|compliance|(?:has|have) to be (?:reviewed|checked|approved))\b/,rarely=/\b(?:rare(?:ly)?|hardly|seldom|almost (?:never|none)|one or two|a few|most (?:were|are) (?:fine|right|ok))\b/,nothingAt=/^(?:(?:honestly|well|really|hmm),? )*(?:no|none|nothing|nobody|not really)\b/;
+ const eased=/\b(?:automatic\w*|on (?:its|their) own|by itself|no (?:manual|extra) work|right away|same day)\b/,byHand=/\b(?:by hand|manual\w*|spreadsheets?|line by line|csvs?|export\w*|download\w*)\b/,again=/\b(?:twice|re-?enter\w*|retyp\w*|rekey\w*|same (?:data|information|details|thing|numbers?|work)|double entry|(?:enter|type|key)\w* .{0,30}\bagain|duplicat\w*|repeat\w*)\b/,mustDo=/\b(?:requir\w*|polic(?:y|ies)|a control|controls|auditors?|mandatory|compliance|(?:has|have) to be (?:reviewed|checked|approved))\b/,rarely=/\b(?:rare(?:ly)?|hardly|seldom|almost (?:never|none)|one or two|a few|most (?:were|are) (?:fine|right|ok))\b/,nothingAt=/^(?:(?:honestly|well|really|hmm|just),? )*(?:no|none|nope|nothing|nobody|not (?:really|much|a lot)|(?:very |only a )?little|hardly any\w*)\b/;
  // Steps that several topics share.
  const shared={
   check:step('do','What did your check catch the last time, if anything?','A second check might catch a real mistake. Removing it could make the process worse.',[['Caught an error',/\b(?:caught|errors?|mistakes?|mismatch\w*|short|wrong (?:price|amount|quantity|count))\b/,'errors'],['Required control',mustDo,'control'],['Repeated work',again,'twice'],['Recorded late',/\b(?:days?|weeks?) later|recorded late|not (?:in|entered|recorded) yet\b/,'gap']]),
@@ -2310,9 +2320,9 @@ const D=(()=>{
   works:step('lead','What would you rather spend our time on?','This works for them. Leave it alone unless something new comes up.',[['One thing still bothers them',null,'dig']],{stop:'Leave this alone'}),
   none:step('lead','Would the team want that time back, or does something else matter more?','No decision changed. Only the time is left to talk about, and only if they care about it.',[['They want the time back',null,'dig']],{stop:'No effect on a decision'}),
   // One person says it works. Whoever leads finance may still need something from it, so hear that before you leave it alone.
-  both:step('lead','What do you need that you don’t get today, if anything?','It works for the person who does it. Check that it also works for Finance before you leave it alone.',[['Nothing',nothingAt,'works'],['One tool instead of two',/\b(?:one|single|fewer|less) (?:tool|system|place|platform)s?\b|\bconsolidat\w*/,'merge'],['To see spending sooner',/\b(?:sooner|earlier|real time|visib\w*|see)\b/,'earlier'],['A picture of what we use',/\b(?:usage|overview|picture|up to speed|recap)\b/,'account']],{again:'What do you have to ask someone for today, if anything?'}),
-  merge:step('am','If this moved into one tool, what would have to stay the same?','The person who does the work knows what a change could break.',[['They’d rather not move it',/\b(?:rather not|not worth|no reason|why would|do not want|don't want|leave it)\b/,'two'],['They named something',/\b(?:approv\w*|check\w*|histor\w*|records?|vendors?|payments?|sync\w*|rules?|nothing)\b/,'compare']],{again:'What would you miss if it went away?'}),
-  two:step('lead','What does keeping both cost you, if anything?','If two tools cost little, keeping both can be right.',[['Not much',/^(?:no|none|nothing|not (?:much|really))\b/,'works'],['Money or time',/\$|\b(?:fees?|costs?|money|hours?|time|twice|licen[cs]es?)\b/,'compare']]),
+  both:step('lead','What do you need that you don’t get today, if anything?','It works for the person who does it. Check that it also works for Finance before you leave it alone.',[['Nothing',nothingAt,'works'],['One tool instead of two',/\b(?:one|single|fewer|less) (?:tool|system|place|platform|login|app|vendor)s?\b|\bconsolidat\w*/,'merge'],['To see spending sooner',/\b(?:sooner|earlier|real time|visib\w*|see)\b/,'earlier'],['A picture of what we use',/\b(?:usage|overview|picture|up to speed|recap)\b/,'account']],{again:'What do you have to ask someone for today, if anything?'}),
+  merge:step('am','If this moved into one tool, what would have to stay the same?','The person who does the work knows what a change could break.',[['They’d rather not move it',/\b(?:rather not|not worth|no reason|why would|do not want|don't want|leave it|prefer(?: to keep)?|like it|happy with|keep (?!the|our|all|each|an?\b)\w+)\b/,'two'],['They named something',/\b(?:approv\w*|check\w*|histor\w*|records?|vendors?|payments?|sync\w*|rules?|nothing)\b/,'compare']],{again:'What would you miss if it went away?'}),
+  two:step('lead','What does keeping both cost you, if anything?','If two tools cost little, keeping both can be right.',[['Not much',nothingAt,'works'],['Money or time',/\$|\b(?:fees?|costs?|money|hours?|time|twice|licen[cs]es?)\b/,'compare']]),
   compare:step('lead','Would it help to follow one real example through both and compare?','One example settles it without anyone defending a tool.',[['There is a problem to look at first',null,'dig']],{stop:'Offer to compare one example',offer:true}),
   account:step('lead','Would a short review of what you use today help?','They need a clear picture first. An account review gives them that without a purchase.',[['There is a problem to look at',null,'dig']],{stop:'Offer an account review',offer:true})
  };
@@ -2403,11 +2413,11 @@ const D=(()=>{
  const trailOf=r=>r.source||!Object.hasOwn(trails,r.topic.id)?trails.other:trails[r.topic.id];
  const stepAt=(r,at)=>Object.hasOwn(trailOf(r),at)?trailOf(r)[at]:Object.hasOwn(shared,at)?shared[at]:null;
  // What a tap in a live call chose, or words typed during it. "Start over" drops everything before it.
- const tapsIn=(call,key)=>call.moves.filter(m=>m.key===key&&['pick','words','again'].includes(m.do)).map(m=>({at:call.at+(+m.t||0)*1000,again:m.do==='again',step:m.do==='pick'?m.step||'':undefined,to:m.to,on:typeof m.on==='string'?m.on:'',txt:m.txt||'',source:'Live call'}));
+ const tapsIn=(call,key)=>call.moves.filter(m=>m.key===key&&['pick','words','again'].includes(m.do)&&!m.as).map(m=>({at:call.at+(+m.t||0)*1000,again:m.do==='again',step:m.do==='pick'?m.step||'':undefined,to:m.to,other:m.other===true,on:typeof m.on==='string'?m.on:'',txt:m.txt||'',source:'Live call'}));
  const sinceAgain=list=>list.slice(list.map(x=>x.again).lastIndexOf(true)+1),tapsOf=key=>sinceAgain(liveCalls().flatMap(c=>tapsIn(c,key)));
  // Everything known about a topic, newest first. A guess of yours or a possible risk decides nothing.
  function cluesFor(r,taps){
-  const seen=new Set(),list=[],add=(txt,at,source,on='')=>{const n=normalized(txt);if(n&&!seen.has(n)){seen.add(n);list.push({txt,n,at,source,on})}};
+  const seen=new Set(),list=[],add=(txt,at,source,on='')=>{const n=normalized(txt),id=on+' '+n;if(n&&!seen.has(id)){seen.add(id);list.push({txt,n,at,source,on})}};
   // The note on screen counts as the newest one, so the question fits what is shown above it.
   const shown=signal(r),notes=r.facts.filter(f=>!f.maybe&&!f.from);
   for(const f of [...notes.filter(f=>f!==shown),...notes.filter(f=>f===shown)])add(f.txt,0,f.source);
@@ -2417,14 +2427,20 @@ const D=(()=>{
   return list.map((x,i)=>({...x,i})).sort((a,b)=>b.at-a.at||b.i-a.i)
  }
  const noEffect=/\b(?:nothing (?:changed|waited|happened|moved)|no (?:real )?(?:impact|effect|difference|change)|(?:estimates?|numbers?|forecast|budget) (?:\w+ )?held(?: up)?|made no difference|(?:did not|didn't) (?:change|affect|matter|cost)(?: (?:anything|much|a thing|any|us|our))?)\b/;
- // The answer a sentence comes closest to. "No errors" is not an error.
- function closest(s,c,newest){
+ // The answer a sentence comes closest to. "No errors" is not an error, and "not automatic" is not automatic.
+ function closest(s,c,newest,first=false){
+  let clean=false;
   for(const [,rx,to] of s.to){
-   const m=rx&&c.n.match(rx);if(!m||/\b(?:no|not|never|without|\w+n't)(?: \w+)?\s*$/.test(c.n.slice(0,m.index))&&!['works','none'].includes(to))continue;
+   const m=rx&&c.n.match(rx);if(!m)continue;
+   const not=denied(c.n,m);
+   if(not&&!(['works','none'].includes(to)&&denies.test(m[0]))){if(hitch.test(not)&&!['works','none'].includes(to))clean=true;continue}
    // A note says where to start. It never closes a topic or stands in for the answer to a second question.
    if(c.at||(stepLike(to)&&!shared[to]?.stop))return to
   }
-  return !c.at||!newest||s.stop?'':noEffect.test(c.n)?'none':status(c.n)==='ok'?'works':''
+  if(!c.at||!newest||s.stop)return '';
+  // Praise for one tool does not answer a question about the goal, so go on to what they want to keep.
+  const well=s.who==='lead'&&s.other||'works';
+  return first&&clean?'works':noEffect.test(c.n)?s.other&&s.who==='lead'?well:'none':status(c.n)==='ok'?well:''
  }
  const stepLike=to=>to!=='dig'&&to[0]!=='>';
  // Why they bought Ramp is in the notes, so ask how that went before anything else.
@@ -2437,7 +2453,7 @@ const D=(()=>{
    for(const c of clues){
     // Words typed under one question answer that one or a later one, never an earlier one.
     if(c.on&&!seen.includes(c.on)&&stepAt(r,c.on))continue;
-    to=c.step!==undefined?c.step===at&&(['dig','works',s.other].includes(c.to)||s.to.some(x=>x[2]===c.to))?c.to:'':used.has(c)||(at!=='start'||why)&&!c.at?'':closest(s,c,c===clues[0]);
+    to=c.step!==undefined?c.step===at&&(['dig','works',s.other].includes(c.to)||s.to.some(x=>x[2]===c.to))?c.to:'':used.has(c)||(at!=='start'||why)&&!c.at?'':closest(s,c,c===clues[0]||c.on===at,at==='start');
     // When a note already said it, the newer sentence is free to answer the next question.
     if(to){by=c;used.add(c.step===undefined&&clues.findLast(x=>x.step===undefined&&!used.has(x)&&(at==='start'||x.at)&&closest(s,x,false)===to)||c);break}
    }
@@ -2465,9 +2481,21 @@ const D=(()=>{
  // A later step may still need this layer, so it is only partly covered for now.
  const comesBack=(r,to,layer,seen=[])=>stepLike(to)&&!seen.includes(to)&&(stepAt(r,to).layer===layer||!stepAt(r,to).stop&&stepAt(r,to).to.some(x=>!shared[x[2]]?.stop&&comesBack(r,x[2],layer,[...seen,to])));
  const worthIt='Is this worth fixing now, and who should be part of that?';
+ // One question that joins what two people said with the goal and the date. Every part comes from the notes or from their own answers.
+ const toolNames=/\bBILL\b|\b(?:[Bb]ill\.com|NetSuite|QuickBooks|Xero|Expensify|Concur|Navan|TravelPerk|Airbase|Brex|Coupa|Stampli|Tipalti|Melio|Zip|Sage|Workday)\b/g;
+ function joinedAsk(r,by,taps){
+  const goal=routes.find(x=>x.topic.id==='strategy'),said=[...taps.filter(x=>x.txt).map(x=>x.txt),...(goal?split(saidIn(goal.memo||{})):[])].map(normalized),notes=told.filter(x=>!x.maybe&&x.source!=='Your assumption').map(x=>normalized(x.txt)),all=[...notes,...said];
+  const fewer=all.some(t=>/\bsimplif\w*|\bconsolidat\w*|\b(?:fewer|less|reduc\w*|cut\w*) (?:\w+ ){0,4}(?:tools?|systems?|software|vendors?)\b/.test(t)&&!/\b(?:not|never|no|\w+n't)\b/.test(t));
+  const plan=taps.some(x=>x.step==='ready'&&x.to==='keep'&&!x.other)||said.some(t=>/\bplan\b/.test(t)&&!/\b(?:no|not|never|\w+n't)\b/.test(t));
+  if(!fewer||!plan)return '';
+  const to=said.find(t=>/\bplan\b/.test(t)&&/\b(?:board|investors|lenders)\b/.test(t))?.match(/\b(?:board|investors|lenders)\b/)[0],date=all.map(t=>t.match(/\bboard (?:update|meeting|review|presentation)\b/)).find(Boolean)?.[0];
+  // Name a tool only when there is just one it could be.
+  const named=t=>[...new Set((t.match(toolNames)||[]).map(x=>x.toLowerCase()==='bill.com'?'Bill.com':x))],own=named(by?.txt||''),noted=r.topic.id==='strategy'?[]:named(r.facts.filter(f=>!f.maybe).map(f=>f.txt).join(' ')),tool=own.length?own:noted;
+  return 'If '+(tool.length===1?tool[0]:'that')+' stayed exactly as it is, what else would you need to simplify '+(to?'for the plan you’re taking to the '+to:date?'before the '+date:'for your plan')+'?'
+ }
  // The one place that decides what to ask next. Every screen uses it, so they always agree.
  // It returns who to ask, one question, what it rests on, what to listen for, where each answer leads and when to stop.
- function nextAsk(r,{who=[],taps=tapsOf(r.key),state=k=>layerState(r,k),brisk=false,unsure=()=>0,only=''}={}){
+ function nextAsk(r,{who=[],taps=tapsOf(r.key),state=k=>layerState(r,k),brisk=false,unsure=()=>0,only='',goal=tapsOf('strategy')}={}){
   const main=r.ids[r.main],finance=who.length?financeIn(r,who):seat(stageWho(r,'impact')),team=who.length?[...who].sort((a,b)=>partIn(r,b)-partIn(r,a)).find(id=>id!==finance&&partIn(r,id)>1)||(who.includes(main)||r.topic.id==='strategy'?finance:undefined):main;
   const best=w=>w==='do'?team:w==='lead'?finance:!who.length||who.includes(seat(w))?seat(w):team,pain=painOf(r);
   // With the person who does the work and whoever leads finance both there, "it works" needs to be true for both.
@@ -2496,7 +2524,7 @@ const D=(()=>{
   if(at.turn){const t=topics[at.turn];return give(at.teller,{stage:'turn',turn:at.turn,q:'It sounds like this is about '+t.name.toLowerCase()+'. Could we look at that for a minute?',why:'Their answer points somewhere else. Follow it, and leave this topic closed.'})}
   if(at.s?.stop)return stop(at.at);
   if(at.s&&!['got','known','none'].includes(state(at.s.layer))){
-   const n=unsure(at.at),x={stage:'ask',at:at.at,other:at.s.other||'',layer:at.s.layer,why:at.s.why,q:n?at.s.again||'Could you show me one example?':at.at==='start'&&at.s.bought&&knowsWhy(r)?at.s.bought:at.s.q,ahead:n?'':at.s.ahead,again:n>0,listen:at.s.to.map(b=>b[0]).join(', ')+'.',to:at.s.to.map(([label,,to])=>({label,to,next:lead(to==='works'&&pair&&at.at!=='both'&&at.s.who!=='lead'?'both':to),more:stepLike(to)&&comesBack(r,to,at.s.layer)}))};
+   const n=unsure(at.at),link=at.at==='both'&&!n&&(r.topic.id==='strategy'||!goal.some(x=>x.step==='both'||x.on==='both'))?joinedAsk(r,at.by,r.topic.id==='strategy'?taps:goal):'',x={stage:'ask',at:at.at,other:at.s.other||'',layer:at.s.layer,why:link?'It keeps what the team likes and asks what the goal still needs.':at.s.why,q:link?link:n?at.s.again||'Could you show me one example?':at.at==='start'&&at.s.bought&&knowsWhy(r)?at.s.bought:at.s.q,ahead:n?'':at.s.ahead,again:n>0,listen:at.s.to.map(b=>b[0]).join(', ')+'.',to:at.s.to.map(([label,,to])=>({label,to,next:lead(to==='works'&&pair&&at.at!=='both'&&at.s.who!=='lead'?'both':to),more:stepLike(to)&&comesBack(r,to,at.s.layer)}))};
    // One try at making it clearer. After that it belongs to somebody who has seen it.
    if(n===2&&at.s.who==='lead'&&doer)return {...give('lead',{...x,q:sideAsk,why:'Finance was not sure. Hear it from the person who does the work.',listen:stages[at.s.layer].listen,to:[],again:false}),who:doer};
    if(n>1)return give(at.s.who,{stage:'stuck',at:at.at,q:'Who could show us one example?',why:'Nobody here is sure. Save it for the person who does this work.'});
@@ -2536,7 +2564,7 @@ const D=(()=>{
  const saidIn=memo=>[memo.note||'',...Object.values(memo.pain||{})].filter(Boolean).join('\n');
  const HEARD='Customer answer · ';
  // Raise this number when a rule change cuts or files the same notes differently.
- const RULES=5;
+ const RULES=6;
  const decide=(r,state,note)=>({...Object.fromEntries(['pain','dig','money','rec','by'].filter(k=>r.memo?.[k]).map(k=>[k,r.memo[k]])),state,note,signature:r.now,rules:RULES,heard:Date.now()});
  const overlap=(a,b)=>a.includes(b)||b.includes(a);
  // A new note reopens a decision. A later answer reopens it only if it disagrees.
@@ -4716,17 +4744,23 @@ const D=(()=>{
   for(const m of moves){
    const own=m.key?(s.tapped[m.key]||={}):{};
    if(m.do==='topic')go(m.key);
-   if(m.do==='got'){own[m.layer]='got';heard(m.who);s.at=s.force=''}
+   // Someone else's side of a topic is worth writing down. The question for the first person stays open.
+   if(m.side&&['got','words'].includes(m.do)){if(m.do==='got')heard(m.who);s.at=s.force=''}
+   else if(m.do==='got'){own[m.layer]='got';heard(m.who);s.at=s.force=''}
    // The closest answer covers a layer and picks the next question. A layer with no effect is covered too.
    if(m.do==='pick'){if(m.layer)own[m.layer]=m.more?'part':'got';heard(m.who);s.at=s.force='';s.phase='ask'}
    if(m.do==='none'){own[m.layer]='none';heard(m.who);s.at=s.force=''}
    // Typed words show who was heard. A tap that follows does not count the same answer twice.
    if(m.do==='words'&&m.who){s.heard[m.who]||=1;if(s.run.who!==m.who)s.run={who:m.who,n:1}}
-   if(m.do==='vague'){own[m.layer]='part';const k=m.key+' '+(m.step||m.layer);s.vague[k]=(s.vague[k]||0)+1;heard(m.who);s.at='';s.force=m.step?'':m.who||''}
+   if(m.side){}
+   else if(m.do==='words'&&m.layer&&['got','part'].includes(m.covers))own[m.layer]=m.covers;
+   else if(m.do==='words'&&m.layer&&m.as==='vague'){own[m.layer]='part';const k=m.key+' '+m.layer;s.vague[k]=(s.vague[k]||0)+1;s.at='';s.chosen=false;s.force=m.who||''}
+   else if(m.do==='words'&&m.layer&&m.as){own[m.layer]=m.as==='none'?'none':'got';s.at=s.force=''}
+   if(m.do==='vague'){own[m.layer]='part';const k=m.key+' '+(m.step||m.layer);s.vague[k]=(s.vague[k]||0)+1;heard(m.who);s.at='';s.chosen=false;s.force=m.step?'':m.who||''}
    if(m.do==='leave'){s.left.push(m.key);go(m.to);if(!m.to){s.phase='close';s.step=0}}
    if(m.do==='again'){s.tapped[m.key]={};for(const k in s.vague)if(k.startsWith(m.key+' '))delete s.vague[k];s.at=s.force='';s.phase='ask'}
    if(m.do==='mark'){own[m.layer]=m.on?'got':'open';if(!m.on)s.at=m.layer;else if(s.at===m.layer)s.at='';s.force='';s.phase='ask'}
-   if(m.do==='ask'){s.force=m.who;s.at=''}
+   if(m.do==='ask'){s.chosen=true;s.force=m.who;s.at=''}
    if(m.do==='no'){heard(m.who);s.out.push(m.key);go(m.to);if(!m.to)s.phase='empty'}
    if(m.do==='worth'){s.worth[m.key]=!!m.yes;if(m.yes||!m.to){s.phase='close';s.step=0}else go(m.to)}
    if(m.do==='close'){s.phase='close';s.step=0}
@@ -4748,20 +4782,35 @@ const D=(()=>{
    return {s,phase:'close',q:steps[Math.min(s.step,steps.length-1)],last:s.step>=steps.length-1,note:!good.length&&!s.step?'Nothing is worth it? Agree that you don’t need a next step.':''}
   }
   if(s.phase==='empty'||!s.key)return {s,phase:'empty',q:'What are your priorities for the next six months?'};
-  const r=liveTopic(s.key),taps=sinceAgain([...liveCalls().filter(c=>c.id!==call.id).flatMap(c=>tapsIn(c,r.key)),...tapsIn(call,r.key)]),mine=s.tapped[r.key]||{},state=k=>layerNow(s,r,k),unsure=k=>s.vague[r.key+' '+k]||0;
-  const n=nextAsk(r,{who,taps,state,unsure,brisk:call.minutes>0&&call.minutes<=30,only:s.force}),end=x=>({s,r,phase:x.stage,...x,later});
+  const goal=routes.find(x=>x.topic.id==='strategy')?.key||'strategy',tapsFor=key=>sinceAgain([...liveCalls().filter(c=>c.id!==call.id).flatMap(c=>tapsIn(c,key)),...tapsIn(call,key)]),last=call.moves[call.moves.length-1];
+  const r=liveTopic(s.key),taps=tapsFor(r.key),mine=s.tapped[r.key]||{},state=k=>layerNow(s,r,k),unsure=k=>s.vague[r.key+' '+k]||0;
+  const n=nextAsk(r,{who,taps,state,unsure,brisk:call.minutes>0&&call.minutes<=30,only:s.force,goal:tapsFor(goal)}),end=x=>({s,r,phase:x.stage,...x,later,unread:!!x.at&&last?.do==='words'&&last.on===x.at});
   // A layer you tapped open again comes back first.
   if(s.at&&mine[s.at]==='open'){const id=n.dig&&n.layer===s.at?n.who:stages[s.at].who==='main'?who.find(id=>partIn(r,id)===3)||n.who:financeIn(r,who)||n.who;return end({...n,stage:'ask',at:'',dig:true,layer:s.at,q:stageAsk(r,s.at),who:id,why:'',listen:stages[s.at].listen,to:[]})}
   if(n.stage!=='ask')return end(n);
   // Someone brought in on a question that belongs to another person gets their own side of it.
-  if(s.force&&s.force!==n.who){
+  if(s.force&&s.chosen&&s.force!==n.who){
    // Hearing from the team is worth a box of its own. It does not answer the question Finance still has.
-   if(r.topic.id==='strategy'&&s.force!==financeIn(r,who)&&n.at&&n.at!=='start')return end({...n,at:'',other:'',layer:'problem',who:s.force,q:keepAsk,why:'',listen:'What to protect.',to:[]});
-   const j=r.ids.indexOf(s.force);return end({...n,at:'',who:s.force,q:r.topic.id==='strategy'?reached(r):j>=0&&j!==r.main&&!r.added?question(r,j):sideAsk,why:'',listen:stages[n.layer].listen,to:[]})}
+   if(r.topic.id==='strategy'&&s.force!==financeIn(r,who)&&n.at&&n.at!=='start')return end({...n,at:'',other:'',layer:'problem',who:s.force,q:keepAsk,why:'',listen:'What to protect.',to:[],side:true});
+   const j=r.ids.indexOf(s.force);return end({...n,at:'',who:s.force,q:r.topic.id==='strategy'?reached(r):j>=0&&j!==r.main&&!r.added?question(r,j):sideAsk,why:'',listen:stages[n.layer].listen,to:[],side:!!n.at})}
   // Claude's idea opens its topic, unless they have already talked about it.
   const start=plan.idea?.key===r.key&&(!who.length||who.includes(plan.idea.who))&&!taps.length&&!Object.keys(mine).length&&!Object.keys(painOf(r)).length;
   if(start)return end({...n,at:'',q:plan.idea.ask,who:plan.idea.who||n.who,why:'Claude’s idea, from your notes. It is not confirmed.',listen:stages.problem.listen,to:[]});
   return end(n.dig&&n.again?{...n,q:askAgain[n.layer]}:n)
+ }
+ // Words typed under a layer count like the tap they stand for. A thin answer gets one more try.
+ function typedAs(at,txt){
+  if(at.at||!at.layer)return '';
+  if(factsIn(txt).unsure)return 'vague';
+  if(!at.dig)return 'got';
+  if(['size','consequence','impact','urgency'].includes(at.layer)&&!weighs(txt)&&!/\$|\d|\b(?:but|except|until|unless)\b/.test(txt))return 'none';
+  return thin[at.layer]?.(txt)?'vague':'got'
+ }
+ // The move for typed words. When they lead to a new question, they cover the layer just as the matching tap would.
+ function typedMove(call,plan,at,base){
+  const m={do:'words',...base,...(at.at?{on:at.at}:{as:typedAs(at,base.txt)}),...(at.side?{side:true}:{})};
+  if(at.at&&at.layer){const n=liveNext({...call,moves:[...call.moves,m]},plan);if(n.at!==at.at||n.phase!==at.phase)m.covers=at.to.some(x=>x.more)?'part':'got'}
+  return m
  }
  // One nudge at a time. The clock comes first, then whoever has been quiet.
  function liveNudge(call,at,seconds){
@@ -4773,7 +4822,7 @@ const D=(()=>{
  }
  const clockText=n=>{const v=Math.floor(Math.abs(n));return (n<0?'+':'')+Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
  // Topics you touched, with the layers to write down. Ruled out here is still only a tap.
- const liveTouched=call=>{const s=liveState(call.moves),keys=[...new Set(call.moves.flatMap(m=>['got','vague','mark','no','worth','pick','words','none'].includes(m.do)&&m.key?[m.key]:[]))];return keys.map(k=>({r:liveTopic(k),layers:layers.filter(x=>['got','part','none'].includes(s.tapped[k]?.[x])||call.moves.some(m=>m.do==='words'&&m.key===k&&m.layer===x)),out:s.out.includes(k),worth:s.worth[k]})).filter(x=>x.layers.length||x.out||x.worth!==undefined)};
+ const liveTouched=call=>{const s=liveState(call.moves),keys=[...new Set(call.moves.flatMap(m=>['got','vague','mark','no','worth','pick','words','none'].includes(m.do)&&m.key?[m.key]:[]))];return keys.map(k=>({r:liveTopic(k),layers:layers.filter(x=>['got','part','none'].includes(s.tapped[k]?.[x])||call.moves.some(m=>(m.do==='words'||m.do==='got'&&m.side)&&m.key===k&&m.layer===x)),out:s.out.includes(k),worth:s.worth[k]})).filter(x=>x.layers.length||x.out||x.worth!==undefined)};
  const layerStrip=r=>'<div class="fstrip" role="img" aria-label="'+learned(r).length+' of '+layers.length+' layers answered">'+layers.map(id=>'<i class="'+layerState(r,id)+'"></i>').join('')+'</div>';
  // In the plan the next question is in view. The other layers stay folded.
  function planFunnel(r){
@@ -4830,9 +4879,9 @@ const D=(()=>{
    const quick=at.phase==='ask'&&!at.to.length&&layerTaps[at.layer],picks=at.phase==='ask'?at.to.map(x=>[x.label,'',{do:'pick',...base,step:at.at,to:x.to,...(x.more?{more:true}:{})}]):[];
    // Each phase offers up to three taps.
    const taps=at.phase==='open'?[...(plan.keys.length?plan.keys.slice(0,2):[]),LATER].map((k,i)=>[liveTopic(k).name,i?'They raised this':k===LATER?'Follow what they raise':'Start here',{do:'topic',key:k}]):
-    picks.length?[...picks,...(at.at==='start'&&!at.to.some(x=>x.to==='works')?[['Works well','',{do:'pick',...base,step:at.at,to:'works'}]]:[]),['Another answer','',at.other?{do:'pick',...base,step:at.at,to:at.other,more:true}:{do:'got',...base}],['Unsure','',{do:'vague',...base,step:at.at}]]:
+    picks.length?[...picks,...(at.at==='start'&&!at.to.some(x=>x.to==='works')?[['Works well','',{do:'pick',...base,step:at.at,to:'works'}]]:[]),['Another answer','',at.other?{do:'pick',...base,step:at.at,to:at.other,more:true,other:true}:{do:'got',...base}],['Unsure','',{do:'vague',...base,step:at.at}]]:
     quick?[[quick[0],'Go on',{do:'got',...base}],['Unsure','Ask once more',{do:'vague',...base,...(at.at?{step:at.at}:{})}],[quick[1],'No effect',{do:'none',...base}]]:
-    at.phase==='ask'?[['Got it','Go on',{do:'got',...base}],['Unsure','Ask once more',{do:'vague',...base,...(at.at?{step:at.at}:{})}],['Not a problem',at.later?'Next topic':'Move on',{do:'no',...base,to:at.later}]]:
+    at.phase==='ask'?[['Got it','Go on',{do:'got',...base,...(at.side?{side:true}:{})}],['Unsure','Ask once more',{do:'vague',...base,...(at.at?{step:at.at}:{})}],['Not a problem',at.later?'Next topic':'Move on',{do:'no',...base,to:at.later}]]:
     at.phase==='turn'?[['Yes, look at it',topics[at.turn].name,{do:'leave',key:r.key,to:at.turn}],['Not today',onward[0],{do:'leave',key:r.key,to:at.later}]]:
     at.phase==='stuck'?[['They named someone','Agree a next step',{do:'worth',key:r.key,yes:true}],['Nobody yet',onward[0],{do:'leave',key:r.key,to:at.later}]]:
     at.phase==='stop'?[...(at.offer?[['They want that','Agree a next step',{do:'worth',key:r.key,yes:true}]]:[]),[...onward,at.offer?{do:'leave',key:r.key,to:at.later}:{do:'no',...base,to:at.later}],['They raised something','Follow it',{do:'topic',key:LATER}],...at.to.map(x=>[x.label,'Stay on this',{do:'pick',...base,step:at.at,to:x.to}])]:
@@ -4845,7 +4894,7 @@ const D=(()=>{
     (ids.length&&at.phase!=='open'&&at.phase!=='close'?'<div class="lwho" role="group" aria-label="Ask someone next">'+ids.map((id,i)=>'<button id="lw'+i+'" data-ask="'+esc(id)+'" aria-pressed="'+(id===at.who)+'"><span>'+short(id)+'</span><small>'+(id===at.who?'Ask now':s.heard[id]?'Heard':'Not heard yet')+'</small></button>').join('')+'</div>':'')+
     '<div class="lask" aria-live="polite">'+(at.who?'<small>'+(at.stop?at.stop+'. Ask ':at.again?'Ask once more, ':'Ask ')+esc(whom(at.who))+'</small>':'')+'<p>'+esc(at.q)+'</p>'+(at.then?(at.recap?'<small>'+esc(at.recap)+'</small>':'')+'<small>Then: '+esc(at.then)+'</small>':at.dig&&at.layer?'<small>Listen for '+listenFor[at.layer]+'</small>':at.note?'<small>'+esc(at.note)+'</small>':'')+
      (at.why?'<details id="liveWhy"'+(whyOpen?' open':'')+'><summary>Why ask</summary><small>'+esc(at.why)+'</small></details>':'')+'</div>'+
-    (picks.length?'<p class="small lclosest">Closest answer</p>':'')+
+    (picks.length?'<p class="small lclosest">'+(at.unread?'Saved. Tap the closest answer to go on.':'Closest answer')+'</p>':'')+
     '<div class="ltaps'+(at.phase==='open'?' stack':picks.length||taps.length>3?' many':'')+'">'+taps.map(([a,b],i)=>'<button id="lt'+i+'"'+(i||picks.length?'':' class="primary"')+'><span>'+esc(a)+'</span>'+(b?'<small>'+esc(b)+'</small>':'')+'</button>').join('')+'</div>'+
     (at.phase==='ask'?'<form id="liveSay"><input id="liveWords" maxlength="160" autocomplete="off" aria-label="Their words" placeholder="Add their words, if you like"><button>Add</button></form>':'')+
     '<div id="liveNudge" role="status"></div>'+
@@ -4857,7 +4906,7 @@ const D=(()=>{
    if($('liveWhy'))$('liveWhy').ontoggle=e=>{whyOpen=e.target.open};
    if($('liveCovered'))$('liveCovered').ontoggle=e=>{coveredOpen=e.target.open};
    bind('liveAgain',()=>move({do:'again',key:r.key}));
-   if($('liveSay'))$('liveSay').onsubmit=e=>{e.preventDefault();const txt=$('liveWords').value.trim();if(txt)move({do:'words',...base,...(at.at?{on:at.at}:{}),txt})};
+   if($('liveSay'))$('liveSay').onsubmit=e=>{e.preventDefault();const txt=$('liveWords').value.trim();if(txt)move(typedMove(call,plan,at,{...base,txt}))};
    if($('liveTopic'))$('liveTopic').onchange=e=>e.target.value&&move({do:'topic',key:e.target.value});
    $('liveUndo').disabled=!call.moves.length;bind('liveUndo',()=>{call.moves.pop();keepLive(call);draw()});
    bind('liveClose',()=>move({do:'close'}));bind('liveEnd',finish);
