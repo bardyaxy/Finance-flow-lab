@@ -2011,6 +2011,7 @@ const D=(()=>{
  const tag=state=>'<span class="state '+state+'">'+esc(labels[state]||'Role')+'</span>';
  const button=(id,label,cls='')=>'<button class="'+cls+'" id="'+id+'">'+esc(label)+'</button>';
  const line=(x,y)=>'<div class="line">'+x+y+'</div>';
+ const beside=(main,extra)=>extra?'<div class="dactions">'+main+extra+'</div>':main;
  function rolePanel(s){
   const r=s.p,id=s.person,kids=Object.keys(people).filter(k=>parents[k]===id);
   const mentioned=reports.some(item=>item.who===id&&parents[id]===item.boss);
@@ -2085,7 +2086,7 @@ const D=(()=>{
   if(r.facts.length>1)h+=section('More evidence ('+(r.facts.length-1)+')',r.facts.filter(f=>f!==e).map(factBlock).join(''));
   h+='<div class="dhyp"><h3>'+(r.state==='unknown'?'Check the handoff':r.state==='ok'||r.state==='ruled'?'What to keep':'What might be happening')+'</h3><p>'+esc(hint(r))+'</p></div>';
   if(!['ok','ruled'].includes(r.state))h+=ideasFor(r).map(x=>ideaBlock(x,r)).join('');
-  if(r.state==='unknown')h+='<div class="dactions">'+button('reassign','Assign handoff','primary')+(askClaude?button('askHere','Ask Claude'):'')+'</div>';
+  if(r.state==='unknown')h+=beside(button('reassign','Assign handoff','primary'),askClaude&&button('askHere','Ask Claude'));
   if(r.state!=='unknown'){
    let q=question(r,s.j);
    h+='<div class="prompt"><h3>'+icon('chat')+' Ask the '+esc(p.title)+'</h3><p>“'+esc(q)+'”</p>'+
@@ -2173,7 +2174,7 @@ const D=(()=>{
   modal('Record what you heard',factBlock(signal(r))+
    field('Customer answer or evidence','dNote',r.memo.note||'',4,'Who did what? What changed?')+
    dropdown('What did you learn?','dState',tselect('','Keep automatic suggestion','')+tselect('ask','Ask more questions',r.memo.state)+tselect('yes','Customer confirmed a problem',r.memo.state)+tselect('ruled','Customer ruled it out',r.memo.state))+
-   '<p class="small">A confirmed problem needs a supporting note. A new source on this topic reopens the suggestion. If the answer raises a different problem, that problem gets its own lead.</p><div class="dactions">'+button('saveResult','Update map','primary')+(askClaude?button('saveAsk','Save and ask Claude'):'')+'</div>',['record',r.key]);
+   '<p class="small">A confirmed problem needs a supporting note. A new source on this topic reopens the suggestion. If the answer raises a different problem, that problem gets its own lead.</p>'+beside(button('saveResult','Update map','primary'),askClaude&&button('saveAsk','Save and ask Claude')),['record',r.key]);
   const keep=ask=>{let note=$('dNote').value.trim(),state=$('dState').value;if(state==='yes'&&!note)return error('Write down what the customer confirmed.');const before=new Map(routes.map(x=>[x.key,x.state]));
    company().answers[r.key]=decide(r,state,note);parse();
    // Go to a problem this answer raised, so it is not missed during the call.
