@@ -365,6 +365,10 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 #dm:has(#planView){width:min(96vw,1000px)}
 #planView,#planShort{margin-top:20px}
 #planSize{display:inline-flex}
+#planRoom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;padding:10px 14px;border-radius:12px;background:#eff5ff;font-weight:600;color:#173f8c}
+#dm #planRoom label{margin:0;font:inherit;color:inherit}#dm #planRoom select{width:auto;max-width:100%;min-height:40px;margin:0;padding:6px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--primary);font:inherit}
+.pchip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 11px;border:1.5px solid var(--primary);border-radius:20px;background:#fff;color:#173f8c;font-weight:600;text-align:left}
+.pmin{font-size:.85rem;font-weight:600;color:#3d5c8c;white-space:nowrap}.sline .pmin{display:block}
 .sline{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px}#dm .sline p{margin:0}.sline small{display:block;margin-top:4px;font-size:.92rem;font-weight:450;color:#3d5c8c}
 .scard{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;border:1.5px solid var(--edge);border-radius:14px;padding:14px 16px;margin:12px 0;break-inside:avoid}
 .scard>i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:650;color:#fff;background:var(--status)}
@@ -437,7 +441,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 @media print{
 body:has(#planView)>:not(#dm){display:none}
 #dm:has(#planView){position:static;width:auto;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-#dm:has(#planView) :is(#dmClose,#planSize,.dactions,#planText,#dError){display:none}
+#dm:has(#planView) :is(#dmClose,#planSize,#roomAdd,.dactions,#planText,#dError){display:none}
 #dm::backdrop{display:none}
 .pchain{break-inside:avoid}.ptests>div,.pprod,.pfix,.pclose{break-inside:avoid}.plead>summary,.pstep h3{break-after:avoid}
 }
@@ -1502,7 +1506,7 @@ const D=(()=>{
   const a={...x,name:x.name.slice(0,90)};
   if(!plainId(a.uid))a.uid=uid();
   for(const k of ['extra','answers','assign','org','team','products'])if(!isMap(a[k]))a[k]={};
-  for(const k of ['deal','reading'])if(k in a&&!isMap(a[k]))delete a[k];
+  for(const k of ['deal','reading','meeting'])if(k in a&&!isMap(a[k]))delete a[k];
   for(const k of ['sources','practice'])if(k in a&&!Array.isArray(a[k]))delete a[k];
   if('assume' in a&&typeof a.assume!=='string')a.assume='';
   if('edited' in a&&!Number.isFinite(a.edited))delete a.edited;
@@ -2912,7 +2916,7 @@ const D=(()=>{
   const open=routes.filter(r=>!['unknown','ok','ruled'].includes(r.state)),chosen=open.find(r=>r.key===leadKey);
   // After a call that failed to start, the form comes back as it was.
   const kept=lastTry?.uid===data.active&&lastTry.lead===leadKey&&[lastTry.who,lastTry.mate||lastTry.who].every(id=>people[id])?lastTry:null;
-  const first=[...new Set((chosen?[chosen.ids[chosen.main],...chosen.ids]:open.map(r=>r.ids[r.main])).filter(id=>people[id]))].slice(0,4),pickOne=kept?.who||first[0]||(people.cfo?'cfo':Object.keys(people)[0]),mate=kept?kept.mate:['vp','am','cfo'].map(k=>seat(k)).find(id=>id&&id!==pickOne)||'',everyone=Object.values(people).sort((a,b)=>a.title.localeCompare(b.title));
+  const room=roomOf(),first=[...new Set((chosen?[chosen.ids[chosen.main],...chosen.ids]:open.map(r=>r.ids[r.main])).filter(id=>people[id]))].slice(0,4),pickOne=kept?.who||room.who[0]||first[0]||(people.cfo?'cfo':Object.keys(people)[0]),mate=kept?kept.mate:room.who.length?room.who[1]||'':['vp','am','cfo'].map(k=>seat(k)).find(id=>id&&id!==pickOne)||'',everyone=Object.values(people).sort((a,b)=>a.title.localeCompare(b.title));
   const rest=Object.values(people).filter(p=>!first.includes(p.id)).sort((a,b)=>a.title.localeCompare(b.title));
   const past=calls().filter(s=>s.turns.some(t=>t.me)),voiced=(kept||past[0])?.aloud===false?'text':'voice',when=s=>new Date(s.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   modal('Practice a call','<p>Claude plays your customers at '+esc(company().name)+'. Each person knows only their own part, and won’t tell you what matters unless you ask well. Afterward you see what you missed and what to ask instead.</p>'+
@@ -2921,7 +2925,7 @@ const D=(()=>{
    dropdown('Who else is on the call?','pMate',tselect('','Nobody else',mate)+everyone.map(p=>tselect(p.id,called(p),mate)).join(''))+
    dropdown('What do you want to understand?','pLead',tselect('','Whatever matters most to them',leadKey)+open.map(r=>tselect(r.key,r.name,leadKey)).join(''))+
    dropdown('What are they like?','pStyle',Object.entries(styles).map(([k,x])=>tselect(k,x[0],kept?.style||past[0]?.style||'open')).join(''))+
-   dropdown('How long do you have?','pTime',[25,15,10].map(n=>tselect(String(n),n+' minutes',String(kept?.limit||past.find(s=>!s.rec)?.limit||25))).join(''))+
+   dropdown('How long do you have?','pTime',[25,15,10].map(n=>tselect(String(n),n+' minutes',String(kept?.limit||(room.minutes&&([25,15,10].find(n=>n<=room.minutes)||10))||past.find(s=>!s.rec)?.limit||25))).join(''))+
    field('What kind of call is it?','pAbout',kept?.about??past.find(s=>!s.rec)?.about??'This is our first meeting. They have used Ramp for about three months.',2)+
    '<p class="small">The problem you expect may not be there. What they say is made up for practice, so it never goes into your notes or map. Your notes and the team on this account are sent to Claude, and it counts toward your Claude usage.</p>'+
    '<div class="dactions actionEnd">'+button('startCall','Start the call','primary')+'</div>'+
@@ -3686,31 +3690,79 @@ const D=(()=>{
    (rec?step('plan','trend','Recommend one change',rec.state==='yes'?esc(rec.name):'Only if they confirm the problem',(recOf(rec).change?recHtml(recLines(rec)):'')+'<div class="dactions">'+'<button data-rec>'+(recOf(rec).change?'Edit the recommendation':'Plan one change to suggest')+'</button></div>'):'')+
    step('plan','check','Close','Agree on one next step','<div class="pclose">'+[['trend','What feels worth fixing?'],['people','Who should review one example with us?'],['order','When can we meet?'],['match','How will we know it helped?']].map(([i,q])=>'<div>'+emblem('plan',i)+q+'</div>').join('')+'</div>')+'</div>'
  }
+ // Who is in the meeting and how long it is. Saved on the company, and empty until someone chooses.
+ function roomOf(){
+  const m=company().meeting||{},n=Math.round(+m.minutes);
+  return {who:[...new Set(Array.isArray(m.who)?m.who:[])].filter(id=>typeof id==='string'&&Object.hasOwn(people,id)).slice(0,4),minutes:n>=5&&n<=240?n:0}
+ }
+ const financeFor=r=>seat(stageWho(r,'impact'));
+ // What someone can add to a topic. 3 does the work, 2 is in the handoff or manages whoever does it, 1 weighs the effect.
+ function partIn(r,id){
+  const main=r.ids[r.main];
+  return id===main?3:r.ids.includes(id)||parents[main]===id&&id!==financeFor(r)?2:id===financeFor(r)?1:0
+ }
+ // A problem from the notes stays ahead of a possible one. After that, the topic these people can say most about comes first.
+ function roomValue(r,who){
+  const parts=who.map(id=>partIn(r,id)),best=Math.max(...parts);
+  return best?({yes:4,ask:3}[r.state]||1)+(best-1)/2+(parts.every(Boolean)?1:0):0
+ }
+ function forRoom(list,who=roomOf().who){
+  if(!who.length)return list;
+  const known=list.filter(r=>r.state!=='unknown'),value=new Map(known.map(r=>[r,roomValue(r,who)]));
+  return [...known.sort((a,b)=>value.get(b)-value.get(a)),...list.filter(r=>r.state==='unknown')]
+ }
+ // Who opens a topic, who digs, and how everyone else gets a turn. Finance is asked about the effect, the others about the work.
+ function roomAsk(r,who,first){
+  const finance=who.find(id=>id===financeFor(r)),order=[...who].sort((a,b)=>partIn(r,b)-partIn(r,a)),team=order.find(id=>id!==finance&&partIn(r,id)>1),opener=team||finance||order[0];
+  const talked=Object.keys(painOf(r)).length>0,custom=r.source||r.topic.id==='other';
+  const open=id=>{const j=r.ids.indexOf(id);return j>=0?question(r,j):id===team?question(r,r.main):custom?'What, if anything, changed for your team?':'When it comes to '+r.name.toLowerCase()+', what reaches you, if anything?'};
+  const owner=k=>stages[k].who==='main'?team||(partIn(r,opener)===3?opener:''):finance;
+  const queue=layers.filter(k=>layerState(r,k)!=='got'&&owner(k)).map(k=>[stageAsk(r,k),owner(k)]);
+  const ask=!talked?[open(opener),opener]:queue.shift()||['Is this worth fixing now, and who should be part of that?',finance||opener],then=[];
+  if(first){
+   const next=queue.find(x=>x[1]===ask[1])||queue[0];if(next)then.push(next);
+   for(const id of who)if(![ask,...then].some(x=>x[1]===id))then.push(queue.find(x=>x[1]===id)||[r.ids.includes(id)?open(id):'What changed for you while that was being worked out?',id])
+  }
+  return {ask,then,away:who.includes(r.ids[r.main])?'':r.ids[r.main]}
+ }
+ // Fewer topics in a short call, so there is time to dig. The first one gets the most.
+ const topicsFor=n=>!n||n>30?3:n>15?2:1;
+ function shareTime(minutes,topics,suggest){
+  if(!minutes)return null;
+  const open=Math.max(1,Math.round(minutes*.12)),close=Math.max(2,Math.round(minutes*.16)),change=suggest?Math.max(2,Math.round(minutes*.16)):0,left=minutes-open-close-change;
+  const later=topics>1?Math.max(1,Math.floor(left*(topics>2?.27:.35))):0;
+  return {open,close,change,topics:Array.from({length:topics},(_,i)=>i?later:left-later*(topics-1))}
+ }
+ const roomLine=({who,minutes})=>(minutes?minutes+' minutes':'A call')+(who.length?' with '+who.map(whom).join(who.length>2?'; ':' and '):'');
  // What to glance at during the call: one opening, three things to ask about with one question each, and one close.
  // Claude's strongest idea comes first when there is one, because it joins several notes. One with a number that is not in the notes waits in the full plan.
  function shortPlan(priority){
-  const ideas=ideasFor(),idea=ideas.find(x=>!x.odd?.length),known=priority.filter(r=>r.state!=='unknown'),fresh=known.filter((r,i)=>!idea?.facts.includes(signal(r).txt)&&!known.slice(0,i).some(x=>signal(x).txt===signal(r).txt));
+  const room=roomOf(),here=room.who.length>0;priority=forRoom(priority);
+  const ideas=ideasFor(),idea=ideas.find(x=>!x.odd?.length&&(!here||room.who.some(id=>normalized(get(id).title)===normalized(x.who||'')))),known=priority.filter(r=>r.state!=='unknown'&&(!here||roomValue(r,room.who)>0)),fresh=known.filter((r,i)=>!idea?.facts.includes(signal(r).txt)&&!known.slice(0,i).some(x=>signal(x).txt===signal(r).txt));
   // One sentence can raise several topics. Three cards should cover three different things.
-  const pick=[...fresh,...known.filter(r=>!fresh.includes(r))].slice(0,idea?2:3),more=priority.length-pick.length+ideas.length-!!idea;
+  const pick=[...fresh,...known.filter(r=>!fresh.includes(r))].slice(0,topicsFor(room.minutes)-!!idea),more=priority.length-pick.length+ideas.length-!!idea;
   const open='Does the time still work? What would be most useful to cover today?',close='What feels worth fixing, and who should look at one example with us?',last='Is this worth fixing now, and who should be part of that?';
   // Once they have talked about a topic, the plan picks up at the first layer that is still open.
   const cards=pick.map((r,i)=>{
    const left=layers.filter(k=>layerState(r,k)!=='got'),talked=Object.keys(painOf(r)).length>0,at=talked?left.shift():'',who=at?stageWho(r,at):r.ids[r.main],f=signal(r);
-   return {r,talked,who:whom(who),ask:at?stageAsk(r,at):talked?last:question(r,r.main),then:!i&&left.length?[stageAsk(r,left[0]),whom(stageWho(r,left[0]))]:null,heard:f.from?'They said':'You noted',txt:f.txt.length>150?f.txt.slice(0,150).replace(/\s+\S*$/,'')+'…':f.txt}
+   const mine=here&&roomAsk(r,room.who,!i);
+   return {r,talked,who:whom(mine?mine.ask[1]:who),ask:mine?mine.ask[0]:at?stageAsk(r,at):talked?last:question(r,r.main),then:(mine?mine.then:!i&&left.length?[[stageAsk(r,left[0]),stageWho(r,left[0])]]:[]).map(([q,id])=>[q,whom(id)]),away:mine&&mine.away?whom(mine.away):'',heard:f.from?'They said':'You noted',txt:f.txt.length>150?f.txt.slice(0,150).replace(/\s+\S*$/,'')+'…':f.txt}
   });
   const rec=recTopic(priority),plan=rec&&recOf(rec).change?recLines(rec):null,said=k=>plan?.find(x=>x[0]===k)?.[1];
+  const time=shareTime(room.minutes,cards.length+!!idea||1,!!plan),mins=n=>n?'<span class="pmin">'+n+' min</span>':'',tmin=n=>n?' ('+n+' min)':'';
+  const steps=c=>c.then.map(([q,who],i)=>[who===c.who||i&&who===c.then[i-1][1]?'Then dig':here?'Then bring in '+who:'Then dig with '+who,q]);
   // Once there is something to try, the close is about trying it.
   const end=plan?'Who else should be part of that, and which day works for you both?':close;
-  const suggest=!rec?'':plan?'<div class="scard rcard"><i>'+icon('trend',16)+'</i><div><div class="line"><b>Then suggest one change</b><button class="link" data-rec>Edit</button></div><p class="sask">“'+esc(said('Suggest'))+'”</p>'+['Start small','Agree on the test'].filter(said).map(k=>'<p class="small"><b>'+k+'.</b> “'+esc(said(k))+'”</p>').join('')+(rec.state==='yes'?'':'<p class="small"><b>Only if they confirm the problem.</b></p>')+'</div></div>':
+  const suggest=!rec?'':plan?'<div class="scard rcard"><i>'+icon('trend',16)+'</i><div><div class="line"><b>Then suggest one change</b>'+mins(time?.change)+'<button class="link" data-rec>Edit</button></div><p class="sask">“'+esc(said('Suggest'))+'”</p>'+['Start small','Agree on the test'].filter(said).map(k=>'<p class="small"><b>'+k+'.</b> “'+esc(said(k))+'”</p>').join('')+(rec.state==='yes'?'':'<p class="small"><b>Only if they confirm the problem.</b></p>')+'</div></div>':
    '<div class="sline ssuggest"><b>Suggest</b><div><button data-rec>Plan one change to suggest</button><small>For once they confirm a problem. Skip it if they don’t.</small></div></div>';
-  const say=(label,q,note='')=>'<div class="sline"><b>'+label+'</b><div class="say"><p>“'+esc(q)+'”</p>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
-  return {html:'<div id="planShort">'+say('Open',open,'Then agree. “'+agree+'”')+
-    (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+'</b><span class="state">Not confirmed</span></div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p></div></div>':'')+
-    (cards.map((c,i)=>'<div class="scard '+c.r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(c.r.name)+'</b>'+tag(c.r.state)+'</div><p class="sask">“'+esc(c.ask)+'”</p><p class="small"><b>Ask '+esc(c.who)+'.</b> '+c.heard+' “'+esc(c.txt)+'”</p>'+
-      (c.then?'<p class="small sthen"><b>Then dig'+(c.then[1]===c.who?'':' with '+esc(c.then[1]))+'.</b> “'+esc(c.then[0])+'”</p>':'')+(c.talked?layerStrip(c.r)+'<p class="small">'+learned(c.r).length+' of '+layers.length+' layers answered</p>':'')+'</div></div>').join('')||(idea?'':say('Ask','What are your priorities for the next six months?')))+
-    suggest+say('Close',end)+(more?'<p class="small">'+more+' more in the full plan.</p>':'')+'</div>',
-   text:[company().name+' · Short call plan','','Open. '+open,'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title,'Ask '+titled(idea.who)+'  '+idea.ask,idea.why,'']:[]),
-    ...cards.flatMap((c,i)=>[(i+1)+'. '+c.r.name+' · '+labels[c.r.state],'Ask '+c.who+'  '+c.ask,...(c.then?['Then '+c.then[1]+'  '+c.then[0]]:[]),c.heard+'  “'+c.txt+'”','']),...(plan?[...recText(rec),'']:[]),...(cards.length||idea?[]:['Ask. What are your priorities for the next six months?','']),'Close. '+end].join('\n')}
+  const say=(label,q,note='',n=0)=>'<div class="sline"><b>'+label+mins(n)+'</b><div class="say"><p>“'+esc(q)+'”</p>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
+  return {html:'<div id="planShort">'+say('Open',open,'Then agree. “'+agree+'”',time?.open)+
+    (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+'</b><span class="state">Not confirmed</span>'+mins(time?.topics[0])+'</div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p></div></div>':'')+
+    (cards.map((c,i)=>'<div class="scard '+c.r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(c.r.name)+'</b>'+tag(c.r.state)+mins(time?.topics[i+!!idea])+'</div><p class="sask">“'+esc(c.ask)+'”</p><p class="small"><b>Ask '+esc(c.who)+'.</b> '+c.heard+' “'+esc(c.txt)+'”</p>'+
+      steps(c).map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+(c.away?'<p class="small saway">Not in the meeting: '+esc(c.away)+', who does this work.</p>':'')+(c.talked?layerStrip(c.r)+'<p class="small">'+learned(c.r).length+' of '+layers.length+' layers answered</p>':'')+'</div></div>').join('')||(idea?'':say('Ask','What are your priorities for the next six months?',here&&priority.length?'None of your open topics is about their work.':'',time?.topics[0])))+
+    suggest+say('Close',end,'',time?.close)+(more?'<p class="small">'+more+' more in the full plan.</p>':'')+'</div>',
+   text:[company().name+' · Short call plan',...(here||room.minutes?[roomLine(room)]:[]),'','Open'+tmin(time?.open)+'. '+open,'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title,'Ask '+titled(idea.who)+'  '+idea.ask,idea.why,'']:[]),
+    ...cards.flatMap((c,i)=>[(i+1)+'. '+c.r.name+' · '+labels[c.r.state]+tmin(time?.topics[i+!!idea]),'Ask '+c.who+'  '+c.ask,...(here?steps(c).map(x=>x.join('  ')):c.then.map(([q,who])=>'Then '+who+'  '+q)),...(c.away?['Not in the meeting: '+c.away+', who does this work.']:[]),c.heard+'  “'+c.txt+'”','']),...(plan?[...recText(rec),'']:[]),...(cards.length||idea?[]:['Ask. What are your priorities for the next six months?','']),'Close'+tmin(time?.close)+'. '+end].join('\n')}
  }
  const layerStrip=r=>'<div class="fstrip" role="img" aria-label="'+learned(r).length+' of '+layers.length+' layers answered">'+layers.map(id=>'<i class="'+layerState(r,id)+'"></i>').join('')+'</div>';
  // In the plan the next question is in view. The other layers stay folded.
@@ -3720,9 +3772,22 @@ const D=(()=>{
    (k?'<p class="plink">'+icon('trend')+'<span><b>Then dig into '+stages[k].name.toLowerCase()+'.</b> “'+esc(stageAsk(r,k))+'”</span></p>':'')+'</div>'+
    section('Pain funnel, '+learned(r).length+' of '+layers.length+' answered'+(level?' · '+reachLevels[level]+(r.state==='yes'?'':', not confirmed'):''),'<ol class="flist">'+layers.map(row).join('')+'</ol>')
  }
- function brief(){
-  const a=company(),priority=routes.filter(r=>!['ok','ruled'].includes(r.state)),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
-  const plan=[a.name+' · Call plan','','Open with the customer','What has worked well so far, and what would be most useful to cover today?','Agree how the call will run. '+contract,''];
+ // One sentence to fill in. "I have 25 minutes with these people."
+ function roomRow({who,minutes}){
+  const pair=[...new Set(['vp','am'].map(k=>seat(k)))],rest=Object.values(people).filter(p=>!who.includes(p.id)).sort((a,b)=>a.title.localeCompare(b.title));
+  return '<div id="planRoom" role="group" aria-label="Your meeting"><label for="roomTime">I have</label><select id="roomTime">'+tselect('','any length',String(minutes||''))+[...new Set([15,25,30,45,60,...(minutes?[minutes]:[])])].sort((a,b)=>a-b).map(n=>tselect(String(n),n+' minutes',String(minutes))).join('')+'</select><span>with</span>'+
+   who.map(id=>'<button class="pchip" data-leave="'+esc(id)+'" aria-label="Remove '+esc(called(get(id)))+'">'+esc(called(get(id)))+icon('close',15)+'</button>').join('')+
+   (who.length<4&&rest.length?'<select id="roomAdd" aria-label="Add a person to the meeting">'+tselect('',who.length?'Add a person':'anyone','')+(!who.length&&pair.length>1?'<optgroup label="Often together">'+tselect(pair.join(' '),pair.map(id=>get(id).title).join(' and '),'')+'</optgroup>':'')+'<optgroup label="One person">'+rest.map(p=>tselect(p.id,called(p),'')).join('')+'</optgroup></select>':'')+'</div>'
+ }
+ function wireRoom(room,full){
+  const set=(patch,at)=>{const next={...room,...patch},a=company();if(next.who.length||next.minutes)a.meeting=next;else delete a.meeting;save();top();brief(full());($(at)||$('roomTime')).focus({preventScroll:true})};
+  $('roomTime').onchange=e=>set({minutes:+e.target.value||0},'roomTime');
+  if($('roomAdd'))$('roomAdd').onchange=e=>e.target.value&&set({who:[...room.who,...e.target.value.split(' ')].slice(0,4)},'roomAdd');
+  dialog.querySelectorAll('[data-leave]').forEach(b=>b.onclick=()=>set({who:room.who.filter(id=>id!==b.dataset.leave)},'roomAdd'))
+ }
+ function brief(all=false){
+  const a=company(),room=roomOf(),priority=forRoom(routes.filter(r=>!['ok','ruled'].includes(r.state))),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
+  const plan=[a.name+' · Call plan',...(room.who.length||room.minutes?[roomLine(room)]:[]),'','Open with the customer','What has worked well so far, and what would be most useful to cover today?','Agree how the call will run. '+contract,''];
   if(reports.length)plan.push('Reporting lines from your notes',...reports.map(x=>x.txt),'');
   const trade=INDUSTRIES[a.team?.industry];
   if(trade)plan.push('Common questions for '+trade.name.toLowerCase()+'. Not from your notes',...trade.ask.map(([id,q])=>get(id).title+'  '+q),'');
@@ -3764,10 +3829,11 @@ const D=(()=>{
   const rec=recTopic(priority);if(rec&&recOf(rec).change)plan.push(...recText(rec),'');
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const full=plan.join('\n'),short=shortPlan(priority);let txt=short.text;
-  modal('Call plan · '+a.name,'<div class="option" id="planSize">'+button('showShort','Short')+button('showFull','Full plan')+'</div><p class="small">Start with one topic. Confirm what matters to them before you recommend a change.</p><div class="dactions">'+button('copyPlan','Copy plan')+(window.claude&&!saveFile?'':button('savePlan','Save as text'))+(window.claude?'':button('printPlan','Print or save as PDF'))+(askClaude&&(!ideas.length||a.reading.key!==readKey())?button('askPlan','Ask Claude for ideas'):'')+'</div>'+short.html+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall',window.claude?'Practice this call':'Practice on a sample customer','primary')+'</div>');
+  modal('Call plan · '+a.name,'<div class="option" id="planSize">'+button('showShort','Short')+button('showFull','Full plan')+'</div>'+roomRow(room)+'<div class="dactions">'+button('copyPlan','Copy plan')+(window.claude&&!saveFile?'':button('savePlan','Save as text'))+(window.claude?'':button('printPlan','Print or save as PDF'))+(askClaude&&(!ideas.length||a.reading.key!==readKey())?button('askPlan','Ask Claude for ideas'):'')+'</div>'+short.html+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall',window.claude?'Practice this call':'Practice on a sample customer','primary')+'</div>');
   // Copy, save and print follow the view on screen.
   const size=all=>{$('planShort').hidden=all;$('planView').hidden=!all;pressed($('showShort'),!all);pressed($('showFull'),all);txt=all?full:short.text;$('dPlan').textContent=txt;$('copyPlan').textContent='Copy plan'};
-  bind('showShort',()=>size(false));bind('showFull',()=>size(true));size(false);
+  bind('showShort',()=>size(false));bind('showFull',()=>size(true));size(all);
+  wireRoom(room,()=>!$('planView').hidden);
   bind('practiceCall',()=>practiceCall(priority.find(r=>r.state!=='unknown')?.key));
   dialog.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>recommend(recTopic(priority),true));
   bind('printPlan',()=>window.print());bind('askPlan',()=>reading());
