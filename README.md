@@ -33,6 +33,16 @@ The public page has no AI, and nothing you type there is sent anywhere. The same
 
 It counts toward the viewer's own Claude usage, so there is no API key. Treat its ideas as questions, not findings. A number that is not in your notes is pointed out, but check the rest yourself. Accounts are saved per browser and per address, so the private copy starts empty.
 
+## Practice a call in the private copy
+
+**Practice** is a call with someone at the account, played by Claude. It needs the private copy too.
+
+1. Choose who to call, what you want to understand and how forthcoming they are. Claude makes up what that person knows from their job and your notes. They hold back what matters until a question earns it, and they say so when someone else would know. Sometimes the problem you expect is not there.
+2. End the call to get coached. It shows how far you got on seven layers: what is happening, why, how much, what follows, who else it affects, what happens if nothing changes and what success looks like. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
+3. Take the same problem to a second person, such as from Accounting to the VP of Finance. The coaching then looks at both calls together.
+
+Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
+
 ## How to interpret it
 
 Local rules match language against 24 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself. A role assignment is an example until you verify it with the customer. **Edit mapping** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
@@ -55,6 +65,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer and product rules, and what the app does with a reply from Claude.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer and product rules, what the app does with a reply from Claude, and the practice call.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.
