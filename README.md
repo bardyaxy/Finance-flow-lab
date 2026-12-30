@@ -27,6 +27,16 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 4. Under **Business impact**, open **Put a number on it** to turn time into money. Tick each number the customer gave you. The rest count as your guess, and the total stays an estimate.
 5. Switch to **Command of the Message** or **MEDDPICC** to see the same answers arranged that way. Nothing has to be entered twice. Short cues from Modern Discovery, Sandler and NEPQ sit beside the layers they help with. These are plain summaries, not official material from those methods.
 
+## Recommend one change
+
+1. In the **Call plan**, choose **Plan one change to suggest**. It also appears on a topic once the customer has confirmed the problem or answered most of the pain funnel.
+2. Finish six short sentences. They cover what would change, where you would start, what stays the same, what each person would check and when you would look at it together. **Start from an example** fills in a small change that needs no product. The examples are not from your notes, so change them.
+3. **Say it** turns your answers into words for the call and quotes only what you recorded. It stays a **Draft** until the customer confirms the problem, the layers behind it are answered and all six sentences are filled in. **Find out first** lists what is missing.
+4. A Ramp product can be part of the change only when the problem is confirmed and it is marked **Worth raising** or **Fix first**.
+5. In the private copy, **Practice saying it** starts the call at this point. The customers have already described the problem and have not heard your idea. The coaching looks at whether you said the problem back, kept to one change, asked each person what could go wrong and agreed how to tell it worked.
+
+The recommendation is your plan. It is saved with the topic and never counts as something the customer said.
+
 ## Track Ramp products
 
 1. On the map, choose **Products**, then **Record products**. Mark what the account has and say where that comes from. Leave the rest as not checked.
@@ -85,6 +95,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel, product and backup rules, what the app does with a reply from Claude, and the practice call.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel, product and backup rules, what the app does with a reply from Claude, the practice call and the recommendation.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.

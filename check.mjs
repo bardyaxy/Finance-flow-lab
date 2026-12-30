@@ -16,11 +16,11 @@ const model=take('const profiles =','const replies =')+
  take(' // Practice calls. Claude makes up',' // Practice screens.')+
  take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take('function shortPlan(',' // In the plan the next question');
 const context={};
-const practice=';globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
+const practice=';const icon=()=>"";globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
 runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
- 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()};globalThis.shorter=props=>{simulate(props);return shortPlan(routes.filter(r=>!["ok","ruled"].includes(r.state)))};globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars}',context);
+ 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()};globalThis.shorter=props=>{simulate(props);return shortPlan(routes.filter(r=>!["ok","ruled"].includes(r.state)))};globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars};globalThis.advise={starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -377,6 +377,37 @@ short=context.shorter({body:hand,answers:deeper.answers});assert.ok(short.text.i
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2])]);short=context.shorter({body:many,reading:got});
 assert.match(short.html,/Claude’s idea\./);assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,2);assert.match(short.text,/Claude’s idea, not confirmed\. Spending is seen too late\nAsk the Controller/);
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2],{why:'They lost $4,000.'})]);assert.doesNotMatch(context.shorter({body:many,reading:got}).html,/Claude’s idea\./)}
+// Recommending one change. It is the account manager's plan, so it never counts as something the customer said.
+{const {starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}=context.advise;
+for(const k of Object.keys(topics))assert.ok(starters[k]?.change&&starters[k].start&&starters[k].team,k+' example');
+const rec={change:'Name one approver for each bill.',start:'The supplier whose bills sit longest',keep:'your check on new suppliers',team:'fewer than five bills wait on Friday',finance:'you know what is owed by day three',when:'in two weeks',at:1};
+const at=(state,extra={},more={})=>context.simulate({body:late,products:{billpay:{status:'none'}},answers:{bills:{state,note:'Slow',signature:route.sig,pain:{process:'Email and a sheet',problem:'Bills sit in an inbox.',impact:'We paid late fees.'},rec:{...rec,...extra}}},...more});
+let r=at('').routes.find(x=>x.key==='bills');
+assert.equal(context.simulate({body:late,answers:{bills:{rec:{...rec,change:'Chase missing receipts sooner'}}}}).routes.map(x=>x.key+x.state).join(),context.simulate({body:late}).routes.map(x=>x.key+x.state).join());
+// The words finish the sentence they were typed into, and quote only what was recorded.
+const all=recText(r).join('\n');
+assert.match(all,/Only if they confirm the problem/);assert.match(all,/I’d suggest we name one approver for each bill\./);assert.match(all,/start with the supplier whose/);assert.match(all,/You said “Bills sit in an inbox” and “We paid late fees”/);
+assert.match(all,/We’d know it worked if you know what is owed by day three, and if fewer than five/);
+const who=recPeople(r);assert.notEqual(who.team,who.finance);assert.equal(recNotes(r).length,0);
+// A product waits for a confirmed problem and every product check, even when one was chosen earlier.
+assert.deepEqual(Array.from(recGaps(r),g=>g.id).slice(0,2),['confirmed','cause']);
+r=at('',{product:'billpay'}).routes.find(x=>x.key==='bills');assert.equal(recAllowed(r).length,0);assert.doesNotMatch(recText(r).join(),/Bill Pay/);
+r=at('yes',{product:'billpay'}).routes.find(x=>x.key==='bills');assert.equal(recAllowed(r).some(x=>x.id==='billpay'),false);assert.equal(recGaps(r).some(g=>g.id==='confirmed'),false);
+at('yes');const sig=context.fits({body:late,products:{billpay:{status:'none'}},answers:{bills:{state:'yes',note:'Slow',signature:route.sig,pain:{process:'Email and a sheet',problem:'Bills sit in an inbox.',impact:'We paid late fees.'}}}}).billpay.sig;
+r=at('yes',{product:'billpay'},{products:{billpay:{status:'none',decision:'yes',reason:'Checked',sig}}}).routes.find(x=>x.key==='bills');
+assert.ok(recAllowed(r).some(x=>x.id==='billpay'));assert.match(recText(r).join(),/Bill Pay could help with that\. I’d check your plan/);
+// Advice on a thin plan, two at a time.
+assert.match(recNotes(r,{change:'Move to Ramp Bill Pay'})[0],/names a product/);assert.equal(recNotes(r,{change:'Do it'}).length,2);assert.match(recNotes(r,{...rec,team:'it is faster',finance:'it is clearer'})[0],/number or a day/);
+// The plan shows it before the close. An empty plan offers it, and a ruled out topic drops it.
+let plan=context.shorter({body:late,answers:{bills:{rec}}});assert.match(plan.html,/Then suggest one change/);assert.ok(plan.text.indexOf('I’d suggest we')<plan.text.indexOf('Close.')&&plan.text.includes('I’d suggest we'));
+plan=context.shorter({body:late});assert.match(plan.html,/Plan one change to suggest/);assert.doesNotMatch(plan.text,/suggest we/);
+assert.equal(recTopic([]),undefined);
+// Practicing it. The customer knows what was said and does not know the plan. The coach knows both and uses its own list.
+const saying={...duo,rec:{said:['Problem. Bills sit in an inbox.'],plan:['Suggest. Name one approver.']}},heardBy=context.talkMessages(saying)[0].content;
+assert.match(heardBy,/Bills sit in an inbox/);assert.doesNotMatch(heardBy,/Name one approver/);
+assert.match(context.coachPrompt(saying),/Name one approver/);assert.match(context.coachPrompt(saying),/"id":"recap"/);assert.equal(checksFor(saying).join(),Object.keys(recChecks).join());assert.ok(!checksFor(duo).includes('voices'));
+assert.equal(coach({facts:[{n:1,heard:'no'}],checks:[{id:'voices',result:'yes',line:3},{id:'depth',result:'yes',line:3}]},saying).checks.map(c=>c.id).join(),'voices');
+context.simulate({body:hand});const made2=context.casePrompt(['am','vp'],r,'open','real','',null,saying.rec);assert.match(made2,/Name one approver/);assert.doesNotMatch(made2,/undefined/)}
 // Backup and restore. One file moves every company whole, and nothing is replaced without a choice.
 {const start=()=>{
  const kept=new Map(),box={localStorage:{get length(){return kept.size},key:i=>[...kept.keys()][i],getItem:k=>kept.get(k)??null,setItem(k,v){if(box.full&&v.length>200)throw Error('full');kept.set(k,String(v))},removeItem:k=>kept.delete(k)},kept};
@@ -410,5 +441,5 @@ const bad=(x,why)=>assert.throws(()=>start().readBackup(typeof x==='string'?x:JS
 bad('hello',/not a Finance Flow Lab backup/);bad('null',/not a Finance/);bad({...JSON.parse(file.text),format:2},/newer version/);bad({app:'Finance Flow Lab',format:1,accounts:[]},/no companies/);
 bad({app:'Finance Flow Lab',format:1,accounts:[{name:'A',body:'',answers:{recon:5,bills:null},sources:[null]}]},/could not be read/);
 read=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old one',body:hand,uid:'"><b>'},7]}));assert.equal(read.damaged,1);assert.match(read.items[0].a.uid,/^\w+$/)}
-console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call and backup tests.');
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup and recommendation tests.');
 
