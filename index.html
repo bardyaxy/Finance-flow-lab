@@ -492,7 +492,7 @@ Finance Flow Lab</div>
 <p><b>Practice</b> is a call with one or two people at the account, played by Claude, with a clock. They know only their own part and hold back what matters until you ask well. End the call to see what you missed, where you accepted a thin answer and what to ask instead. The problem you expect may not be there, and finding that out counts as a good call. You can then take the same problem to someone else, such as from Accounting to the VP of Finance, and see how far both calls got. What they say is made up, so it never goes into your notes or map.</p></div>
 <p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to see the topics that involve them. <b>Call plan</b> opens on a short view with three things to ask. Once you have written down answers in the pain funnel, it picks up at the first layer that is still open. <b>Full plan</b> lays out the call step by step, with who to ask first, the evidence and what would rule each topic out.</p>
 <p><b>Products</b> tracks which Ramp products the customer has and whether another would help. Not having a product is never treated as a reason to suggest it. <b>Worth raising</b> appears only after the customer confirms the problem and you record how they work today, what it costs them and that you checked the fit.</p>
-<p>Only selected excerpts, notes and layouts are saved in this browser. Remove a customer from Switch company. Local storage can be cleared by your device. Do not use sensitive information on shared devices.</p>
+<p>Only selected excerpts, notes and layouts are saved in this browser. Remove a customer from Switch company. Your browser or device can clear them, so choose <b>Back up</b> under Switch company to save everything to one file. <b>Restore a backup</b> opens that file in another browser, on another computer or in the other copy of the app. It asks before it replaces a company. Files are not kept in step by themselves. Do not use sensitive information on shared devices.</p>
 <h3>Follow one purchase</h3>
 <p>Open <b>Learn the basics</b>. Pick a box to see what happens, who handles it and one question you could ask. Use <b>Next step</b> to go slowly.</p>
 <p>Drag any box to move it. Drag the background to pan. Pinch to zoom or use the zoom buttons. Tap the percentage to fit the map. Reset restores the original layout.</p>
@@ -1449,7 +1449,86 @@ const D=(()=>{
  }
  const company=()=>data.accounts.find(o=>o.uid===data.active);
  let memoryOnly=false;
- function save(){try{localStorage.setItem(STORE,JSON.stringify(data));memoryOnly=false}catch{memoryOnly=true}}
+ function save(){stamp();try{localStorage.setItem(STORE,JSON.stringify(data));memoryOnly=false}catch{memoryOnly=true}}
+ // Backups. One file holds every company whole, so whatever a company keeps is backed up without a list of fields here.
+ const BACKUP='flowLab.backup.v1',LAYOUT='flowLab.map2.',FORMAT=1;
+ // A short mark of what an account holds, to tell whether it changed. The date of the change is not part of it.
+ function mark(a,own=true){
+  const {edited,...x}=a;if(!own)delete x.uid;
+  const text=JSON.stringify(x);let h=5381,g=52711;
+  for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);h=(33*h^c)|0;g=(31*g+c)|0}
+  return [h>>>0,g>>>0,text.length].map(n=>n.toString(36)).join('.')
+ }
+ const marks=new Map(data.accounts.map(a=>[a.uid,mark(a)]));
+ function stamp(){for(const a of data.accounts){const m=mark(a);if(marks.get(a.uid)!==m){a.edited=Date.now();marks.set(a.uid,m)}}}
+ // An example that nobody worked on is not worth backing up. The app can always make it again.
+ const untouched=a=>!!a.sample&&mark(a,false)===mark(makeAccount(a.name,a.body,true),false);
+ let safe={at:0,marks:{}};
+ function backedUp(){try{const x=JSON.parse(localStorage.getItem(BACKUP));if(x?.marks)safe=x}catch{}return safe}
+ function setBackedUp(at,list){safe={at:at||backedUp().at,marks:{...(at?{}:backedUp().marks),...list}};try{localStorage.setItem(BACKUP,JSON.stringify(safe))}catch{}}
+ const notBackedUp=()=>{const m=backedUp().marks;return data.accounts.filter(a=>!untouched(a)&&m[a.uid]!==mark(a))};
+ function layoutsOf(id){
+  const out={};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(LAYOUT+id+'.'))out[k]=JSON.parse(localStorage.getItem(k))}}catch{}
+  return out
+ }
+ function makeBackup(now=new Date()){
+  const list=data.accounts.filter(a=>!untouched(a)),two=n=>String(n).padStart(2,'0');
+  return {filename:'Finance_Flow_Lab_backup_'+[now.getFullYear(),two(now.getMonth()+1),two(now.getDate())].join('-')+'.json',count:list.length,marks:Object.fromEntries(list.map(a=>[a.uid,mark(a)])),
+   text:JSON.stringify({app:'Finance Flow Lab',format:FORMAT,saved:now.toISOString(),active:data.active,accounts:list,layouts:Object.assign({},...list.map(a=>layoutsOf(a.uid)))},null,1)}
+ }
+ const plainId=v=>typeof v==='string'&&/^[\w-]{1,80}$/.test(v),isMap=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ // Fixes the shape of an account from a file, and leaves anything it does not know as it is.
+ function tidy(x){
+  if(!isMap(x)||typeof x.name!=='string'||!x.name.trim()||typeof x.body!=='string')return null;
+  const a={...x,name:x.name.slice(0,90)};
+  if(!plainId(a.uid))a.uid=uid();
+  for(const k of ['extra','answers','assign','org','team','products'])if(!isMap(a[k]))a[k]={};
+  for(const k of ['deal','reading'])if(k in a&&!isMap(a[k]))delete a[k];
+  for(const k of ['sources','practice'])if(k in a&&!Array.isArray(a[k]))delete a[k];
+  if('assume' in a&&typeof a.assume!=='string')a.assume='';
+  if('edited' in a&&!Number.isFinite(a.edited))delete a.edited;
+  if(Object.entries(a.extra).some(([k,r])=>!plainId(k)||r?.id!==k))return null;
+  // The app reads the account once before it is kept, so a damaged file cannot stop the app from opening.
+  const kept=data;data={active:a.uid,accounts:[a]};
+  try{parse();allFits();calls();shortPlan(routes.filter(r=>!['ok','ruled'].includes(r.state)));return a}catch{return null}finally{data=kept;parse()}
+ }
+ function readBackup(text){
+  let x;try{x=JSON.parse(text.replace(/^\uFEFF/,''),(k,v)=>k==='__proto__'?undefined:v)}catch{}
+  if(x?.app!=='Finance Flow Lab'||!Array.isArray(x.accounts))throw Error('This is not a Finance Flow Lab backup. Choose a file that Back up made.');
+  if(x.format>FORMAT)throw Error('This backup comes from a newer version of the app. Refresh this page, then try again.');
+  const list=x.accounts.map(tidy).filter(Boolean),ids=new Set(),taken=new Set(),pair=new Map();
+  if(!list.length)throw Error(x.accounts.length?'The companies in this backup could not be read.':'This backup has no companies in it.');
+  for(const a of list){if(ids.has(a.uid))a.uid=uid();ids.add(a.uid)}
+  // The same company first, then one with the same name that was added separately.
+  for(const same of [(a,b)=>a.uid===b.uid,(a,b)=>normalized(a.name)===normalized(b.name)])for(const a of list){
+   const b=!pair.has(a)&&data.accounts.find(b=>!taken.has(b)&&same(a,b));if(b){pair.set(a,b);taken.add(b)}
+  }
+  return {saved:x.saved,active:x.active,layouts:isMap(x.layouts)?x.layouts:{},damaged:x.accounts.length-list.length,
+   items:list.map(a=>{const here=pair.get(a);return {a,here,state:!here?'new':mark(a,false)===mark(here,false)?'same':untouched(here)?'new':'differs'}})}
+ }
+ // picks holds one choice for each company that differs. They are backup, here or both.
+ function restore(file,picks){
+  const before=data,next={active:data.active,accounts:[...data.accounts]},was=memoryOnly,same={},moves=[],brought=[];
+  for(const x of file.items){
+   const pick=x.state==='differs'?picks[x.a.uid]:x.state==='same'?'same':'backup';
+   if(pick==='same'){same[x.here.uid]=mark(x.here);continue}
+   if(pick!=='backup'&&pick!=='both')continue;
+   const a=pick==='both'?{...x.a,uid:uid(),name:x.a.name.slice(0,81)+' (backup)'}:x.a;
+   if(pick==='backup'&&x.here){next.accounts[next.accounts.indexOf(x.here)]=a;if(next.active===x.here.uid)next.active=a.uid}
+   else next.accounts.push(a);
+   moves.push([x.a.uid,a.uid,pick==='backup'&&x.here?.uid]);brought.push(a);same[a.uid]=mark(a);marks.set(a.uid,mark(a))
+  }
+  const open=moves.find(m=>m[0]===file.active)||moves[0];
+  if(open)next.active=open[1];
+  data=next;save();
+  if(memoryOnly&&!was){data=before;for(const a of data.accounts)marks.set(a.uid,mark(a));save();throw Error('There is not enough room in this browser for the whole backup. Nothing was changed.')}
+  for(const [from,to,old] of moves)try{
+   if(old)for(const k of Object.keys(layoutsOf(old)))localStorage.removeItem(k);
+   for(const [k,v] of Object.entries(file.layouts))if(k.startsWith(LAYOUT+from+'.')&&Array.isArray(v))localStorage.setItem(LAYOUT+to+k.slice((LAYOUT+from).length),JSON.stringify(v))
+  }catch{}
+  setBackedUp(0,same);return brought
+ }
  let people={},everyone={},fromNotes={},parents={},routes=[],reports=[],warnings=[],told=[],mode='work',focus='',group=0,choice='all',nodeKeys=[],links=[],spec=[],orig=[];
  // The person who does this work here. Without that role it is whoever you chose, or the usual stand in.
  function seat(id,skip=''){
@@ -2276,7 +2355,7 @@ const D=(()=>{
  function top(){
   const a=company(),b=$('discoveryBar'),no=!routes.length;
   const own=!a.sample&&(split(a.body).length+(a.sources||[]).length)>0,count=split(a.body).length+(a.sources||[]).length;
-  $('heading').textContent=a.name;$('sub').innerHTML=[a.sample?'Example company':count+(count===1?' note':' notes'),SIZES[a.team?.size]?.name,INDUSTRIES[a.team?.industry]?.name].filter(Boolean).map(esc).join(' · ')+' · <button class="link" id="accounts">Switch company</button>';
+  $('heading').textContent=a.name;$('sub').innerHTML=[a.sample?'Example company':count+(count===1?' note':' notes'),SIZES[a.team?.size]?.name,INDUSTRIES[a.team?.industry]?.name].filter(Boolean).map(esc).join(' · ')+' · <button class="link" id="accounts">Switch company</button>'+(notBackedUp().length?' · <button class="link" id="backupDue">Not backed up</button>':'');
   $('art').innerHTML='<button id="accountBtn" aria-label="Switch company" title="Switch company">'+icon('people',23)+'</button>';
   $('art').onclick=accounts;
   // One path through the job. The first step invites a new customer while an example is open.
@@ -2290,7 +2369,7 @@ const D=(()=>{
   $('org').onclick=()=>{mode='org';focus='';render()};
   $('prods').onclick=()=>openProduct();
   $('scope').onchange=e=>{if(isProd()){openProduct(e.target.value);return}if(isOrg()){focus=e.target.value;mode='org'}else{choice=e.target.value;group=0}render()};
-  $('accounts').onclick=accounts;$('brief').onclick=brief;bind('claudeRead',()=>reading());$('pathPractice').onclick=()=>practiceCall();
+  $('accounts').onclick=accounts;bind('backupDue',()=>{accounts();$('backUp').scrollIntoView({block:'center'});$('backUp').focus({preventScroll:true})});$('brief').onclick=brief;bind('claudeRead',()=>reading());$('pathPractice').onclick=()=>practiceCall();
   $('pathNotes').onclick=()=>a.sample?editFacts(false,false,true):editFacts();
   $('pathMap').onclick=()=>{mode='work';group=0;choice='all';render();toMap()};
   $('tip').innerHTML=counts();
@@ -2949,15 +3028,63 @@ const D=(()=>{
    commit(()=>{parse();const now=routes.find(x=>x.key===r.key);mode='work';group=Math.max(0,Math.floor(routes.indexOf(now)/3));render(now?.key)})
   })
  }
+ const when=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ const backupAdvice='The file holds your notes, team, answers and practice calls. Anyone who has it can read it, so keep it somewhere private.';
+ function backupState(){
+  const due=notBackedUp(),at=backedUp().at,last=at?' Last backup '+esc(when(at))+'.':'';
+  if(data.accounts.every(untouched))return 'Add a customer first, then save everything to one file.';
+  return due.length?'<b>Not backed up: '+due.map(a=>esc(a.name)).join(', ')+'.</b>'+last:'<b>Everything is backed up.</b>'+last
+ }
+ async function backUp(){
+  const file=makeBackup(),run=ticket;
+  try{
+   if(saveFile)await saveFile.save({filename:file.filename,data:file.text});
+   else if(window.claude)throw {code:'unavailable'};
+   else{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([file.text],{type:'application/json'}));link.download=file.filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)}
+   // Only what was in the file counts as backed up, even if something changed while the browser asked where to save it.
+   setBackedUp(Date.now(),file.marks);if(tab===4)top();
+   if(run===ticket&&dialog.open){accounts();$('backUp').textContent='Backed up';$('backUp').scrollIntoView({block:'center'});$('backUp').focus({preventScroll:true})}
+  }catch(e){if(run===ticket&&dialog.open)error(e?.code==='declined'?'Nothing was saved. Choose Back up to try again.':e?.code==='rate_limited'?'A save is already waiting for your answer. Finish that one, then try again.':'This view cannot save files. Open the app in a browser on a computer and back up there.')}
+ }
+ function restoreForm(file){
+  const differs=file.items.filter(x=>x.state==='differs'),fresh=file.items.filter(x=>x.state==='new'),same=file.items.filter(x=>x.state==='same');
+  const choices=tselect('','Choose what to do','')+tselect('backup','Replace it with the backup')+tselect('here','Keep the one here')+tselect('both','Keep both');
+  const dated=x=>{const h=x.here.edited,b=x.a.edited;return 'Changed here '+(h?when(h):'on an unknown date')+'. In the backup '+(b?when(b):'on an unknown date')+'.'+(h&&b&&h!==b?(b>h?' The backup is newer.':' The one here is newer.'):'')};
+  const names=l=>l.map(x=>esc(x.a.name)).join(', '),saved=Date.parse(file.saved);
+  modal('Restore a backup',(saved?'<p>Backed up '+esc(when(saved))+'.</p>':'')+
+   (fresh.length?'<p><b>Will be added:</b> '+names(fresh)+'</p>':'')+(same.length?'<p><b>Already here and the same:</b> '+names(same)+'</p>':'')+
+   (file.damaged?'<p class="notice">'+file.damaged+(file.damaged===1?' company':' companies')+' in this file could not be read and will be left out.</p>':'')+
+   (differs.length?'<h3>Already here, but different</h3><p>Replacing a company erases the version in this browser.</p>'+(differs.length>1?'<label for="pickAll">All of them at once</label><div class="scope"><select id="pickAll">'+choices+'</select></div>':'')+
+    differs.map((x,i)=>'<label for="pick'+i+'">'+esc(x.a.name)+'</label><p class="small">'+esc(dated(x))+'</p><div class="scope"><select id="pick'+i+'">'+choices+'</select></div>').join(''):'')+
+   '<div class="dactions actionEnd">'+(fresh.length||differs.length?button('doRestore','Restore','primary'):'')+button('backAccount',fresh.length||differs.length?'Cancel':'Back')+'</div>');
+  bind('backAccount',accounts);
+  // Nothing to bring in, and the file proves that these are backed up.
+  if(!fresh.length&&!differs.length){restore(file,{});top()}
+  if(differs.length>1)$('pickAll').onchange=e=>differs.forEach((_,i)=>$('pick'+i).value=e.target.value);
+  bind('doRestore',()=>{
+   const picks=Object.fromEntries(differs.map((x,i)=>[x.a.uid,$('pick'+i).value])),open=differs.findIndex(x=>!picks[x.a.uid]);
+   if(open>=0){$('pick'+open).focus();return error('Choose what to do with '+differs[open].a.name+'.')}
+   try{const brought=restore(file,picks);if(!brought.length)return accounts();focus='';commit()}catch(e){error(e.message)}
+  })
+ }
  function accounts(){
   modal('Companies','<p>Each company keeps its own notes, roles and decisions in this browser.</p><div class="dlist">'+data.accounts.map((a,i)=>'<button data-account="'+i+'">'+esc(a.name)+'<small>'+(a.uid===data.active?'Open':a.sample?'Example':'Saved here')+'</small></button>').join('')+'</div>'+
    '<div class="dactions">'+button('addCo','Add a customer','primary')+button('editCo','Edit notes')+'</div>'+
+   '<h3>Back up your companies</h3><p>'+backupState()+' '+backupAdvice+'</p><div class="dactions">'+button('backUp','Back up',notBackedUp().length?'primary':'')+button('restoreFile','Restore a backup')+'</div><input type="file" id="backupFile" accept=".json,application/json" aria-label="Backup file" hidden>'+
    '<h3>Try another example</h3><div class="dlist">'+examples.map(([nm,x],i)=>'<button data-sample="'+i+'">'+esc(nm)+'<small>'+['Card statements','Hiring and renewals','Supplier orders','Travel and expenses'][i]+'</small></button>').join('')+'</div>'+
    section('Remove this company','<p>Erase '+esc(company().name)+' and its notes from this browser.</p>'+button('forget','Delete this company')));
   function switchTo(a){data.active=a.uid;focus='';commit()}
   dialog.querySelectorAll('[data-account]').forEach(el=>el.onclick=()=>switchTo(data.accounts[+el.dataset.account]));
   dialog.querySelectorAll('[data-sample]').forEach(el=>el.onclick=()=>{const ex=examples[+el.dataset.sample];let a=data.accounts.find(b=>b.sample&&b.body===ex[1]);if(!a){a=makeAccount(...ex,true);data.accounts.push(a)}switchTo(a)});
   bind('addCo',()=>editFacts(false,false,true));bind('editCo',()=>editFacts());
+  $('backUp').disabled=data.accounts.every(untouched);bind('backUp',backUp);bind('restoreFile',()=>$('backupFile').click());
+  $('backupFile').onchange=async()=>{
+   const f=$('backupFile').files[0],run=ticket;if(!f)return;
+   try{
+    if(f.size>5e7)throw Error('This file is too large to be a backup.');
+    const text=await f.text();if(run===ticket)restoreForm(readBackup(text))
+   }catch(e){if(run===ticket){error(e instanceof DOMException?'This file could not be opened. Try choosing it again.':e.message);$('backupFile').value=''}}
+  };
   bind('forget',()=>{data.accounts=data.accounts.filter(a=>a.uid!==data.active);if(!data.accounts.length)data.accounts.push(makeAccount(...examples[0],true));switchTo(data.accounts[0])})
  }
 

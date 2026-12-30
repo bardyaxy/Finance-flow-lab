@@ -369,5 +369,38 @@ short=context.shorter({body:hand,answers:deeper.answers});assert.ok(short.text.i
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2])]);short=context.shorter({body:many,reading:got});
 assert.match(short.html,/Claude’s idea\./);assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,2);assert.match(short.text,/Claude’s idea, not confirmed\. Spending is seen too late\nAsk the Controller/);
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2],{why:'They lost $4,000.'})]);assert.doesNotMatch(context.shorter({body:many,reading:got}).html,/Claude’s idea\./)}
-console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude and practice call tests.');
+// Backup and restore. One file moves every company whole, and nothing is replaced without a choice.
+{const start=()=>{
+ const kept=new Map(),box={localStorage:{get length(){return kept.size},key:i=>[...kept.keys()][i],getItem:k=>kept.get(k)??null,setItem(k,v){if(box.full&&v.length>200)throw Error('full');kept.set(k,String(v))},removeItem:k=>kept.delete(k)},kept};
+ runInNewContext(model+';Object.assign(globalThis,{save,makeBackup,readBackup,restore,notBackedUp,setBackedUp,makeAccount,all:()=>data,use:a=>{data.accounts.push(a);data.active=a.uid;save();return a}})',box);return box
+};
+const names=b=>Array.from(b.all().accounts,a=>a.name),one=start();
+assert.equal(one.notBackedUp().length,0);assert.equal(one.makeBackup().count,0);
+const rich=one.use(Object.assign(one.makeAccount('Quill Goods',hand),{later:{any:'field'},practice:[{team:[{id:'am'}],turns:[]}],deal:{x:'y'},answers:{recon:{state:'',note:'',signature:'',pain:{size:'Six hours.'}}}}));
+one.localStorage.setItem('flowLab.map2.'+rich.uid+'.5.206','[{"x":1,"y":2}]');
+assert.equal(one.notBackedUp().length,1);assert.ok(rich.edited);
+const file=one.makeBackup(new Date(2026,11,30));assert.equal(file.filename,'Finance_Flow_Lab_backup_2026-12-30.json');assert.equal(file.count,1);
+one.setBackedUp(1,file.marks);assert.equal(one.notBackedUp().length,0);
+rich.body+='\nMore.';one.save();assert.equal(one.notBackedUp().length,1);rich.body=hand;one.save();assert.equal(one.notBackedUp().length,0);
+// Another browser gets the same account, fields the app does not know included, and opens on it.
+const two=start();let read=two.readBackup(file.text);assert.equal(read.items[0].state,'new');two.restore(read,{});
+const there=two.all().accounts.find(a=>a.uid===rich.uid),bare=a=>{const {edited,...x}=JSON.parse(JSON.stringify(a));return x};
+assert.deepEqual(bare(there),bare(rich));assert.equal(two.all().active,rich.uid);assert.equal(two.kept.get('flowLab.map2.'+rich.uid+'.5.206'),'[{"x":1,"y":2}]');assert.equal(two.notBackedUp().length,0);
+assert.equal(two.readBackup(file.text).items[0].state,'same');
+// Different versions wait for a choice.
+there.body+='\nThe CFO wants a faster close.';two.save();
+const again=pick=>{read=two.readBackup(file.text);assert.equal(read.items[0].state,'differs');two.restore(read,pick?{[rich.uid]:pick}:{})};
+again('');again('here');assert.match(two.all().accounts.find(a=>a.uid===rich.uid).body,/faster close/);
+again('both');assert.deepEqual(names(two),['Harbor Goods','Quill Goods','Quill Goods (backup)']);assert.equal(two.kept.has('flowLab.map2.'+two.all().active+'.5.206'),true);
+again('backup');assert.equal(two.all().accounts.find(a=>a.uid===rich.uid).body,hand);assert.equal(names(two).length,3);
+// A company added separately under the same name also waits for a choice.
+const three=start();three.use(three.makeAccount('quill goods','Late invoices.'));assert.equal(three.readBackup(file.text).items[0].state,'differs');
+// No room means no change.
+const four=start();four.save();four.full=true;assert.throws(()=>four.restore(four.readBackup(file.text),{}),/not enough room/);assert.deepEqual(names(four),['Harbor Goods']);
+// Wrong and damaged files.
+const bad=(x,why)=>assert.throws(()=>start().readBackup(typeof x==='string'?x:JSON.stringify(x)),why);
+bad('hello',/not a Finance Flow Lab backup/);bad('null',/not a Finance/);bad({...JSON.parse(file.text),format:2},/newer version/);bad({app:'Finance Flow Lab',format:1,accounts:[]},/no companies/);
+bad({app:'Finance Flow Lab',format:1,accounts:[{name:'A',body:'',answers:{recon:5,bills:null},sources:[null]}]},/could not be read/);
+read=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old one',body:hand,uid:'"><b>'},7]}));assert.equal(read.damaged,1);assert.match(read.items[0].a.uid,/^\w+$/)}
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call and backup tests.');
 
