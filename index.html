@@ -215,6 +215,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .clue{--status:#905404;--bg:#fff7e7;--edge:#dcb377}
 .ok,.ruled{--status:#046958;--bg:#e6f8f1;--edge:#5eb7a2}
 .unknown{--status:#6242a6;--bg:#f5efff;--edge:#ae97da}
+.dlegend .ask:before{background:#fff0f1;box-shadow:inset 0 0 0 1.5px #b12036}
 .dnode.yes,.state.yes{--status:#fff;--bg:#b12036;--edge:#b12036}
 .context{--status:#234ba1;--bg:#edf4ff;--edge:#97b6e5}
 .dnode:not(.plain){background:var(--bg);border-color:var(--edge)}
@@ -2388,14 +2389,14 @@ const D=(()=>{
   }
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const txt=plan.join('\n');
-  modal('Call plan','<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details>');
+  modal('Call plan · '+a.name,'<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details>');
   bind('printPlan',()=>window.print());
   bind('copyPlan',async()=>{try{await navigator.clipboard.writeText(txt);$('copyPlan').textContent='Copied'}catch{$('planText').open=true;let r=document.createRange();r.selectNodeContents($('dPlan'));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);$('copyPlan').textContent='Text selected'}});
   bind('savePlan',()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));link.download='Call_plan.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)})
  }
- // Paper cannot be tapped, so a printed plan shows every lead in full.
+ // Paper cannot be tapped, so a printed plan opens every lead. Extra evidence stays folded to save pages.
  let shut=[];
- addEventListener('beforeprint',()=>{shut=[...dialog.querySelectorAll('#planView details:not([open])')];shut.forEach(d=>d.open=true)});
+ addEventListener('beforeprint',()=>{shut=[...dialog.querySelectorAll('#planView .plead:not([open])')];shut.forEach(d=>d.open=true)});
  addEventListener('afterprint',()=>{shut.forEach(d=>d.open=false);shut=[]});
  $('discover').onclick=showCompany;
  return {showCompany,drawLines,pick,layoutKey,createGraph,render,prev:()=>isOrg()?nextRoute(-1):brief(),next:()=>isProd()||isOrg()||routes.length>1?nextRoute(1):editFacts(false,true)}
