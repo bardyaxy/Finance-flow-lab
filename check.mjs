@@ -1,12 +1,13 @@
 // Test the same local matching rules that ship in index.html. No network calls.
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { runInNewContext, Script } from 'node:vm';
 import assert from 'node:assert/strict';
 const page = readFileSync(new URL('./index.html',import.meta.url),'utf8');
 // Colors are chosen for a light page, so a dark viewer must not restyle windows or form controls.
 assert.match(page,/:root\{color-scheme:only light!important\}/);
 assert.match(page,/\ndialog\{[^}]*background:#fff/);
 const src=page.split('<script>')[1].split('</script>')[0];
+new Script(src); // The whole page has to compile. A name used twice would leave it blank.
 const take=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const model=take('const profiles =','const replies =')+
  take('const roles={};',' // Build a compact reporting tree')+
@@ -16,7 +17,7 @@ const model=take('const profiles =','const replies =')+
  take(' // Practice calls. Claude makes up',' // Practice screens.')+
  take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take('function shortPlan(',' // In the plan the next question');
 const context={};
-const practice=';const icon=()=>"";globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
+const practice=';const icon=()=>"";globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{question,alsoAsk,readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
 runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
@@ -203,8 +204,85 @@ assert.equal(Object.keys(crew({roles:Object.fromEntries(Object.keys(roles).map(k
 assert.equal(seen(hand,{team:{size:'tiny'},answers:reply('No, the bank feed handles it.')}).recon,'ruled');
 for(const [t,n] of [['The company has 11 employees.',11],['We had 1,250 full-time employees in May.',1250],['A 40-person company.',40],['We hired 30 employees last year.',0],['We have 12 employees in Finance.',0],['We serve 300 people.',0]])assert.equal(context.count(t),n,t);}
 
+// Dividing one cost between teams is its own job. A match between an order, a delivery and a bill is another.
+reads('Three way splits take ten hours each month, so the CFO gets the report two days late.',{splits:'ask',close:'ask'});
+reads('Shared software costs get allocated to five departments by hand.',{splits:'ask'});
+reads('Two way splits are easy.',{splits:'ok'});
+reads('Our three way match is manual.',{delivery:'ask'});reads('We run a three-way match on every PO.',{delivery:'clue',order:'clue'});
+reads('The supplier split the delivery into two trucks.',{delivery:'clue'});
+for(const t of ['We had a three way call with the bank.','Our controller splits her week between two companies.'])reads(t,{unplaced:'unknown'});
+reads('We allocate budget by department.',{budget:'clue'});reads('Our spend is split between Amex and Ramp.',{cards:'ask'});
+assert.ok(context.fits({body:'Four way splits take all day.'}).accounting.rel.some(r=>r.key==='splits'));
+// A late report belongs to the close unless it is another team's report.
+for(const t of ['The CFO gets the report two days late.','The board deck is always a week late.','We are still waiting on the financials for October.'])reads(t,{close:'ask'});
+reads('Accounting and Marketing have different budget numbers.',{budget:'ask'});reads('Late invoices are rare.',{bills:'ok'});
+reads('Expense reports come in late.',{receipts:'ask'});reads('Procurement reports to the CFO.',{});
+
+// Two people can tell it differently. Both notes stay in view and the lead stays open, whichever note came last.
+const plain=x=>JSON.parse(JSON.stringify(x)),torn=(body,extra={})=>plain(context.simulate({body,...extra}).routes.filter(r=>r.torn).map(r=>[r.key,r.state,...r.torn.map(f=>f.txt)]));
+const onTime='Accounting says the close is on time.',isLate='The CFO says the reports are always late.';
+assert.deepEqual(torn(onTime+' '+isLate),[['close','ask',onTime,isLate]]);
+assert.deepEqual(torn(isLate+'\n'+onTime),[['close','ask',isLate,onTime]]);
+assert.deepEqual(torn('Accounting says reconciliation is fine. The CFO says it delays the report.')[0].slice(0,2),['recon','ask']);
+assert.deepEqual(torn('Marketing says the budget is fine. Finance disagrees.')[0].slice(0,2),['budget','ask']);
+assert.deepEqual(torn('Marketing says they have budget left.\nFinance says the budget is gone.')[0].slice(0,2),['budget','ask']);
+assert.deepEqual(torn('Procurement says approvals are quick, but store managers wait two weeks.')[0].slice(0,2),['requests','ask']);
+assert.deepEqual(torn('The Controller says the close takes five days. The CFO says it takes ten.')[0].slice(0,2),['close','ask']);
+assert.deepEqual(torn('Receipts are missing for most trips. Receipts for software are fine.').map(x=>x[0]),['receipts']);
+// So do a wish for something better, a plan that never arrives and a system one of them calls disconnected.
+for(const [t,key] of [['Accounting says the close is on time. The CFO wants it sooner.','close'],['Store managers say they never get their budgets. Finance says budgets go out every month.','budget'],
+ ['IT says the ERP is integrated. The Controller says the ERP is not connected to anything.','sync'],['The VP of Finance says we close in five days. The Controller says it is closer to twelve.','close']])assert.deepEqual(torn(t).map(x=>x[0]),[key],t);
+// Two different numbers for one thing are a disagreement too. The second person rarely repeats what was counted.
+for(const [t,key] of [['Finance says we have 12 overdue invoices. Procurement says there are 20.','ar'],['The CFO says software costs $90,000 a year. IT says it is closer to $140,000.','vendors'],
+ ['The Controller says month end takes six days, but the VP of Finance says four.','close'],['The bank shows $480,000 in cash. NetSuite shows $430,000.','cash'],['Marketing says its budget is $300,000. The CFO says $250,000.','budget'],
+ ['IT says 80% of transactions sync overnight. Accounting says it is more like half.','sync'],['Procurement says the contract renews in March. Finance has it in May.','vendors'],['Employees say reimbursements take 20 days. AP says they are paid in five.','repay'],
+ ['AP says 25 invoices are waiting. The CFO was told there are 10.','bills'],['The Controller says the ledger is reconciled. The auditor says it isn’t.','recon'],['The CFO says automation will save a hire. The Controller says it won’t.','staffing']]){
+ const all=plain(context.simulate({body:t}).routes);assert.deepEqual(all.map(r=>[r.key,r.state,r.torn?.length]),[[key,'ask',2]],t);
+}
+// Different things, the same number in other words, and what each team needs for itself are not.
+for(const t of ['The CFO says the close takes five days. AP says invoices take two days to approve.','The Controller says 12 invoices are late. AP says seven of them are disputed.','The Controller says the close takes five days. The CFO says it was two days late.',
+ 'Finance says we have about 20 overdue invoices. Procurement says 19.','AP says 12 invoices are late. The CFO says it takes three days.','The CFO says software costs $90,000 a year. IT says $7,500 a month.','The Controller says month end takes 30 days. The CFO says it takes a month.','Marketing says it has a budget of $50,000. Sales says it has a budget of $20,000.','Marketing spends $20,000 a month on software. Sales spends $35,000 a month on software.',
+ 'The CFO says approvals take two days. The CFO says approvals above $10,000 take ten days.','The CFO says the close takes five days. The Controller says ten. The Controller now says five.'])assert.deepEqual(torn(t),[],t);
+// When I cannot place the first sentence, the second stays with it, and mapping the first by hand moves both.
+const people210='HR says we have 210 employees.',counted=people210+' Payroll says 198.';
+assert.deepEqual(plain(context.simulate({body:counted}).routes.map(r=>[r.state,r.facts.map(f=>f.txt)])),[['unknown',[people210,'Payroll says 198.']]]);
+assert.deepEqual(plain(context.simulate({body:counted,assign:{[people210]:{topic:'growth'}}}).routes.map(r=>[r.key,r.state,r.torn?.length])),[['growth','ask',2]]);
+// Once a headcount has set the company size there is nothing to place, until somebody gives another one. It never joins the note before it.
+const owed='Finance says we have 12 overdue invoices.\n';
+assert.deepEqual(plain(context.simulate({body:owed+people210,team:{size:'mid'}}).routes.map(r=>[r.key,r.facts.length])),[['ar',1]]);
+assert.deepEqual(plain(context.simulate({body:owed+counted,team:{size:'mid'}}).routes.map(r=>[r.topic.id,r.facts.length])),[['ar',1],['other',2]]);
+assert.deepEqual(plain(context.simulate({body:'The CFO says cash is tight.\nProcurement reports to the CFO.\nFinance disagrees.'}).routes.map(r=>[r.topic.id,r.facts.length])),[['cash',1],['other',1]]);
+// The first question settles the difference without telling one side what the other said. The usual one follows.
+for(const [t,q] of [['Finance says we have 12 overdue invoices. Procurement says there are 20.',/^When you look at customer collections, what number/],['The CFO says the close takes five days. The Controller says ten.',/^With the monthly close, when does the clock start/],['The bank shows $480,000 in cash. NetSuite shows $430,000.',/^When you look at cash, what number/],['The warehouse says deliveries take six days. The buyer says ten.',/^With deliveries, when/],['Accounting says the close is on time. The CFO disagrees.',/last time/]]){
+ const r=context.simulate({body:t}).routes[0];assert.match(context.question(r,r.main),q,t);assert.equal(context.alsoAsk(r,r.main)[0],r.topic.questions[r.at[r.main][0]]);
+}
+assert.equal(context.simulate({body:'The contract renews in May.'}).routes[0].facts[0].source,'Account note');
+// Saying what changed, waving it off or agreeing settles it. So does the same length of time in other words.
+for(const [t,want] of [['Receipts were a mess last year. Receipts are fine now.','ok'],['Receipts are fine. Last year they were a mess.','ok'],['The close takes five days. That’s fine with us.','ok'],['The close takes five days, but that’s fine.','ok'],
+ ['Accounting says the close is on time. The Controller agrees.','ok'],['The Controller says the close takes five days. The CFO says it takes a week.','ask'],['Accounting says the close takes five days. The CFO says the reports arrive two days late.','ask'],
+ ['The close takes five days. In December the close takes ten days.','ask']]){
+ const r=context.simulate({body:t}).routes;assert.equal(r[0].state,want,t);assert.equal(r.some(x=>x.torn),false,t);
+}
+// An answer from the call settles a note that names nobody. It does not speak for the person a note names.
+const closing=(body,note,state='')=>context.simulate({body,answers:{close:context.decide(context.simulate({body}).routes.find(r=>r.key==='close'),state,note)}}).routes.find(r=>r.key==='close');
+assert.equal(closing('The close is always late.','The close is on time.').state,'ok');
+assert.equal(closing(isLate,'The close is on time.').state,'ask');assert.equal(closing(isLate,'The close is on time.').torn.length,2);
+assert.equal(closing(isLate,'The close is on time.','ruled').state,'ruled');assert.equal(closing(onTime+' '+isLate,'They checked the dates.','ruled').torn,null);
+assert.equal(closing('The CFO says the close takes five days.','It takes ten days.').torn.length,2);assert.equal(closing('The close takes five days.','It takes ten days.').torn,null);
+assert.deepEqual(plain(closing('The CFO says the close is on time.','The Controller says it isn’t.').torn.map(f=>f.source)),['Account note','Customer answer · Monthly close']);
+// The speaker is not the topic. A team's name counts only when nothing else is named.
+reads('The warehouse says the invoices are wrong.',{bills:'ask'});reads('The payroll manager says changes arrive late.',{payroll:'ask'});
+reads('Accounting runs the monthly close. The CFO says it happens in the second week.',{close:'clue'});
+reads('Approvals are slow. We needed photos, so I can’t promise I’d have said no.',{requests:'ask',unplaced:'unknown'});
+reads('IT tells Procurement about unused software seats after renewal deadlines.',{vendors:'ask'});
+// One line can lead two topics. The short plan shows it once, unless somebody told the second one differently.
+for(const [more,want] of [['',['Shared costs','Receipts','Supplier invoices']],['Accounting says the close finishes on time.',['Shared costs','Monthly close','Receipts']]])
+ assert.deepEqual(Array.from(context.shorter({body:'Three way splits take ten hours each month, so the CFO gets the report two days late.\n'+more+'\nWe chase missing receipts.\nSupplier invoices arrive late.'}).text.matchAll(/^\d\. (.+) · /gm),m=>m[1]),want);
+// No practice account starts with a disagreement.
+for(const x of context.examplesData)assert.equal(torn(x[1]).length,0,x[0]);
+
 // Asking Claude. Only the private copy can, so the replies here are written by hand and test what the app does with them.
-const plain=x=>JSON.parse(JSON.stringify(x)),notes=(...rows)=>rows.join('\n');
+const notes=(...rows)=>rows.join('\n');
 const quill=notes(hand,'Department heads keep blowing past their numbers.','Marketing is waiting to book an event.','Procurement reports to the CFO.','Our travel process runs smoothly.');
 const asked=context.ask({name:'Quillback Outfitters',body:quill,assume:'Approvals may be slow.',answers:reply('Fine. The team hates month end.','ruled','recon',quill)});
 assert.match(asked,/\n1\. \[Your assumption\] Approvals may be slow\.\n2\. \[Account note\] Accounting matches card statements by hand\.\n/);
