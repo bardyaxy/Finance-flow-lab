@@ -12,7 +12,7 @@ const model=take('const profiles =','const replies =')+
  take('const conditional=','function editFacts(')+
  take(' // The seven layers of a discovery',' // Practice screens.');
 const context={};
-const practice=';globalThis.practiceCase=(props,who,key)=>{simulate(props);return casePrompt(who,routes.find(r=>r.key===key),"guarded","real")};Object.assign(globalThis,{readCase,talkMessages,spoken,coachPrompt,readCoach,layers,nextPerson,casePrompt});';
+const practice=';globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,layers,nextPerson,casePrompt,upgrade});';
 runInNewContext(model+practice+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
@@ -224,39 +224,56 @@ map=context.approve(got.moves);assert.deepEqual(spots(map),{review:'ask'});asser
 got=says({body:quill},{[hand]:[['recon'],'problem']},[idea([1,2])]);assert.equal(context.approve([]).ideas.length,1);
 got=says({body:quill},{[hand]:[['recon'],'problem']},[idea([1,2])]);context.simulate({body:hand,reading:got});assert.equal(context.approve([]).ideas.length,0);assert.equal(context.approve([]).fresh,false);
 // Practice calls. The replies here are written by hand and test what the app does with them.
-const staff={body:quill,assume:'Approvals may be slow.'};
-const caseAsk=context.practiceCase(staff,'am','recon');
-assert.match(caseAsk,/THE PERSON\nSenior Accounting Manager/);assert.match(caseAsk,/\nReconciliation\. /);assert.match(caseAsk,/\[Your assumption\] Approvals may be slow\./);
+const staff={body:quill,assume:'Approvals may be slow.'},{am,vp}=context.catalog.roles;
+const caseAsk=context.practiceCase(staff,['am'],'recon');
+assert.match(caseAsk,/PERSON 1\nSenior Accounting Manager/);assert.match(caseAsk,/\nReconciliation\. /);assert.match(caseAsk,/\[Your assumption\] Approvals may be slow\./);assert.doesNotMatch(caseAsk,/PERSON 2/);
 assert.doesNotMatch(caseAsk.split('OTHER PEOPLE THERE')[1].split('\n')[1],/Senior Accounting Manager/);
-const made={opening:'Hi there.',surface:'All fine.',remark:'Fridays, you know.',fit:true,why:'The cards arrive in different formats.',facts:[
- {kind:'impact',text:'The close waited second days.',earn:'what waits?'},{kind:'process',text:'We match four statements.',earn:'what happens on Friday'},{kind:'magic',text:'We use a shared sheet.'},{kind:'size',text:'It takes six hours.',earn:'how long'},{text:''}],unknown:[{what:'Which budgets moved.',who:'VP of Finance'},{what:'x'}]};
-const kase=context.readCase(made);
-assert.deepEqual(plain(kase.facts.map(f=>[f.kind,f.earn])),[['process','what happens on Friday'],['process',''],['size','how long'],['impact','what waits']]);
+const pairAsk=context.practiceCase(staff,['am','vp'],'recon');
+assert.match(pairAsk,/PERSON 2\nVP of Finance/);assert.match(pairAsk,/THE CALL\nFirst meeting\./);assert.doesNotMatch(pairAsk.split('OTHER PEOPLE THERE')[1].split('\n')[1],/VP of Finance/);
+const desk=[{kind:'consequence',text:'The close waited two days.',earn:'what waits?'},{kind:'process',text:'We match four statements.',earn:'what happens on Friday'},{kind:'magic',text:'We use a shared sheet.'},{kind:'size',text:'It takes six hours.',earn:'how long'},{text:''}];
+const made={opening:[{who:1,say:'Hi there.'}],people:[{surface:'All fine.',remark:'Fridays, you know.',pushback:'We have no spare time.',facts:desk}],fit:true,why:'The cards arrive in different formats.',unknown:[{what:'Which budgets moved.',who:'VP of Finance'},{what:'x'}]};
+const kase=context.readCase(made,1);
+assert.deepEqual(plain(kase.facts.map(f=>[f.kind,f.earn])),[['process','what happens on Friday'],['process',''],['size','how long'],['consequence','what waits']]);
 assert.equal(kase.unknown.length,1);
-for(const bad of [null,{},{opening:'Hi.',facts:[{text:'One.'}]},{facts:made.facts}])assert.throws(()=>context.readCase(bad),e=>e.code==='invalid_json');
-const call={who:{id:'am',...context.catalog.roles.am},topic:'Reconciliation',style:'guarded',case:kase,turns:[{me:false,t:'Hi there.'},{me:true,t:'What happens on Friday?'},{me:false,t:'We match four statements.'},{me:true,t:'So that delays the close?'},{me:false,t:'Sometimes.'}]};
+for(const bad of [null,{},{...made,opening:[]},{...made,people:[{facts:[{text:'One.'}]}]}])assert.throws(()=>context.readCase(bad,1),e=>e.code==='invalid_json');
+assert.throws(()=>context.readCase(made,2),e=>e.code==='invalid_json');
+const turn=(me,t,who=0)=>me?{me,t}:{me,who,t};
+const call={team:[{id:'am',...am}],limit:25,about:'',topic:'Reconciliation',style:'guarded',case:kase,turns:[turn(false,'Hi there.'),turn(true,'What happens on Friday?'),turn(false,'We match four statements.'),turn(true,'So that delays the close?'),turn(false,'Sometimes.')]};
 const sent=context.talkMessages(call);
-assert.deepEqual(plain(sent.map(m=>m.role)),['user','assistant','user','assistant','user','assistant']);assert.match(sent[0].content,/It takes six hours\. Comes out when asked: how long\./);assert.doesNotMatch(sent[0].content,/out of time/);
-assert.match(context.talkMessages({...call,turns:Array.from({length:37},(_,i)=>({me:i%2===1,t:'x'}))})[0].content,/out of time/);
-assert.equal(context.spoken('Senior Accounting Manager: Hello.','Senior Accounting Manager'),'Hello.');
-assert.match(context.coachPrompt(call),/\n4\. \[Account manager\] So that delays the close\?\n/);
+assert.deepEqual(plain(sent.map(m=>m.role)),['user','assistant','user','assistant','user','assistant']);assert.match(sent[0].content,/It takes six hours\. Comes out when asked: how long\./);assert.doesNotMatch(sent[0].content,/time is up|three minutes/);
+const spent=n=>context.talkMessages({...call,turns:Array.from({length:n},(_,i)=>i%2?turn(true,'word '.repeat(70)):turn(false,'word '.repeat(70)))})[0].content;
+assert.match(spent(41),/about three minutes left/);assert.match(spent(46),/time is up/);
+assert.match(context.coachPrompt(call),/\n4\. \[Account manager\] So that delays the close\?\n/);assert.doesNotMatch(context.coachPrompt(call),/both means/);
 // A comment that points at a missing line, or at the wrong speaker, is dropped. Nothing counts as learned without the customer's own line.
-const coach=x=>context.readCoach({focus:'Follow up.',next:'What happened last Friday?',facts:[{n:1,heard:'full',line:3},{n:2,heard:'full',line:2},{n:3,heard:'full',line:9},{n:4,heard:'hint',line:5}],moments:[{line:5,kind:'shallow',why:'You accepted it.',better:'What did it hold up?'},{line:4,kind:'leading',why:'It held the answer.',better:'What happens next?'},{line:4,kind:'signal',why:'Wrong side.'},{line:40,kind:'good',why:'No such line.'},{line:2,kind:'good',why:'Open.',better:'x'},{line:3,kind:'magic',why:'x'}],person:{who:'the Controller',why:'They own the close.'},fit:{answer:'maybe'},...x},call);
+const coach=(x,s=call)=>context.readCoach({focus:'Follow up.',next:'What happened last Friday?',facts:[{n:1,heard:'full',line:3},{n:2,heard:'full',line:2},{n:3,heard:'full',line:9},{n:4,heard:'hint',line:5}],checks:[{id:'step',result:'yes',line:3},{id:'depth',result:'yes',line:4,why:'You went on.'},{id:'worry',result:'skip'},{id:'both',result:'yes',line:2},{id:'magic',result:'yes',line:2}],moments:[{line:5,kind:'shallow',why:'You accepted it.',better:'What did it hold up?'},{line:4,kind:'leading',why:'It held the answer.',better:'What happens next?'},{line:4,kind:'signal',why:'Wrong side.'},{line:40,kind:'good',why:'No such line.'},{line:2,kind:'good',why:'Open.',better:'x'},{line:3,kind:'magic',why:'x'}],person:{who:'the Controller',why:'They own the close.'},fit:{answer:'maybe'},...x},s);
 const coached=coach();
 assert.deepEqual(plain(coached.facts.map(f=>f.heard)),['full','no','no','hint']);assert.deepEqual(plain(coached.moments.map(m=>[m.line,m.kind,m.better])),[[2,'good',''],[4,'leading','What happens next?'],[5,'shallow','What did it hold up?']]);
-assert.equal(coached.person.who,'Controller');assert.equal(coached.fit.answer,'unclear');assert.equal(coach({person:null}).person,null);
+assert.deepEqual(plain(coached.checks.map(x=>[x.id,x.result])),[['depth','yes'],['step','partly']]);
+assert.equal(coached.person.who,'Controller');assert.equal(coached.fit.answer,'unclear');assert.equal(coach({person:null}).person,null);assert.equal(coach({person:{who:'Senior Accounting Manager'}}).person,null);
 for(const bad of [{focus:''},{next:4},{facts:'x'}])assert.throws(()=>coach(bad),e=>e.code==='invalid_json');
+// Two people on one call. Each line keeps its speaker, on the way in and on the way out.
+const duo={...call,team:[{id:'am',...am},{id:'vp',...vp}],about:'First meeting.',case:context.readCase({...made,opening:[{who:2,say:'Hello.'},{who:1,say:'Hi.'}],people:[made.people[0],{surface:'Growing.',remark:'I like to know by day five.',pushback:'Not before launch.',facts:[{kind:'impact',text:'I held back an order.',earn:'what you had to decide'}]}]},2)};
+duo.turns=[...duo.case.opening,turn(true,'Accounting, what happens on Friday? And VP, what waits?'),...context.splitReply('**Senior Accounting Manager:** We match.\nIt is slow.\n\nVP of Finance: I wait.',duo.team)];
+assert.deepEqual(plain(duo.turns.map(t=>[t.me?'me':t.who,t.t])),[[1,'Hello.'],[0,'Hi.'],['me','Accounting, what happens on Friday? And VP, what waits?'],[0,'We match. It is slow.'],[1,'I wait.']]);
+assert.deepEqual(plain(context.splitReply('Fine.',duo.team)),[{me:false,who:0,t:'Fine.'}]);assert.equal(context.splitReply('VP of Finance:\nYes.',duo.team)[0].t,'Yes.');assert.equal(context.splitReply(' ',duo.team).length,0);
+const duoSent=context.talkMessages(duo);
+assert.deepEqual(plain(duoSent.map(m=>m.role)),['user','assistant','user','assistant']);assert.equal(duoSent[1].content,'VP of Finance: Hello.\nSenior Accounting Manager: Hi.');
+assert.match(context.coachPrompt(duo),/\n5\. \[VP of Finance\] I wait\.\n/);assert.match(context.coachPrompt(duo),/both means they/);
+assert.ok(context.shares(duo).every(x=>x.part>0));assert.equal(context.nextPerson(duo),undefined);
+assert.equal(coach({facts:[{n:1,heard:'no'}],checks:[{id:'both',result:'yes',line:3}]},duo).checks[0].id,'both');
 // One problem followed to a second person. Both calls count toward the layers, and the layers nobody there would know say so.
-const first={...call,coach:coached},second={...call,who:{id:'vp',...context.catalog.roles.vp},before:first,case:context.readCase({...made,facts:[{kind:'process',text:'I read the pack.'},{kind:'impact',text:'I paused a hire.'},{kind:'outcome',text:'Numbers by day three.'}]})};
+const first={...call,coach:coached},second={...call,team:[{id:'vp',...vp}],before:first,case:context.readCase({...made,people:[{facts:[{kind:'process',text:'I read the pack.'},{kind:'consequence',text:'I paused a hire.'},{kind:'outcome',text:'Numbers by day three.'}]}]},1)};
 second.coach=context.readCoach({focus:'x',next:'y',facts:[{n:2,heard:'full',line:3},{n:3,heard:'no'}]},second);
-const depth=s=>Object.fromEntries(context.layers(s).map(x=>[x.id,x.state]));
-assert.deepEqual(depth(first),{problem:'none',cause:'none',size:'no',consequence:'none',impact:'hint',urgency:'none',outcome:'none'});
-assert.deepEqual(depth(second),{problem:'none',cause:'none',size:'no',consequence:'none',impact:'full',urgency:'none',outcome:'no'});
+const depth=s=>Object.fromEntries(context.layers(s).map(x=>[x.id,x.state])),blank={problem:'none',cause:'none',impact:'none',urgency:'none'};
+assert.deepEqual(depth(first),{...blank,size:'no',consequence:'hint',outcome:'none'});assert.deepEqual(depth(second),{...blank,size:'no',consequence:'full',outcome:'no'});
 context.simulate(staff);assert.equal(context.nextPerson(first),'vp');assert.equal(context.nextPerson(second),'am');
-assert.match(context.casePrompt('vp',null,'open','real',first),/WHAT THE SENIOR ACCOUNTING MANAGER KNOWS\nWe match four statements\./);
+assert.match(context.casePrompt(['vp'],null,'open','real','',first),/WHAT THE SENIOR ACCOUNTING MANAGER KNOWS\nWe match four statements\./);
 assert.match(context.coachPrompt(second),/THE CALL BEFORE THIS ONE, WITH THE SENIOR ACCOUNTING MANAGER/);
+// A call saved by the first version still opens.
+const old=context.upgrade({id:'o',who:{id:'am',...am},topic:'',style:'open',case:{opening:'Hi.',surface:'Fine.',remark:'x',facts:[{kind:'size',text:'A day.',earn:''}],unknown:[],fit:false,why:''},turns:[{me:false,t:'Hi.'},{me:true,t:'Hello?'}],coach:null});
+assert.equal(old.team[0].id,'am');assert.equal(context.talkMessages(old).length,3);assert.match(context.coachPrompt(old),/\[Senior Accounting Manager\] Hi\./);
 // A practice call never reaches the notes, the map or what Ask Claude reads.
-assert.deepEqual(spots(context.simulate({...staff,practice:[{...call,id:'a',coach:coached}]})),spots(context.simulate(staff)));
+assert.deepEqual(spots(context.simulate({...staff,practice:[{...duo,id:'a'}]})),spots(context.simulate(staff)));
 assert.doesNotMatch(context.ask({...staff,practice:[{...call,id:'a',coach:coached}]}),/four statements/);
 console.log('Passed account, workflow, role, disqualification, source, product, customer answer, Ask Claude and practice call tests.');
 

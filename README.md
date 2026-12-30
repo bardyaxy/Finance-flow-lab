@@ -35,13 +35,13 @@ It counts toward the viewer's own Claude usage, so there is no API key. Treat it
 
 ## Practice a call in the private copy
 
-**Practice** is a call with someone at the account, played by Claude. It needs the private copy too.
+**Practice** is a call with one or two people at the account, played by Claude, against a clock. It needs the private copy too.
 
-1. Choose who to call, what you want to understand and how forthcoming they are. Claude makes up what that person knows from their job and your notes. They hold back what matters until a question earns it, and they say so when someone else would know. Sometimes the problem you expect is not there.
-2. End the call to get coached. It shows how far you got on seven layers: what is happening, why, how much, what follows, who else it affects, what happens if nothing changes and what success looks like. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
-3. Take the same problem to a second person, such as from Accounting to the VP of Finance. The coaching then looks at both calls together.
+1. Choose who is on the call, what you want to understand, how forthcoming they are and how long you have. Claude makes up what each person knows from their job and your notes. With two people, each sees a different end of the same thing, and one may go quiet unless you bring them in. They hold back what matters until a question earns it, and they say so when someone else would know. Sometimes the problem you expect is not there.
+2. End the call to get coached. It checks whether you went past the first answer, brought in both people, put a number on the problem and agreed a specific next step. It shows who did the talking and how far you got on seven layers: what is happening, why, how much, what follows, who else it affects, what happens if nothing changes and what success looks like. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
+3. After a call with one person, take the same problem to a second person, such as from Accounting to the VP of Finance. The coaching then looks at both calls together.
 
-Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
+The clock counts words as if they were spoken, so typing slowly costs nothing. Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
 
 ## How to interpret it
 
