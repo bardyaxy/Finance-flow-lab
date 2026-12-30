@@ -2293,7 +2293,7 @@ const D=(()=>{
  // A step names who can answer (do is whoever does the work, lead is whoever runs finance), why it is worth asking, and up to four answers with the words that give each away.
  // An answer leads to another step, to >another topic, or to dig, where the layers take over. No first question assumes that something is wrong.
  const step=(who,q,why,to,more={})=>({who,q,why,to,layer:'cause',...more});
- const eased=/\b(?:automatic\w*|on (?:its|their) own|by itself|no (?:manual|extra) work|right away|same day)\b/,byHand=/\b(?:by hand|manual\w*|spreadsheets?|line by line|csvs?|export\w*|download\w*)\b/,again=/\b(?:twice|re-?enter\w*|retyp\w*|rekey\w*|same (?:data|information|details|thing|numbers?|work)|double entry|(?:enter|type|key)\w* .{0,30}\bagain|duplicat\w*|repeat\w*)\b/,mustDo=/\b(?:requir\w*|polic(?:y|ies)|a control|controls|auditors?|mandatory|compliance|(?:has|have) to be (?:reviewed|checked|approved))\b/,rarely=/\b(?:rare(?:ly)?|hardly|seldom|almost (?:never|none)|one or two|a few|most (?:were|are) (?:fine|right|ok))\b/,nothingAt=/^(?:no|none|nothing|nobody|not really)\b/;
+ const eased=/\b(?:automatic\w*|on (?:its|their) own|by itself|no (?:manual|extra) work|right away|same day)\b/,byHand=/\b(?:by hand|manual\w*|spreadsheets?|line by line|csvs?|export\w*|download\w*)\b/,again=/\b(?:twice|re-?enter\w*|retyp\w*|rekey\w*|same (?:data|information|details|thing|numbers?|work)|double entry|(?:enter|type|key)\w* .{0,30}\bagain|duplicat\w*|repeat\w*)\b/,mustDo=/\b(?:requir\w*|polic(?:y|ies)|a control|controls|auditors?|mandatory|compliance|(?:has|have) to be (?:reviewed|checked|approved))\b/,rarely=/\b(?:rare(?:ly)?|hardly|seldom|almost (?:never|none)|one or two|a few|most (?:were|are) (?:fine|right|ok))\b/,nothingAt=/^(?:(?:honestly|well|really|hmm),? )*(?:no|none|nothing|nobody|not really)\b/;
  // Steps that several topics share.
  const shared={
   check:step('do','What did your check catch the last time, if anything?','A second check might catch a real mistake. Removing it could make the process worse.',[['Caught an error',/\b(?:caught|errors?|mistakes?|mismatch\w*|short|wrong (?:price|amount|quantity|count))\b/,'errors'],['Required control',mustDo,'control'],['Repeated work',again,'twice'],['Recorded late',/\b(?:days?|weeks?) later|recorded late|not (?:in|entered|recorded) yet\b/,'gap']]),
@@ -2309,8 +2309,14 @@ const D=(()=>{
   // Where a topic ends without a problem. Leaving it alone is a good result.
   works:step('lead','What would you rather spend our time on?','This works for them. Leave it alone unless something new comes up.',[['One thing still bothers them',null,'dig']],{stop:'Leave this alone'}),
   none:step('lead','Would the team want that time back, or does something else matter more?','No decision changed. Only the time is left to talk about, and only if they care about it.',[['They want the time back',null,'dig']],{stop:'No effect on a decision'}),
-  account:step('lead','Would a short review of what you use today help?','They need a clear picture first. An account review gives them that without a purchase.',[['There is a problem to look at',null,'dig']],{stop:'Offer an account review'})
+  // One person says it works. Whoever leads finance may still need something from it, so hear that before you leave it alone.
+  both:step('lead','What do you need that you don’t get today, if anything?','It works for the person who does it. Check that it also works for Finance before you leave it alone.',[['Nothing',nothingAt,'works'],['One tool instead of two',/\b(?:one|single|fewer|less) (?:tool|system|place|platform)s?\b|\bconsolidat\w*/,'merge'],['To see spending sooner',/\b(?:sooner|earlier|real time|visib\w*|see)\b/,'earlier'],['A picture of what we use',/\b(?:usage|overview|picture|up to speed|recap)\b/,'account']],{again:'What do you have to ask someone for today, if anything?'}),
+  merge:step('am','If this moved into one tool, what would have to stay the same?','The person who does the work knows what a change could break.',[['They’d rather not move it',/\b(?:rather not|not worth|no reason|why would|do not want|don't want|leave it)\b/,'two'],['They named something',/\b(?:approv\w*|check\w*|histor\w*|records?|vendors?|payments?|sync\w*|rules?|nothing)\b/,'compare']],{again:'What would you miss if it went away?'}),
+  two:step('lead','What does keeping both cost you, if anything?','If two tools cost little, keeping both can be right.',[['Not much',/^(?:no|none|nothing|not (?:much|really))\b/,'works'],['Money or time',/\$|\b(?:fees?|costs?|money|hours?|time|twice|licen[cs]es?)\b/,'compare']]),
+  compare:step('lead','Would it help to follow one real example through both and compare?','One example settles it without anyone defending a tool.',[['There is a problem to look at first',null,'dig']],{stop:'Offer to compare one example',offer:true}),
+  account:step('lead','Would a short review of what you use today help?','They need a clear picture first. An account review gives them that without a purchase.',[['There is a problem to look at',null,'dig']],{stop:'Offer an account review',offer:true})
  };
+ const keepAsk='What works well today that you’d want to keep?';
  const trails={
   cards:{start:step('do','What do you use each card for?','Several cards can be a choice. Ask what each one is for before you suggest having fewer.',[['Each has a purpose',/\b(?:on purpose|purpose|backup|rewards|limits?|different (?:uses?|needs))\b/,'together'],['Nobody moved the old ones',/\b(?:never (?:moved|closed)|old (?:ones?|cards?)|leftover|history)\b/,'together'],['Someone combines them',/\b(?:combin\w*|by hand|manual\w*|spreadsheets?|pull\w* together)\b/,'hand']]),
    together:step('do','How do the charges from all of them get into the books?','If the charges already come together, the number of cards may not matter.',[['On their own',eased,'works'],['Someone combines them',/\b(?:combin\w*|by hand|manual\w*|spreadsheets?|someone)\b/,'hand']]),
@@ -2323,9 +2329,11 @@ const D=(()=>{
   coding:{start:step('do','How does a purchase end up in the right department?','The person who knows the answer may not be the person who picks it.',[['Rules or defaults do it',/\b(?:rules?|defaults?|automatic\w*)\b/,'works'],['The buyer picks',/\b(?:buyers?|employees?|cardholders?|they|people) (?:pick|choos|tag|select|enter)\w*/,'pick'],['Accounting works it out',/\b(?:wrong|move[sd]?|reclass\w*|guess\w*|works? it out|accounting|correct\w*)\b/,'moved']]),
    pick:step('do','How often do you change what they picked?','If it is rarely changed, the process works.',[['Hardly ever',rarely,'works'],['Often',/\b(?:often|every|most|half|always)\b/,'moved']],{layer:'size'}),
    moved:step('do','On the last charge you assigned, what did you need to know?','The missing piece tells you who should have been asked.',[['Which team it was for',/\bteam|department\b/,'dig'],['What it was for',/\bwhat it was\b|\bpurpose\b/,'dig'],['Which budget it belongs to',/\bbudget\b/,'dig']])},
-  ramp:{start:step('do','What’s the biggest change your team has seen since going live?','It is in place for a reason. Hear what works before you ask what does not.',[['The old work is gone',/\b(?:no longer|stopped|gone|saves?|saved|easier)\b/,'works'],['Some still happens the old way',/\b(?:still|old way|outside|by hand)\b/,'outside'],['Not much has changed',/\b(?:not much|nothing|hard to (?:say|show))\b/,'expected'],['Few people use it',/\b(?:adopt\w*|inactive|active|not using|use it|%|percent)/,'outside']]),
+  ramp:{start:step('do','What’s the biggest change your team has seen since going live?','It is in place for a reason. Hear what works before you ask what does not.',[['The old work is gone',/\b(?:no longer|stopped|gone|saves?|saved|easier)\b/,'works'],['One part is behind',/\b(?:receipts?|visibility|spending|close|month[ -]end)\b.{0,40}\b(?:still|slow|behind|not|same)\b/,'behind'],['Some still happens the old way',/\b(?:still|old way|outside|by hand)\b/,'outside'],['Not much has changed',/\b(?:not much|nothing|hard to (?:say|show))\b/,'expected'],['Few people use it',/\b(?:adopt\w*|inactive|active|not using|use it|%|percent)/,'outside']],{bought:'Of what you bought Ramp to fix, what has changed the most, and the least?',again:'What would you miss if it went away?'}),
+   before:step('do','What does your team still do the way it did before?','Name one task before you count anything.',[['Nothing much',/^(?:nothing|not much|none)\b/,'works'],['Asking for receipts',/\breceipts?\b/,'>receipts'],['Moving entries between systems',/\b(?:typ\w*|enter\w*|export\w*|upload\w*|systems?)\b/,'>sync'],['Closing the month',/\b(?:close|closing|month[ -]end)\b/,'>close']]),
+   behind:step('do','What does that part look like today?','It was a reason to buy. See how the work happens now before you suggest anything.',[['Getting receipts',/\breceipts?\b/,'>receipts'],['Seeing the spending',/\b(?:spend\w*|visib\w*|reports?|budgets?)\b/,'>budget'],['Closing the month',/\b(?:close|closing|month[ -]end)\b/,'>close'],['Something else',null,'dig']]),
    outside:step('do','Which purchases still happen outside Ramp, and what’s behind that?','Active users, spending on cards and total spending answer different questions. Check that it is the same people and the same purchases.',[['It’s on purpose',/\b(?:on purpose|prefer\w*|chose|exception|policy)\b/,'works'],['Nobody moved them yet',/\b(?:not yet|nobody|never moved|no time)\b/,'dig'],['Something doesn’t fit',/\b(?:does not|doesn't|cannot|can't|fit)\b/,'dig']]),
-   expected:step('lead','What did you expect to be different by now?','Their goal matters more than how much they use.',[['Less work for the team',/\b(?:time|hours|work|faster)\b/,'dig'],['A clearer view of spending',/\b(?:see|view|visib\w*|report\w*)\b/,'>budget'],['A picture of current use',/\b(?:usage|using|picture)\b/,'account']],{layer:'impact'})},
+   expected:step('lead','What did you expect to be different by now?','Their goal matters more than how much they use.',[['Less work for the team',/\b(?:time|hours|work|faster)\b/,'before'],['A clearer view of spending',/\b(?:see|view|visib\w*|report\w*)\b/,'>budget'],['A picture of current use',/\b(?:usage|using|picture)\b/,'account']],{layer:'impact',ahead:'What would you want it to do for you this year?'})},
   splits:{start:step('do','How do you work out each team’s share of a cost?','Fixed shares and shares that move every month are different jobs.',[['The shares are fixed',/\b(?:fixed|automatic\w*|same (?:every|each))\b/,'works'],['Someone works it out',/\b(?:by hand|manual\w*|spreadsheets?|each month|every month|calculat\w*|divid\w*|split\w*)\b/,'shares'],['The teams tell us',/\b(?:ask|tell|told)\b/,'shares']]),
    shares:step('do','On the last split, what changed from the month before?','If nothing changed, the work repeats. If the shares moved, someone has to decide.',[['Nothing changed',/\b(?:nothing|same)\b/,'dig'],['Headcount or use moved',/\b(?:headcount|usage|moved|changed)\b/,'dig'],['A team disagreed',/\bdisagree\w*|argu\w*\b/,'dig']])},
   close:{start:step('do','Think about the last close. What did it take to get it done on time?','Closing on time can still cost evenings. It can also be fine.',[['We worked late',/\b(?:work\w* late|overtime|weekends?|extra hours|evenings?|nights?)\b/,'task'],['The report went out later',/\breports?\b.{0,40}\b(?:late|later|after|delayed|behind)\b|\b(?:late|delayed) reports?\b/,'report'],['It was inventory',/\binventory\b/,'>stock'],['A review has to happen',/\b(?:requir\w*|review\w*)\b/,'control'],['We waited for others',/\bwait\w*\b/,'gap']]),
@@ -2380,12 +2388,14 @@ const D=(()=>{
   payroll:{start:step('do','How does a pay change get to you?','Late changes can be rare and easy to absorb.',[['After the cutoff',/\b(?:last[ -]minute|late|after)\b/,'change'],['By message or email',/\b(?:email\w*|messag\w*|chat)\b/,'change'],['Before the cutoff',/\b(?:before|on time|in time)\b/,'works']]),
    change:step('do','What did you have to do with the last change, if anything?','Redoing a run is different from typing one more line.',[['Nothing extra',/^nothing|\bquick\b/,'works'],['Redo part of the run',/\b(?:redo\w*|redid|again|rerun)\b/,'dig'],['Move more money',/\b(?:fund\w*|money|transfer)\b/,'dig']])},
   strategy:{start:step('lead','What would you want your team to spend less time doing?','A goal needs one concrete example before it points to a process.',[['Using too many tools',/\b(?:fewer|less|too many|consolidat\w*|reduc\w*|cut\w*) (?:\w+ )?(?:tools?|systems?|software|vendors?)\b/,'prompted'],['A plan to present',/\b(?:plan|present\w*|board|leadership)\b/,'decision'],['Still getting up to speed',/\b(?:up to speed|still learning|just (?:joined|started)|new here)\b/,'recap'],['They want more control',/\b(?:control|visib\w*|earlier|sooner)\b/,'earlier']]),
-   prompted:step('lead','What’s behind the push for fewer tools?','Paying for tools and working across them are different problems.',[['What the tools cost',/\b(?:costs?|pric\w+|spend\w*|expensive|subscriptions?)\b/,'renewals'],['Work across systems',/\b(?:work|systems?|twice|manual\w*|back and forth)\b/,'moves'],['Someone asked for it',/\b(?:asked|told|wants?)\b/,'decision']]),
-   renewals:step('lead','Which renewals are actually under review?','No renewal date means no decision to make yet.',[['A few with dates',/\b(?:one|two|three|\d+|january|february|march|april|may|june|july|august|september|october|november|december)\b/,'>vendors'],['None yet',/^(?:none|no)\b|\bnot yet\b/,'account']]),
-   moves:step('am','Where does your work move from one system to another?','Follow the work. The number of tools may not be the issue.',[['Between two systems',/\bsystems?|export\w*|enter\w*\b/,'>sync'],['It doesn’t, much',/\b(?:does not|doesn't|not much)\b/,'works']]),
-   decision:step('lead','What decision do you want them to be able to make?','A credible plan and a finished change are different results.',[['Approve a plan',/\bplan\b/,'ready'],['Approve spending',/\b(?:spend\w*|money|budget)\b/,'ready'],['It’s only an update',/\bupdate|inform\w*\b/,'works']],{layer:'impact'}),
-   ready:step('lead','What has to be ready by then, a plan or a finished change?','A meeting date is not a deadline for a purchase.',[['A plan',/\bplan\b/,'dig'],['A finished change',/\b(?:finished|done|live|complete\w*)\b/,'dig']],{layer:'urgency'}),
-   recap:step('am','What’s the biggest change your team has seen since going live?','Someone who was there can fill in the history.',[['They named a change',null,'closer'],['Not much',/\bnot much|nothing\b/,'closer']]),
+   prompted:step('lead','What would fewer tools make easier for you?','Your notes may say who asked for it. Find out what it is meant to change.',[['Too early to say',/\b(?:up to speed|too early|still learning|(?:just|only) (?:joined|started|got here)|new here|(?:have not|haven't) (?:seen|looked))\b/,'recap'],['Ramp could be one of them',/\bramp\b/,'prove'],['What the tools cost',/\b(?:costs?|pric\w+|spend\w*|expensive|subscriptions?|budget)\b/,'renewals'],['Work across systems',/\b(?:work|systems?|twice|manual\w*|back and forth)\b/,'moves'],['Someone asked for it',/\b(?:asked|told|wants?|ceo|board|investors?|mandate\w*|round)\b/,'decision']],{again:'Is it more about the cost, or about the work?',other:'keep'}),
+   prove:step('lead','What would Ramp have to do for you to keep it?','A new leader may question every tool. Ask what would earn it a place before you defend it.',[['Take work off the team',/\b(?:work|time|hours|faster|manual\w*)\b/,'recap'],['Show where money goes',/\b(?:see|show|visib\w*|spending|reports?)\b/,'earlier'],['Be worth the cost',/\b(?:pay\w*|costs?|worth|value|sav\w+|price)\b/,'account']],{again:'What would you miss if it went away?'}),
+   renewals:step('lead','Which contracts do you have to decide on soon, if any?','No renewal date means no decision to make yet.',[['A few with dates',/\b(?:one|two|three|\d+|january|february|march|april|may|june|july|august|september|october|november|december)\b/,'>vendors'],['None yet',/^(?:none|no)\b|\bnot yet\b/,'account']]),
+   moves:step('am','Where does your work move from one system to another?','Follow the work. The number of tools may not be the issue.',[['It doesn’t, much',/\b(?:does not|doesn't|not much)\b/,'works'],['Bills into the books',/\b(?:bills?|invoices?|bill\.com)\b/,'>bills'],['Card charges into the books',/\b(?:cards?|charges?|expenses?)\b/,'>sync'],['Somewhere else',/\bsystems?|export\w*|enter\w*\b/,'>sync']]),
+   decision:step('lead','When you report back, what do you want them to decide, if anything?','A credible plan and a finished change are different results.',[['Approve a plan',/\bplan\b/,'ready'],['Approve spending',/\b(?:spend\w*|money|budget)\b/,'ready'],['It’s only an update',/\bupdate|inform\w*|nothing\b/,'keep']],{layer:'impact',again:'Do they want to approve something, or hear how it’s going?',other:'ready'}),
+   ready:step('lead','What has to be ready by then, a plan or a finished change?','A meeting date is not a deadline for a purchase.',[['A plan',/\bplan\b/,'keep'],['A finished change',/\b(?:finished|done|live|complete\w*)\b/,'moves']],{layer:'urgency',other:'keep'}),
+   keep:step('am',keepAsk,'Whoever does the work knows what a plan should protect. Asking this first means nobody has to defend a tool.',[['All but one part',/\b(?:except|but|other than|apart from|besides)\b/,'moves'],['Most of it',/\b(?:works?|great|love|happy|fine|all of it|everything|most|no (?:issues?|problems?))\b/,'works']],{again:'Which tool would you miss most?',other:'moves'}),
+   recap:step('am','What’s the biggest change your team has seen since going live?','Someone who was there can fill in the history.',[['They named a change',/\b(?:now|used to|no longer|stopped|easier|faster|better|gone|improved|sav\w+)\b/,'closer'],['Not much',/\bnot much|nothing\b/,'closer']]),
    closer:step('lead','Which part of that would you want a closer look at?','They may only need a clear picture of what is in place.',[['One part of it',/\b(?:part|that one)\b/,'dig'],['How we use it today',/\b(?:usage|today|picture|overview|all of it)\b/,'account']])},
   other:{start:step('do','Could you walk me through the last time this came up?','One recent example shows more than a general opinion.',[['It took extra work',/\b(?:extra|hours|by hand|manual\w*)\b/,'dig'],['Something had to wait',/\bwait\w*\b/,'gap'],['It was a one-time thing',/\b(?:one[ -]time|only once|just once)\b/,'works']])}
  };
@@ -2393,17 +2403,17 @@ const D=(()=>{
  const trailOf=r=>r.source||!Object.hasOwn(trails,r.topic.id)?trails.other:trails[r.topic.id];
  const stepAt=(r,at)=>Object.hasOwn(trailOf(r),at)?trailOf(r)[at]:Object.hasOwn(shared,at)?shared[at]:null;
  // What a tap in a live call chose, or words typed during it. "Start over" drops everything before it.
- const tapsIn=(call,key)=>call.moves.filter(m=>m.key===key&&['pick','words','again'].includes(m.do)).map(m=>({at:call.at+(+m.t||0)*1000,again:m.do==='again',step:m.do==='pick'?m.step||'':undefined,to:m.to,txt:m.txt||'',source:'Live call'}));
+ const tapsIn=(call,key)=>call.moves.filter(m=>m.key===key&&['pick','words','again'].includes(m.do)).map(m=>({at:call.at+(+m.t||0)*1000,again:m.do==='again',step:m.do==='pick'?m.step||'':undefined,to:m.to,on:typeof m.on==='string'?m.on:'',txt:m.txt||'',source:'Live call'}));
  const sinceAgain=list=>list.slice(list.map(x=>x.again).lastIndexOf(true)+1),tapsOf=key=>sinceAgain(liveCalls().flatMap(c=>tapsIn(c,key)));
  // Everything known about a topic, newest first. A guess of yours or a possible risk decides nothing.
  function cluesFor(r,taps){
-  const seen=new Set(),list=[],add=(txt,at,source)=>{const n=normalized(txt);if(n&&!seen.has(n)){seen.add(n);list.push({txt,n,at,source})}};
+  const seen=new Set(),list=[],add=(txt,at,source,on='')=>{const n=normalized(txt);if(n&&!seen.has(n)){seen.add(n);list.push({txt,n,at,source,on})}};
   // The note on screen counts as the newest one, so the question fits what is shown above it.
   const shown=signal(r),notes=r.facts.filter(f=>!f.maybe&&!f.from);
   for(const f of [...notes.filter(f=>f!==shown),...notes.filter(f=>f===shown)])add(f.txt,0,f.source);
   for(const f of r.facts)if(!f.maybe&&f.from&&f.from!==r.key)add(f.txt,1,f.source);
   for(const txt of split(saidIn(r.memo||{})))if(!hedged.test(txt))add(txt,r.memo.heard||1,'Customer answer');
-  for(const x of taps)if(x.step===undefined)add(x.txt,x.at,x.source);else list.push(x);
+  for(const x of taps)if(x.step===undefined)add(x.txt,x.at,x.source,x.on);else list.push(x);
   return list.map((x,i)=>({...x,i})).sort((a,b)=>b.at-a.at||b.i-a.i)
  }
  const noEffect=/\b(?:nothing (?:changed|waited|happened|moved)|no (?:real )?(?:impact|effect|difference|change)|(?:estimates?|numbers?|forecast|budget) (?:\w+ )?held(?: up)?|made no difference|(?:did not|didn't) (?:change|affect|matter|cost)(?: (?:anything|much|a thing|any|us|our))?)\b/;
@@ -2417,18 +2427,23 @@ const D=(()=>{
   return !c.at||!newest||s.stop?'':noEffect.test(c.n)?'none':status(c.n)==='ok'?'works':''
  }
  const stepLike=to=>to!=='dig'&&to[0]!=='>';
- function walk(r,taps){
-  const clues=cluesFor(r,taps),seen=[],used=new Set();let at='start',by=null;
+ // Why they bought Ramp is in the notes, so ask how that went before anything else.
+ const bought=/\b(?:reasons? (?:for|to|behind) (?:\w+ )?(?:buy\w*|purchas\w*|choos\w*|pick\w*|select\w*|get\w*) ramp|(?:bought|purchased|chose|picked|selected) ramp (?:to|for|because))\b/,knowsWhy=r=>r.topic.id==='ramp'&&!r.source&&told.some(x=>bought.test(normalized(x.txt)));
+ function walk(r,taps,pair=false){
+  const why=knowsWhy(r),clues=cluesFor(r,taps),seen=[],used=new Set();let at='start',by=null;
   // One sentence answers one question, so it cannot skip the next one too.
   for(;;){
    const s=stepAt(r,at);let to='';seen.push(at);
    for(const c of clues){
-    to=c.step!==undefined?c.step===at&&(['dig','works'].includes(c.to)||s.to.some(x=>x[2]===c.to))?c.to:'':used.has(c)||at!=='start'&&!c.at?'':closest(s,c,c===clues[0]);
+    // Words typed under one question answer that one or a later one, never an earlier one.
+    if(c.on&&!seen.includes(c.on)&&stepAt(r,c.on))continue;
+    to=c.step!==undefined?c.step===at&&(['dig','works',s.other].includes(c.to)||s.to.some(x=>x[2]===c.to))?c.to:'':used.has(c)||(at!=='start'||why)&&!c.at?'':closest(s,c,c===clues[0]);
     // When a note already said it, the newer sentence is free to answer the next question.
     if(to){by=c;used.add(c.step===undefined&&clues.findLast(x=>x.step===undefined&&!used.has(x)&&(at==='start'||x.at)&&closest(s,x,false)===to)||c);break}
    }
    if(!to)return {at,s,by};
-   if(to[0]==='>')return {turn:to.slice(1),by};
+   if(to==='works'&&pair&&s.who!=='lead'&&!seen.includes('both'))to='both';
+   if(to[0]==='>')return {turn:to.slice(1),by,teller:s.who};
    if(to==='dig'||seen.includes(to)||!stepAt(r,to))return {dig:true,by};
    at=to
   }
@@ -2443,25 +2458,33 @@ const D=(()=>{
    return starts.test(n)&&!/\byears? ago\b|\bin (?:19|20)\d\d\b/.test(n)&&!(m&&(numerals[m[1]]||+m[1])>6)&&(people[id]?.said?.includes(t)||findPeople(n).includes(id))
   })
  }
- const looksBack=/\b(?:last (?!day\b)|did (?:you|that|it|they|your)|were you|when did)\b/i,aheadAsk='If this came up next month, what would you need to know, and by when?';
+ const looksBack=/\b(?:last (?!day\b)|did (?:you|that|it|they|your)|were you|when did)\b/i,aheadAsk='If this came up next month, what would you need to know, and by when?',aheadImpact='If this came up next month, what would it hold up for you, if anything?';
  // When the best person is not there, ask what the others have seen themselves. Save the rest.
- const reached=r=>r.topic.id==='strategy'?'Which part of your work would you most want to change, if any?':'When it comes to '+(r.source||r.topic.id==='other'?'this':r.name.toLowerCase().replace('ramp so far','Ramp'))+', what reaches you, if anything?',relayed='Who uses the result, and what have they told you about it?';
+ const reached=r=>r.topic.id==='strategy'?keepAsk:'When it comes to '+(r.source||r.topic.id==='other'?'this':r.name.toLowerCase().replace('ramp so far','Ramp'))+', what reaches you, if anything?',relayed='Who uses the result, and what have they told you about it?';
+ const sideAsk='How does that look from your side?';
+ // A later step may still need this layer, so it is only partly covered for now.
+ const comesBack=(r,to,layer,seen=[])=>stepLike(to)&&!seen.includes(to)&&(stepAt(r,to).layer===layer||!stepAt(r,to).stop&&stepAt(r,to).to.some(x=>!shared[x[2]]?.stop&&comesBack(r,x[2],layer,[...seen,to])));
  const worthIt='Is this worth fixing now, and who should be part of that?';
  // The one place that decides what to ask next. Every screen uses it, so they always agree.
  // It returns who to ask, one question, what it rests on, what to listen for, where each answer leads and when to stop.
  function nextAsk(r,{who=[],taps=tapsOf(r.key),state=k=>layerState(r,k),brisk=false,unsure=()=>0,only=''}={}){
-  const main=r.ids[r.main],finance=who.length?financeIn(r,who):seat(stageWho(r,'impact')),team=who.length?[...who].sort((a,b)=>partIn(r,b)-partIn(r,a)).find(id=>id!==finance&&partIn(r,id)>1):main;
-  const best=w=>w==='do'?team:w==='lead'?finance:!who.length||who.includes(seat(w))?seat(w):team,pain=painOf(r),at=walk(r,taps);
+  const main=r.ids[r.main],finance=who.length?financeIn(r,who):seat(stageWho(r,'impact')),team=who.length?[...who].sort((a,b)=>partIn(r,b)-partIn(r,a)).find(id=>id!==finance&&partIn(r,id)>1)||(who.includes(main)||r.topic.id==='strategy'?finance:undefined):main;
+  const best=w=>w==='do'?team:w==='lead'?finance:!who.length||who.includes(seat(w))?seat(w):team,pain=painOf(r);
+  // With the person who does the work and whoever leads finance both there, "it works" needs to be true for both.
+  const doer=who.find(id=>id!==finance&&(partIn(r,id)>1||r.topic.id==='strategy')),pair=!!(finance&&doer)||taps.some(x=>x.step==='both');
+  // If Finance is not sure, the person who does the work may be.
+  let at=walk(r,taps,pair);if(doer&&at.s?.who==='lead'&&at.s.other&&unsure(at.at)>1)at=walk(r,[...taps,{step:at.at,to:at.s.other,at:Date.now()}],pair);
   const base={at:'',layer:'',why:'',listen:'',to:[],relies:at.by?.txt?{txt:at.by.txt,source:at.by.source}:null};
   const give=(w,x)=>{
    let id=best(w),q=x.q,to=x.to||[];
+   if(!id&&x.stage==='turn')id=finance||who[0]||main;
    if(!id){id=finance||team||[...who].sort((a,b)=>partIn(r,b)-partIn(r,a))[0]||main;const j=r.ids.indexOf(id);q=w==='lead'?relayed:j>=0&&j!==r.main&&!r.source&&r.topic.id!=='other'?r.topic.questions[r.at[j][0]]:reached(r);to=[]}
-   if(looksBack.test(q)&&isNew(id)){q=aheadAsk;to=[]}
+   if(looksBack.test(q)&&isNew(id)){if(x.ahead)q=x.ahead;else{q=x.layer==='impact'?aheadImpact:aheadAsk;to=[]}}
    return {...base,...x,q,to,who:id}
   };
   const left=layers.filter(k=>!['got','known','none'].includes(state(k))),ask=k=>give(stages[k].who==='main'?'do':'lead',{stage:'ask',dig:true,layer:k,q:stageAsk(r,k),listen:stages[k].listen});
   const lead=to=>to==='dig'?stageAsk(r,left.find(k=>!['problem','cause'].includes(k))||'size'):to[0]==='>'?'Look at '+topics[to.slice(1)].name.toLowerCase()+' instead.':shared[to]?.stop&&!trailOf(r)[to]?shared[to].stop+'.':stepAt(r,to).q;
-  const stop=id=>give('lead',{stage:'stop',at:id,q:shared[id].q,why:shared[id].why,stop:shared[id].stop,to:shared[id].to.map(([label,,to])=>({label,to,next:lead(to)}))});
+  const stop=id=>give('lead',{stage:'stop',at:id,q:shared[id].q,why:shared[id].why,stop:shared[id].stop,offer:!!shared[id].offer,to:shared[id].to.map(([label,,to])=>({label,to,next:lead(to)}))});
   // They can open a topic again after it looked finished.
   const again=id=>taps.some(x=>x.step===id&&x.to==='dig'),flat=!again('none')&&(state('impact')==='none'||noEffect.test(normalized(pain.impact||''))||state('consequence')==='none'&&!finance);
   if(['ok','ruled'].includes(r.state)&&!again('works')&&!(at.by?.at&&at.s&&!at.s.stop))return stop('works');
@@ -2470,11 +2493,12 @@ const D=(()=>{
    return {...give('do',{stage:'ask',layer:'problem',q:tornAsk(r),why:hint(r)}),...(who.length&&!team&&there?{who:there,q:tornAsk(r)}:{})}
   }
   if(flat)return stop('none');
-  if(at.turn){const t=topics[at.turn];return give('do',{stage:'turn',turn:at.turn,q:'It sounds like this is about '+t.name.toLowerCase()+'. Could we look at that for a minute?',why:'Their answer points somewhere else. Follow it, and leave this topic closed.'})}
+  if(at.turn){const t=topics[at.turn];return give(at.teller,{stage:'turn',turn:at.turn,q:'It sounds like this is about '+t.name.toLowerCase()+'. Could we look at that for a minute?',why:'Their answer points somewhere else. Follow it, and leave this topic closed.'})}
   if(at.s?.stop)return stop(at.at);
   if(at.s&&!['got','known','none'].includes(state(at.s.layer))){
-   const n=unsure(at.at),x={stage:'ask',at:at.at,layer:at.s.layer,why:at.s.why,q:n?'Could you show me one example?':at.s.q,again:n>0,listen:at.s.to.map(b=>b[0]).join(', ')+'.',to:at.s.to.map(([label,,to])=>({label,to,next:lead(to),more:stepLike(to)&&stepAt(r,to).layer===at.s.layer}))};
+   const n=unsure(at.at),x={stage:'ask',at:at.at,other:at.s.other||'',layer:at.s.layer,why:at.s.why,q:n?at.s.again||'Could you show me one example?':at.at==='start'&&at.s.bought&&knowsWhy(r)?at.s.bought:at.s.q,ahead:n?'':at.s.ahead,again:n>0,listen:at.s.to.map(b=>b[0]).join(', ')+'.',to:at.s.to.map(([label,,to])=>({label,to,next:lead(to==='works'&&pair&&at.at!=='both'&&at.s.who!=='lead'?'both':to),more:stepLike(to)&&comesBack(r,to,at.s.layer)}))};
    // One try at making it clearer. After that it belongs to somebody who has seen it.
+   if(n===2&&at.s.who==='lead'&&doer)return {...give('lead',{...x,q:sideAsk,why:'Finance was not sure. Hear it from the person who does the work.',listen:stages[at.s.layer].listen,to:[],again:false}),who:doer};
    if(n>1)return give(at.s.who,{stage:'stuck',at:at.at,q:'Who could show us one example?',why:'Nobody here is sure. Save it for the person who does this work.'});
    return give(at.s.who,x)
   }
@@ -4592,6 +4616,8 @@ const D=(()=>{
   const m=company().meeting||{},n=Math.round(+m.minutes);
   return {who:[...new Set(Array.isArray(m.who)?m.who:[])].filter(id=>typeof id==='string'&&Object.hasOwn(people,id)).slice(0,4),minutes:n>=5&&n<=240?n:0}
  }
+ // Somebody who joined lately may not know what is in place.
+ const recapFor=who=>{const id=routes.some(r=>r.topic.id==='ramp')&&who.find(isNew);return id?whom(id)[0].toUpperCase()+whom(id).slice(1)+' is new. Offer a one-minute recap of how the team uses Ramp.':''};
  // Whoever leads finance can weigh the effect, so a CFO stands in for a VP of Finance who is not there.
  const financeIn=(r,who)=>[seat(stageWho(r,'impact')),'vp','cfo'].find(id=>who.includes(id));
  // What someone can add to a topic. 3 does the work, 2 is in the handoff or manages whoever does it, 1 weighs the effect.
@@ -4616,7 +4642,7 @@ const D=(()=>{
   // The first topic gives everyone else a turn on their own part.
   if(first)for(const id of who)if(id!==n.who){
    const j=r.ids.indexOf(id),k=layers.find(k=>layerState(r,k)!=='got'&&(stages[k].who==='lead')===(id===finance)),q=id===finance||partIn(r,id)===3&&n.dig?k?stageAsk(r,k):worthIt:j>=0?question(r,j):custom?'What, if anything, changed for your team?':reached(r);
-   then.push([looksBack.test(q)&&isNew(id)?aheadAsk:q,id])
+   then.push([looksBack.test(q)&&isNew(id)?id===finance?aheadImpact:aheadAsk:q,id])
   }
   return {n,ask:[n.q,n.who],then,away:who.includes(r.ids[r.main])?'':r.ids[r.main]}
  }
@@ -4638,7 +4664,7 @@ const D=(()=>{
   const others=idea&&here?room.who.filter(id=>normalized(get(id).title)!==normalized(idea.who)).map(id=>['Then bring in '+whom(id),'What changed for you while that was being worked out?']):[];
   // One sentence can raise several topics. Three cards should cover three different things.
   const pick=[...fresh,...known.filter(r=>!fresh.includes(r))].slice(0,topicsFor(room.minutes)-!!idea),more=priority.length-pick.length+ideas.length-!!idea;
-  const open='Does the time still work? What would be most useful to cover today?',close='What feels worth fixing, and who should look at one example with us?',spare=known.find(r=>!pick.includes(r)&&room.minutes&&room.minutes<=30);
+  const recap=recapFor(room.who),open='Does the time still work? What would be most useful to cover today?',close='What feels worth fixing, and who should look at one example with us?',spare=known.find(r=>!pick.includes(r)&&room.minutes&&room.minutes<=30);
   // Once they have talked about a topic, the plan picks up at the first layer that is still open.
   const cards=pick.map((r,i)=>{
    const talked=Object.keys(painOf(r)).length>0,mine=here?roomAsk(r,room.who,!i):null,n=mine?mine.n:nextAsk(r),f=signal(r);
@@ -4652,12 +4678,12 @@ const D=(()=>{
   const suggest=!rec?'':plan?'<div class="scard rcard"><i>'+icon('trend',16)+'</i><div><div class="line"><b>Then suggest one change'+mins(time?.change)+'</b><button class="link" data-rec>Edit</button></div><p class="sask">“'+esc(said('Suggest'))+'”</p>'+['Start small','Agree on the test'].filter(said).map(k=>'<p class="small"><b>'+k+'.</b> “'+esc(said(k))+'”</p>').join('')+(rec.state==='yes'?'':'<p class="small"><b>Only if they confirm the problem.</b></p>')+'</div></div>':
    '<div class="sline ssuggest"><b>Suggest</b><div><button data-rec>Plan one change to suggest</button><small>For once they confirm a problem. Skip it if they don’t.</small></div></div>';
   const say=(label,q,note='',n=0)=>'<div class="sline"><b>'+label+mins(n)+'</b><div class="say"><p>“'+esc(q)+'”</p>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
-  return {idea,order:[...fresh,...known.filter(r=>!fresh.includes(r)),...priority.filter(r=>r.state!=='unknown'&&!known.includes(r))],html:'<div id="planShort">'+say('Open',open,'Then agree. “'+agree+'”',time?.open)+
+  return {idea,order:[...fresh,...known.filter(r=>!fresh.includes(r)),...priority.filter(r=>r.state!=='unknown'&&!known.includes(r))],html:'<div id="planShort">'+say('Open',open,(recap?esc(recap)+'<br>':'')+'Then agree. “'+agree+'”',time?.open)+
     (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+mins(time?.topics[0])+'</b><span class="state">Not confirmed</span></div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p>'+others.map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+'</div></div>':'')+
     (cards.map((c,i)=>'<div class="scard '+c.r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(c.r.name)+mins(time?.topics[i+!!idea])+'</b>'+tag(c.r.state)+'</div><p class="sask">“'+esc(c.ask)+'”</p><p class="small"><b>Ask '+esc(c.who)+'.</b> '+c.heard+' '+esc(c.quotes)+'</p>'+whyAsk(c.n)+
       steps(c).map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+(c.away?'<p class="small saway">Not in the meeting: '+esc(c.away)+', who does this work.</p>':'')+(c.talked?layerStrip(c.r)+'<p class="small">'+learned(c.r).length+' of '+layers.length+' layers answered</p>':'')+'</div></div>').join('')||(idea?'':say('Ask','What are your priorities for the next six months?',here&&priority.length?'None of your open topics is about their work.':'',time?.topics[0])))+
     (spare?'<p class="small sspare"><b>Backup if that one is fine.</b> '+esc(spare.name)+'</p>':'')+suggest+say('Close',end,'',time?.close)+(more?'<p class="small">'+more+' more in the full plan.</p>':'')+'</div>',
-   text:[company().name+' · Short call plan',...(here||room.minutes?[roomLine(room)]:[]),'','Open'+tmin(time?.open)+'. '+open,'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title+tmin(time?.topics[0]),'Ask '+titled(idea.who)+'  '+idea.ask,...others.map(x=>x.join('  ')),idea.why,'']:[]),
+   text:[company().name+' · Short call plan',...(here||room.minutes?[roomLine(room)]:[]),'','Open'+tmin(time?.open)+'. '+open,...(recap?[recap]:[]),'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title+tmin(time?.topics[0]),'Ask '+titled(idea.who)+'  '+idea.ask,...others.map(x=>x.join('  ')),idea.why,'']:[]),
     ...cards.flatMap((c,i)=>[(i+1)+'. '+c.r.name+' · '+labels[c.r.state]+tmin(time?.topics[i+!!idea]),'Ask '+c.who+'  '+c.ask,...(here?steps(c).map(x=>x.join('  ')):c.then.map(([q,who])=>'Then '+who+'  '+q)),...(i?[]:c.n.to.map(x=>'If “'+x.label+'”  '+x.next)),...(c.away?['Not in the meeting: '+c.away+', who does this work.']:[]),c.heard+'  '+c.quotes,'']),...(spare?['Backup if that one is fine. '+spare.name,'']:[]),...(plan?[...recText(rec),'']:[]),...(cards.length||idea?[]:['Ask'+tmin(time?.topics[0])+'. What are your priorities for the next six months?','']),'Close'+tmin(time?.close)+'. '+end].join('\n')}
  }
  // Live call. Every tap is one move, and the screen is worked out from the moves, so a tap can be taken back.
@@ -4694,6 +4720,8 @@ const D=(()=>{
    // The closest answer covers a layer and picks the next question. A layer with no effect is covered too.
    if(m.do==='pick'){if(m.layer)own[m.layer]=m.more?'part':'got';heard(m.who);s.at=s.force='';s.phase='ask'}
    if(m.do==='none'){own[m.layer]='none';heard(m.who);s.at=s.force=''}
+   // Typed words show who was heard. A tap that follows does not count the same answer twice.
+   if(m.do==='words'&&m.who){s.heard[m.who]||=1;if(s.run.who!==m.who)s.run={who:m.who,n:1}}
    if(m.do==='vague'){own[m.layer]='part';const k=m.key+' '+(m.step||m.layer);s.vague[k]=(s.vague[k]||0)+1;heard(m.who);s.at='';s.force=m.step?'':m.who||''}
    if(m.do==='leave'){s.left.push(m.key);go(m.to);if(!m.to){s.phase='close';s.step=0}}
    if(m.do==='again'){s.tapped[m.key]={};for(const k in s.vague)if(k.startsWith(m.key+' '))delete s.vague[k];s.at=s.force='';s.phase='ask'}
@@ -4712,7 +4740,7 @@ const D=(()=>{
  function liveNext(call,plan=livePlan()){
   const s=liveState(call.moves),who=call.who.filter(id=>people[id]),rest=plan.keys.filter(k=>k!==s.key&&!s.out.includes(k)&&!s.left.includes(k)&&s.worth[k]===undefined);
   const later=rest.find(k=>!s.tapped[k])||'';
-  if(s.phase==='open')return {s,phase:'open',q:'Does the time still work? What would be most useful to cover today?',then:agree,first:plan.keys[0]||LATER};
+  if(s.phase==='open')return {s,phase:'open',q:'Does the time still work? What would be most useful to cover today?',then:agree,recap:recapFor(who),first:plan.keys[0]||LATER};
   if(s.phase==='close'){
    const good=Object.keys(s.worth).filter(k=>s.worth[k]),r=good.length&&liveTopic(good[good.length-1]),change=r&&recOf(r).change?recLines(r).find(x=>x[0]==='Suggest')?.[1]:'';
    // Without a clear yes, ask for one before asking for a next step.
@@ -4726,7 +4754,10 @@ const D=(()=>{
   if(s.at&&mine[s.at]==='open'){const id=n.dig&&n.layer===s.at?n.who:stages[s.at].who==='main'?who.find(id=>partIn(r,id)===3)||n.who:financeIn(r,who)||n.who;return end({...n,stage:'ask',at:'',dig:true,layer:s.at,q:stageAsk(r,s.at),who:id,why:'',listen:stages[s.at].listen,to:[]})}
   if(n.stage!=='ask')return end(n);
   // Someone brought in on a question that belongs to another person gets their own side of it.
-  if(s.force&&s.force!==n.who){const j=r.ids.indexOf(s.force);return end({...n,at:'',who:s.force,q:j>=0&&j!==r.main&&!r.added?question(r,j):'How does that look from your side?',why:'',listen:stages[n.layer].listen,to:[]})}
+  if(s.force&&s.force!==n.who){
+   // Hearing from the team is worth a box of its own. It does not answer the question Finance still has.
+   if(r.topic.id==='strategy'&&s.force!==financeIn(r,who)&&n.at&&n.at!=='start')return end({...n,at:'',other:'',layer:'problem',who:s.force,q:keepAsk,why:'',listen:'What to protect.',to:[]});
+   const j=r.ids.indexOf(s.force);return end({...n,at:'',who:s.force,q:r.topic.id==='strategy'?reached(r):j>=0&&j!==r.main&&!r.added?question(r,j):sideAsk,why:'',listen:stages[n.layer].listen,to:[]})}
   // Claude's idea opens its topic, unless they have already talked about it.
   const start=plan.idea?.key===r.key&&(!who.length||who.includes(plan.idea.who))&&!taps.length&&!Object.keys(mine).length&&!Object.keys(painOf(r)).length;
   if(start)return end({...n,at:'',q:plan.idea.ask,who:plan.idea.who||n.who,why:'Claude’s idea, from your notes. It is not confirmed.',listen:stages.problem.listen,to:[]});
@@ -4799,12 +4830,12 @@ const D=(()=>{
    const quick=at.phase==='ask'&&!at.to.length&&layerTaps[at.layer],picks=at.phase==='ask'?at.to.map(x=>[x.label,'',{do:'pick',...base,step:at.at,to:x.to,...(x.more?{more:true}:{})}]):[];
    // Each phase offers up to three taps.
    const taps=at.phase==='open'?[...(plan.keys.length?plan.keys.slice(0,2):[]),LATER].map((k,i)=>[liveTopic(k).name,i?'They raised this':k===LATER?'Follow what they raise':'Start here',{do:'topic',key:k}]):
-    picks.length?[...picks,...(at.at==='start'&&!at.to.some(x=>x.to==='works')?[['Works well','',{do:'pick',...base,step:at.at,to:'works'}]]:[]),['Another answer','',{do:'got',...base}],['Unsure','',{do:'vague',...base,step:at.at}]]:
-    quick?[[quick[0],'Go on',{do:'got',...base}],['Unsure','Ask once more',{do:'vague',...base}],[quick[1],'No effect',{do:'none',...base}]]:
-    at.phase==='ask'?[['Got it','Go on',{do:'got',...base}],['Unsure','Ask once more',{do:'vague',...base}],['Not a problem',at.later?'Next topic':'Move on',{do:'no',...base,to:at.later}]]:
+    picks.length?[...picks,...(at.at==='start'&&!at.to.some(x=>x.to==='works')?[['Works well','',{do:'pick',...base,step:at.at,to:'works'}]]:[]),['Another answer','',at.other?{do:'pick',...base,step:at.at,to:at.other,more:true}:{do:'got',...base}],['Unsure','',{do:'vague',...base,step:at.at}]]:
+    quick?[[quick[0],'Go on',{do:'got',...base}],['Unsure','Ask once more',{do:'vague',...base,...(at.at?{step:at.at}:{})}],[quick[1],'No effect',{do:'none',...base}]]:
+    at.phase==='ask'?[['Got it','Go on',{do:'got',...base}],['Unsure','Ask once more',{do:'vague',...base,...(at.at?{step:at.at}:{})}],['Not a problem',at.later?'Next topic':'Move on',{do:'no',...base,to:at.later}]]:
     at.phase==='turn'?[['Yes, look at it',topics[at.turn].name,{do:'leave',key:r.key,to:at.turn}],['Not today',onward[0],{do:'leave',key:r.key,to:at.later}]]:
     at.phase==='stuck'?[['They named someone','Agree a next step',{do:'worth',key:r.key,yes:true}],['Nobody yet',onward[0],{do:'leave',key:r.key,to:at.later}]]:
-    at.phase==='stop'?[...(at.at==='account'?[['They want that','Agree a next step',{do:'worth',key:r.key,yes:true}]]:[]),[...onward,at.at==='account'?{do:'leave',key:r.key,to:at.later}:{do:'no',...base,to:at.later}],['They raised something','Follow it',{do:'topic',key:LATER}],...at.to.map(x=>[x.label,'Stay on this',{do:'pick',...base,step:at.at,to:x.to}])]:
+    at.phase==='stop'?[...(at.offer?[['They want that','Agree a next step',{do:'worth',key:r.key,yes:true}]]:[]),[...onward,at.offer?{do:'leave',key:r.key,to:at.later}:{do:'no',...base,to:at.later}],['They raised something','Follow it',{do:'topic',key:LATER}],...at.to.map(x=>[x.label,'Stay on this',{do:'pick',...base,step:at.at,to:x.to}])]:
     at.phase==='check'?[['Worth fixing','Agree a next step',{do:'worth',key:r.key,yes:true}],['Not now',at.later?'Next topic':'Wrap up',{do:'worth',key:r.key,yes:false,to:at.later}]]:
     at.phase==='empty'?[['They named one','Explore it',{do:'topic',key:LATER}],['Nothing new','Wrap up',{do:'close'}]]:
     at.last?[['Done','End the call',null]]:[['Got it','Next',{do:'next'}],['Done','End the call',null]];
@@ -4812,7 +4843,7 @@ const D=(()=>{
    box.innerHTML='<div class="ltop"><b id="liveClock" aria-label="'+(call.minutes?'Time left':'Time so far')+'"></b>'+(at.phase==='open'?'<span class="small">Opening</span>':at.phase==='close'?'<span class="small">Next step</span>':
      '<select id="liveTopic" aria-label="Topic">'+(s.key?'':tselect('','Pick a topic',''))+listed.map(k=>tselect(k,liveTopic(k).name,s.key)).join('')+tselect(LATER,'Something new',s.key)+'<optgroup label="Not in your notes">'+others.map(k=>tselect(k,topics[k].name,s.key)).join('')+'</optgroup></select>')+'</div>'+
     (ids.length&&at.phase!=='open'&&at.phase!=='close'?'<div class="lwho" role="group" aria-label="Ask someone next">'+ids.map((id,i)=>'<button id="lw'+i+'" data-ask="'+esc(id)+'" aria-pressed="'+(id===at.who)+'"><span>'+short(id)+'</span><small>'+(id===at.who?'Ask now':s.heard[id]?'Heard':'Not heard yet')+'</small></button>').join('')+'</div>':'')+
-    '<div class="lask" aria-live="polite">'+(at.who?'<small>'+(at.stop?at.stop+'. Ask ':at.again?'Ask once more, ':'Ask ')+esc(whom(at.who))+'</small>':'')+'<p>'+esc(at.q)+'</p>'+(at.then?'<small>Then: '+esc(at.then)+'</small>':at.dig&&at.layer?'<small>Listen for '+listenFor[at.layer]+'</small>':at.note?'<small>'+esc(at.note)+'</small>':'')+
+    '<div class="lask" aria-live="polite">'+(at.who?'<small>'+(at.stop?at.stop+'. Ask ':at.again?'Ask once more, ':'Ask ')+esc(whom(at.who))+'</small>':'')+'<p>'+esc(at.q)+'</p>'+(at.then?(at.recap?'<small>'+esc(at.recap)+'</small>':'')+'<small>Then: '+esc(at.then)+'</small>':at.dig&&at.layer?'<small>Listen for '+listenFor[at.layer]+'</small>':at.note?'<small>'+esc(at.note)+'</small>':'')+
      (at.why?'<details id="liveWhy"'+(whyOpen?' open':'')+'><summary>Why ask</summary><small>'+esc(at.why)+'</small></details>':'')+'</div>'+
     (picks.length?'<p class="small lclosest">Closest answer</p>':'')+
     '<div class="ltaps'+(at.phase==='open'?' stack':picks.length||taps.length>3?' many':'')+'">'+taps.map(([a,b],i)=>'<button id="lt'+i+'"'+(i||picks.length?'':' class="primary"')+'><span>'+esc(a)+'</span>'+(b?'<small>'+esc(b)+'</small>':'')+'</button>').join('')+'</div>'+
@@ -4826,7 +4857,7 @@ const D=(()=>{
    if($('liveWhy'))$('liveWhy').ontoggle=e=>{whyOpen=e.target.open};
    if($('liveCovered'))$('liveCovered').ontoggle=e=>{coveredOpen=e.target.open};
    bind('liveAgain',()=>move({do:'again',key:r.key}));
-   if($('liveSay'))$('liveSay').onsubmit=e=>{e.preventDefault();const txt=$('liveWords').value.trim();if(txt)move({do:'words',...base,txt})};
+   if($('liveSay'))$('liveSay').onsubmit=e=>{e.preventDefault();const txt=$('liveWords').value.trim();if(txt)move({do:'words',...base,...(at.at?{on:at.at}:{}),txt})};
    if($('liveTopic'))$('liveTopic').onchange=e=>e.target.value&&move({do:'topic',key:e.target.value});
    $('liveUndo').disabled=!call.moves.length;bind('liveUndo',()=>{call.moves.pop();keepLive(call);draw()});
    bind('liveClose',()=>move({do:'close'}));bind('liveEnd',finish);

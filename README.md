@@ -31,7 +31,7 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 4. After two answers in a row from one person, it reminds you of anyone you have not heard from. When time is nearly up, it reminds you to agree on a next step.
 5. **End call** shows a box for each layer you covered. Write down what they said and the next step. A tap means you covered something. Only what you write counts as the customer's answer, and a problem is confirmed only when you tick that box.
 
-It does not listen to or record the call. It cannot hear who is speaking, so “heard” means you tapped an answer to a question for that person. Reopening the page brings an unfinished call back with its clock. If you share your screen, share only the window you want the customer to see.
+It does not listen to or record the call. It cannot hear who is speaking, so “heard” means you tapped or typed an answer to a question for that person. Reopening the page brings an unfinished call back with its clock. If you share your screen, share only the window you want the customer to see.
 
 ## How the next question is chosen
 
@@ -41,7 +41,9 @@ The map, the pain funnel, both call plans and the live call all use the same rul
 2. What the customer said last picks the next question. “It is a required approval” and “We enter the same data twice” lead to different places. Open **Why ask, and what you might hear** to see each path.
 3. Once it is clear how the work happens, the app asks how many, what it affected and whether it matters. You never need all seven layers.
 4. A topic can end with nothing to fix. It can also turn into another topic, or into an offer to review how the account is used today.
-5. If the best person is not in the meeting, the others are asked only what they have seen. Somebody who joined in the last six months is not asked about the past.
+5. When one person says it works and whoever leads finance is there too, the app asks what Finance still needs before it suggests leaving the topic alone. If they want one tool and the team likes two, it asks what would have to stay the same, then offers to compare one real example.
+6. If your notes say why the customer bought Ramp, the Ramp topic opens with how that went. When someone in the meeting is new, the plan suggests a one-minute recap.
+7. If the best person is not in the meeting, the others are asked only what they have seen. Somebody who joined in the last six months is not asked about the past.
 
 A count of checked invoices is not a count of problems. A meeting date is not a deadline. The app points these out under the answer you type. It matches words, so a tap or a clearer sentence can correct it.
 

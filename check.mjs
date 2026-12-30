@@ -704,7 +704,7 @@ assert.equal(at(body,'bills','',{},{live}).n.at,'control');assert.equal(at(body,
 // A step or an answer that no longer exists is skipped.
 for(const m of [{step:'gone',to:'dig'},{step:'check',to:'gone'},{step:'constructor',to:'constructor'}])assert.equal(at(body,'bills','',{},{live:[{...live[0],moves:[{do:'pick',key:'bills',...m}]}]}).n.at,'check')}
 // The last thing they said leads, one sentence answers one question, and older praise does not close what they raise now.
-for(const [note,q] of [['They want fewer tools.',/push for fewer tools/],['We need a plan to present.',/^What decision/],['We are happy with the tools. I want better control.',/purchase you’d want Finance to see earlier/]])assert.match(at('Our priority is a simpler operation.','strategy',note).n.q,q,note);
+for(const [note,q] of [['They want fewer tools.',/^What would fewer tools make easier/],['We need a plan to present.',/what do you want them to decide/],['We are happy with the tools. I want better control.',/purchase you’d want Finance to see earlier/]])assert.match(at('Our priority is a simpler operation.','strategy',note).n.q,q,note);
 for(const [note,q] of [['We worked late.',/^Which task/],['It was inventory that held it up.',/about inventory/],['The department report went out later.',/use that report for/]])assert.match(at('Our close takes six days.','close',note).n.q,q,note);
 assert.match(at('Some people still use personal cards.','repay','They prefer the rewards.').n.q,/^How does Accounting get those expenses/);
 // Counts, hours and dates mean only what they say.
@@ -770,6 +770,28 @@ assert.equal(go(busy,22*60).nudge.do,'close');assert.match(go(busy,26*60).nudge.
 assert.ok(go(all).routes.every(r=>r.state!=='yes'&&!Object.keys(r.memo).length));
 for(const k of ['cash','new','gone'])assert.ok(go([{do:'topic',key:k}]).n.q);
 assert.ok(box.live({body:'',meeting:{who:[]}},[],0).n.q);assert.equal(box.live({body,meeting:{who:['vp']}},[start]).n.who,'vp');
+// Two people who see it differently. A new finance lead is asked to simplify, and the person who does the work likes what they have.
+{const plan={body:'The VP of Finance joined two months ago.\nOur priority is a simpler operation with fewer tools.\nThe reason for buying Ramp was faster reports.\nOne team still spends outside Ramp.',meeting:{who,minutes:30}},see=moves=>box.live(plan,moves).n,talk=(k,...labels)=>{const m=[{do:'topic',key:k}];for(const l of labels){const n=see(m),b=n.to.find(b=>b.label===l);assert.ok(b,l+' after '+n.q);m.push({do:'pick',key:k,layer:n.layer,who:n.who,step:n.at,to:b.to,...(b.more?{more:true}:{})})}return m},last=(k,...l)=>see(talk(k,...l));
+assert.match(see([]).recap,/^The VP of Finance is new\. Offer a one-minute recap/);assert.equal(box.live({body,meeting:{who,minutes:25}},[]).n.recap,'');
+// The first question goes past what the notes already say, and the team is asked what to keep before what to change.
+let n=last('strategy');assert.equal(n.who,'vp');assert.match(n.q,/fewer tools make easier/);n=last('strategy','Someone asked for it','Approve a plan','A plan');assert.equal(n.who,'am');assert.match(n.q,/want to keep\?$/);
+// "It works" from one person is checked with the other. Then nobody has to win.
+n=last('strategy','Someone asked for it','Approve a plan','A plan','Most of it');assert.equal(n.who,'vp');assert.match(n.q,/don’t get today/);
+assert.equal(last('strategy','Someone asked for it','It’s only an update','Most of it','Nothing').at,'works');
+n=last('strategy','Someone asked for it','It’s only an update','Most of it','One tool instead of two','They’d rather not move it','Money or time');assert.equal(n.phase,'stop');assert.equal(n.at,'compare');assert.ok(n.offer);
+assert.equal(last('ramp','The old work is gone').who,'vp');assert.equal(box.live({...plan,meeting:{who:['am'],minutes:30}},talk('ramp','The old work is gone')).n.phase,'stop');
+// Doubts about Ramp get a question, not a defense.
+assert.match(last('strategy','Ramp could be one of them').q,/for you to keep it\?$/);
+// A change of topic is put to whoever raised it, in those words.
+n=last('strategy','What the tools cost','A few with dates');assert.equal(n.phase,'turn');assert.equal(n.who,'vp');assert.match(n.q,/^It sounds like this is about software renewals/);
+// Why they bought Ramp comes before what still happens outside it. The new person is asked about this year, not the past.
+assert.match(last('ramp').q,/^Of what you bought Ramp to fix/);n=last('ramp','Not much has changed');assert.equal(n.who,'vp');assert.match(n.q,/this year\?$/);assert.ok(n.to.length);
+// When Finance is unsure twice, the person who does the work is next.
+const unsure={do:'vague',key:'strategy',layer:'cause',who:'vp',step:'prompted'},open=[{do:'topic',key:'strategy'}];assert.match(see([...open,unsure]).q,/cost, or about the work/);assert.equal(see([...open,unsure,unsure]).who,'am');
+// Asking the team early does not use up the question for Finance.
+n=see([...open,{do:'ask',key:'strategy',who:'am'}]);assert.match(n.q,/want to keep/);assert.match(see([...open,{do:'ask',key:'strategy',who:'am'},{do:'got',key:'strategy',layer:n.layer,who:'am'}]).q,/make easier/);
+// Praise typed under a later question does not answer an earlier one, and typing counts as hearing from them.
+const typed=[...talk('strategy','Someone asked for it','It’s only an update'),{do:'words',key:'strategy',layer:'cause',who:'am',on:'keep',txt:'The tool works great.'}];n=see(typed);assert.equal(n.at,'both');assert.equal(n.s.heard.am,1)}
 // Written answers count, and a note that ruled a topic out needs its own tick.
 assert.equal(box.write(props,key,{pain:{problem:'It takes all Friday.'},dig:{},yes:false}).state,'ask');assert.equal(box.write(props,key,{pain:{problem:'It takes all Friday.'},dig:{},yes:true}).state,'yes');
 assert.equal(box.write(props,key,{pain:{},dig:{},yes:false,ruled:true,note:'It takes ten minutes.'}).state,'ruled');
