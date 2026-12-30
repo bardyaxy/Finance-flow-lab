@@ -289,7 +289,12 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 @media(max-width:560px){#path button{flex:auto;flex-direction:column;gap:3px;padding:6px 4px;font-size:.8rem;white-space:normal}#path .start{flex:1.5}#sub{max-width:none!important}}
 /* Call plan */
 #dm:has(#planView){width:min(96vw,1000px)}
-#planView{margin-top:20px}
+#planView,#planShort{margin-top:20px}
+#planSize{display:inline-flex}
+.sline{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:10px}.sline p{margin:0}
+.scard{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;border:1.5px solid var(--edge);border-radius:14px;padding:14px 16px;margin:12px 0;break-inside:avoid}
+.scard>i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:650;color:#fff;background:var(--status)}
+#dm .scard p{margin:7px 0 0;overflow-wrap:anywhere}#dm .sask{font-size:1.15rem;font-weight:600;line-height:1.35;color:#173f8c}
 #planView p{margin:0}#planView .plink{margin-top:14px}
 .pstep{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 16px;position:relative;padding-bottom:28px}
 .pstep:last-child{padding-bottom:4px}
@@ -348,7 +353,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 @media print{
 body:has(#planView)>:not(#dm){display:none}
 #dm:has(#planView){position:static;width:auto;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-#dm:has(#planView) :is(#dmClose,.dactions,#planText,#dError){display:none}
+#dm:has(#planView) :is(#dmClose,#planSize,.dactions,#planText,#dError){display:none}
 .pchain{break-inside:avoid}.ptests>div,.pprod,.pfix,.pclose{break-inside:avoid}.plead>summary,.pstep h3{break-after:avoid}
 }
 
@@ -1490,6 +1495,8 @@ const D=(()=>{
  const labels={ask:'Ask here',clue:'Explore',ok:'Working well',yes:'Confirmed',ruled:'Ruled out',unknown:'Check owner',context:'Possible effect'};
  const riskOrder={yes:0,ask:1,unknown:2,clue:3,ok:4,ruled:5};
  const rank=r=>r.state==='unknown'&&!r.facts.some(f=>f.v==='ask')?3.5:riskOrder[r.state];
+ // A problem the customer raised in an answer goes ahead of one that comes only from notes.
+ const heardIt=r=>r.facts.some(f=>f.from&&f.v==='ask')?1:0;
  const active=state=>state==='ask'||state==='yes';
  function safeParent(k,p,tree=parents){
   if(!k||k===p||!people[k]||p&&!people[p])return false;
@@ -1628,7 +1635,7 @@ const D=(()=>{
    const holds=decisionHolds(memo,signature),noted=holds&&memo.state;
    r.state=noted||marker;r.auto=marker;r.now=signature;r.sig=noted?memo.signature:signature;r.memo=memo;r.name=r.topic.id==='other'?(r.source?'Custom handoff':'Check this note'):r.topic.name;
    r.changed=!!(memo.state&&!holds);return r
-  }).sort((a,b)=>rank(a)-rank(b)||a.first-b.first);
+  }).sort((a,b)=>rank(a)-rank(b)||heardIt(b)-heardIt(a)||a.first-b.first);
   for(const r of routes)r.main=r.ids.length===3?1:r.ids.length-1;
  }
  function byRole(id){return routes.filter(r=>r.state!=='unknown'&&r.ids.includes(id))}
@@ -2405,6 +2412,19 @@ const D=(()=>{
    (products?step('plan','card','Ramp products','Only after they describe the problem',products):'')+
    step('plan','check','Close','Agree on one next step','<div class="pclose">'+[['trend','What feels worth fixing?'],['people','Who should review one example with us?'],['order','When can we meet?'],['match','How will we know it helped?']].map(([i,q])=>'<div>'+emblem('plan',i)+q+'</div>').join('')+'</div>')+'</div>'
  }
+ // What to glance at during the call: one opening, three topics with one question each, and one close.
+ function shortPlan(priority){
+  const known=priority.filter(r=>r.state!=='unknown'),fresh=known.filter((r,i)=>!known.slice(0,i).some(x=>signal(x).txt===signal(r).txt));
+  // One sentence can raise several topics. Three cards should cover three different things.
+  const pick=[...fresh,...known.filter(r=>!fresh.includes(r))].slice(0,3),more=priority.length-pick.length;
+  const open='What would be most useful to cover today?',close='What feels worth fixing, and who should look at one example with us?';
+  const trim=t=>t.length>150?t.slice(0,150).replace(/\s+\S*$/,'')+'…':t,heard=r=>signal(r).from?'They said':'You noted',who=r=>get(r.ids[r.main]).title,ask=r=>question(r,r.main);
+  const say=(label,q)=>'<div class="sline"><b>'+label+'</b><p class="say">“'+esc(q)+'”</p></div>';
+  return {html:'<div id="planShort">'+say('Open',open)+
+    (pick.map((r,i)=>'<div class="scard '+r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(r.name)+'</b>'+tag(r.state)+'</div><p class="sask">“'+esc(ask(r))+'”</p><p class="small"><b>Ask the '+esc(who(r))+'.</b> '+heard(r)+' “'+esc(trim(signal(r).txt))+'”</p></div></div>').join('')||say('Ask','What are your priorities for the next six months?'))+
+    say('Close',close)+(more?'<p class="small">'+more+' more in the full plan'+'.</p>':'')+'</div>',
+   text:[company().name+' · Short call plan','','Open. '+open,'',...pick.flatMap((r,i)=>[(i+1)+'. '+r.name+' · '+labels[r.state],who(r)+'  '+ask(r),heard(r)+'  “'+trim(signal(r).txt)+'”','']),...(pick.length?[]:['Ask. What are your priorities for the next six months?','']),'Close. '+close].join('\n')}
+ }
  function brief(){
   const a=company(),priority=routes.filter(r=>!['ok','ruled'].includes(r.state)),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
   const plan=[a.name+' · Call plan','','Open with the customer','What has worked well so far, and what would be most useful to cover today?',''];
@@ -2435,8 +2455,11 @@ const D=(()=>{
    plan.push('')
   }
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
-  const txt=plan.join('\n');
-  modal('Call plan · '+a.name,'<p class="small">Start with one topic. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall','Practice this call','primary')+'</div>');
+  const full=plan.join('\n'),short=shortPlan(priority);let txt=short.text;
+  modal('Call plan · '+a.name,'<div class="option" id="planSize">'+button('showShort','Short')+button('showFull','Full plan')+'</div><p class="small">Start with one topic. Confirm what matters to them before you recommend a change.</p><div class="dactions">'+button('copyPlan','Copy plan')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+short.html+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall','Practice this call','primary')+'</div>');
+  // Copy, save and print follow the view on screen.
+  const size=all=>{$('planShort').hidden=all;$('planView').hidden=!all;pressed($('showShort'),!all);pressed($('showFull'),all);txt=all?full:short.text;$('dPlan').textContent=txt;$('copyPlan').textContent='Copy plan'};
+  bind('showShort',()=>size(false));bind('showFull',()=>size(true));size(false);
   bind('practiceCall',()=>practiceCall());
   bind('printPlan',()=>window.print());
   bind('copyPlan',async()=>{try{await navigator.clipboard.writeText(txt);$('copyPlan').textContent='Copied'}catch{$('planText').open=true;let r=document.createRange();r.selectNodeContents($('dPlan'));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);$('copyPlan').textContent='Text selected'}});

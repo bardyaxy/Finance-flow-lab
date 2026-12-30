@@ -43,6 +43,11 @@ assert.ok(report.picks.some(x=>x.source.includes('p. 2')&&x.maybe));
 assert.equal(context.simulate({sources:report.picks}).routes[0].state,'ask');
 assert.equal(context.htmlText('<script>bad()</script><p>Sales &amp; marketing</p>').trim(),'Sales & marketing');
 
+// A problem the customer raises in an answer is asked about before older notes of the same weight.
+{const notes='Supplier invoices arrive late. We chase missing receipts.',first=cases(notes).routes[0];
+const told=context.simulate({body:notes,answers:{[first.key]:{signature:first.sig,state:'',note:'Expenses keep landing in the wrong department.'}}});
+assert.notEqual(first.key,'coding');assert.equal(told.routes[0].key,'coding')}
+
 // Ramp products. Not having one is never a reason to suggest it.
 const {products,topics,roles}=context.catalog;
 for(const p of Object.values(products)){
