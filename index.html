@@ -476,13 +476,13 @@ body:has(#planView)>:not(#dm){display:none}
 #dm .say1.two p{background:#eef2f8}#dm .say1.now p{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
 .sayrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}#dm .sayrow label{margin:0}#voices:not([hidden]){display:inline-flex;align-items:center;gap:6px}.knew li b{font-weight:600}
 /* Live call. Big enough to read at a glance, beside a video call. The three taps stay in one place. */
-#dm:has(#live){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding:10px max(14px,calc((100vw - 760px)/2)) 12px}
-#dm:has(#live)[open]{display:flex;flex-direction:column}
-#dm:has(#live) .drawhead{margin:0 0 6px;flex:none}#dm:has(#live) h2{font-size:1rem;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dm:has(#liveBox){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding:10px max(14px,calc((100vw - 760px)/2)) 12px}
+#dm:has(#liveBox)[open]{display:flex;flex-direction:column}
+#dm:has(#liveBox) .drawhead{margin:0 0 6px;flex:none}#dm:has(#liveBox) h2{font-size:1rem;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* The close button sits beside the clock, so the call itself gets the height. */
 #dm:has(#liveClock) .drawhead{position:absolute;right:max(14px,calc((100vw - 760px)/2));top:12px;margin:0}#dm:has(#liveClock) h2{position:absolute;width:1px;height:1px;clip-path:inset(50%)}.ltop{padding-right:52px}
-#dm:has(#live) #dError:empty{display:none}
-#live{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+#dm:has(#liveBox) #dError:empty{display:none}
+#liveBox{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .lhow{margin:6px 0;padding-left:24px;font-size:1.12rem;line-height:1.7}
 .ltop{display:flex;align-items:center;gap:14px;min-height:44px}
 #liveClock{font-size:1.75rem;font-variant-numeric:tabular-nums;letter-spacing:-.03em;min-width:3.1em}#liveClock.late{background:var(--ink);color:#fff;border-radius:9px;padding:0 9px}
@@ -499,10 +499,10 @@ body:has(#planView)>:not(#dm){display:none}
 .lfoot{display:flex;gap:8px}.lfoot button{flex:1;min-height:44px;padding:6px}
 .lnote{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}#dm .lnote h3{margin:0;font-size:1.1rem}.lnote small{font-weight:450;color:var(--muted)}
 #planGo{margin:0 0 14px}
-#live .stack{flex-direction:column}#live .stack button{flex:none;min-height:54px}
+#liveBox .stack{flex-direction:column}#liveBox .stack button{flex:none;min-height:54px}
 @media(max-width:480px){.llayers button{font-size:.77rem;letter-spacing:-.01em;padding:2px}}
 @media(min-width:700px){.llayers{grid-template-columns:repeat(7,minmax(0,1fr))}}
-@media(max-height:700px){.lask{min-height:130px;padding:10px 16px}#live{gap:7px}.ltaps button{min-height:60px}#liveNudge{min-height:46px}}
+@media(max-height:700px){.lask{min-height:130px;padding:10px 16px}#liveBox{gap:7px}.ltaps button{min-height:60px}#liveNudge{min-height:46px}}
 .talkers{display:grid;gap:7px;margin:10px 0 18px;font-size:.93rem}.talkers div{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr 3em;gap:10px;align-items:center}.talkers span:last-child{text-align:right}
 </style>
 </head>
@@ -4356,8 +4356,8 @@ const D=(()=>{
  }
  function liveView(call=null){
   const room=roomOf(),plan=livePlan(),since=()=>(Date.now()-call.at)/1000;
-  modal('Live call · '+company().name,'<div id="live"></div>',call?['live',call.id]:null);
-  const box=$('live');let shown='';
+  modal('Live call · '+company().name,'<div id="liveBox"></div>',call?['live',call.id]:null);
+  const box=$('liveBox');let shown='';
   const short=id=>esc(get(id).name||get(id).title);
   if(!call){
    box.innerHTML=roomRow(room)+'<ol class="lhow"><li>Ask the big question.</li><li>Tap how they answered. The next question changes right away.</li><li>Tap a layer when they cover it on their own.</li></ol><p class="small">'+(room.minutes?'':'Without a length, the clock counts up and won’t tell you when to wrap up. ')+(room.who.length?'':'Pick who is there to be reminded of anyone you haven’t heard from. ')+'Nothing is recorded or sent. If you share your screen, share only the window you want them to see.</p><div class="dactions">'+button('liveGo','Start the clock','primary')+button('liveBack','Back to the plan')+'</div>';
