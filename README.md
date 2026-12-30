@@ -83,7 +83,7 @@ The clock counts the time spoken lines take. Typed lines count as if they were s
 
 ## How to interpret it
 
-Local rules match language against 26 topics. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. On six briefs reworded from published customer stories, the first try placed 81 of 98 lines about the customer’s work and misread 1. Assign the marked ones yourself.
+Local rules match language against 26 topics. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. On nine briefs reworded from published customer stories, the first try placed 117 of 144 lines about the customer’s work and misread 4. Assign the marked ones yourself.
 
 Say who told you what, such as “Finance says we have 12 overdue invoices” and “Procurement says there are 20.” When two people tell it differently or give different numbers for the same thing, both notes stay in view and the topic stays open, whichever came last. The app catches this only when both notes are about the same workflow. It does not decide who is right.
 
