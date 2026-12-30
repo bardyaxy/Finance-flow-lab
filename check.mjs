@@ -11,7 +11,10 @@ const model=take('const profiles =','const replies =')+
  take('function stripHtml(html)','async function pdfPages')+
  take('const conditional=','function editFacts(');
 const context={};
-runInNewContext(model+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples',context);
+runInNewContext(model+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
+ // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
+ 'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
+ 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()}',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -163,5 +166,60 @@ const passage=text=>Array.from(context.extract([text]).all,x=>x.txt);
 assert.equal(passage('The blue card has a balance of $900. There is $4,000 of available credit.\nThe red card has a balance of $20.').length,2);
 assert.equal(passage('The company has $2 million in cash. This may decrease.').length,2);
 assert.equal(cases('The auditor added interest accruals on debt.').routes.some(r=>r.key==='close'),false);
-console.log('Passed account, workflow, role, disqualification, source, product and customer answer tests.');
+
+// Asking Claude. Only the private copy can, so the replies here are written by hand and test what the app does with them.
+const plain=x=>JSON.parse(JSON.stringify(x)),notes=(...rows)=>rows.join('\n');
+const quill=notes(hand,'Department heads keep blowing past their numbers.','Marketing is waiting to book an event.','Procurement reports to the CFO.','Our travel process runs smoothly.');
+const asked=context.ask({name:'Quillback Outfitters',body:quill,assume:'Approvals may be slow.',answers:reply('Fine. The team hates month end.','ruled','recon',quill)});
+assert.match(asked,/\n1\. \[Your assumption\] Approvals may be slow\.\n2\. \[Account note\] Accounting matches card statements by hand\.\n/);
+assert.match(asked,/REPORTING LINES\nProcurement reports to the CFO\.\n/);assert.doesNotMatch(asked,/\d\. \[Account note\] Procurement reports/);
+assert.match(asked,/ALREADY DECIDED\nReconciliation\. The customer ruled this out\./);assert.match(asked,/\[Customer answer · Reconciliation\] The team hates month end\./);
+assert.doesNotMatch(asked,/Quillback/);
+for(const t of Object.values(topics))assert.equal(asked.includes('\n'+t.id+': '),t.id!=='other',t.id);
+// Says what each note is about. Notes that are left out keep their place.
+const says=(props,about,ideas=[])=>context.answer(props,list=>({notes:list.flatMap((txt,i)=>about[txt]?[{n:i+1,about:about[txt][0],tone:about[txt][1]}]:[]),ideas}));
+const moved=x=>x.moves.map(m=>[m.txt,m.was,m.will]),spots=x=>Object.fromEntries(x.routes.map(r=>[r.key.startsWith('note:')?'unplaced':r.key,r.state]));
+const over='Department heads keep blowing past their numbers.';
+let got=says({body:quill},{[over]:[['budget'],'problem'],[hand]:[['recon'],'problem'],'Our travel process runs smoothly.':[['travel'],'working']});
+assert.deepEqual(plain(moved(got)),[[over,'Check this note','Budgets and forecasts · Ask here']]);
+let map=context.approve(got.moves);
+assert.deepEqual(spots(map),{recon:'ask',budget:'ask',travel:'ok'});assert.equal(map.moves.length,0);assert.ok(map.fresh);
+assert.equal(map.routes.find(r=>r.key==='budget').facts.find(f=>f.txt===over).by,'claude');
+// Nothing is invented. Unknown workflows and note numbers are dropped, and so is an idea without a note behind it.
+const idea=(numbers,extra={})=>({title:'Spending is seen too late',why:'Both notes point to late reports.',notes:numbers,who:'the Controller',ask:'What happened last month?',unless:'Reports arrive on time.',...extra});
+const raw=ideas=>context.answer({body:quill,assume:'Approvals may be slow.'},()=>({notes:[{n:1,about:['requests','magic','other']},{n:99,about:['budget']},{n:2,about:'recon'}],ideas}));
+got=raw([idea([2,3]),idea([99]),idea([1]),idea([2],{ask:''}),idea([3],{why:'They lost $4,000 in 3 days.'}),idea([4]),idea([5])]);
+assert.deepEqual(plain(got.notes),[['Approvals may be slow.',['requests'],'']]);
+assert.deepEqual(plain(got.ideas.map(x=>x.facts)),[[hand,over],[over],['Marketing is waiting to book an event.']]);
+assert.equal(got.ideas[0].who,'Controller');assert.deepEqual(plain(got.ideas.map(x=>x.odd)),[[],['4,000','3'],[]]);
+for(const bad of [null,{},[],{notes:'x',ideas:[null,{}]}])assert.throws(()=>context.answer({body:quill},()=>bad),e=>e.code==='invalid_json');
+// A mapping made by hand stays. So does a note that the user chose to leave where it is.
+assert.equal(says({body:quill,assign:{[over]:{topic:'close'}}},{[over]:[['budget'],'problem']}).moves.length,0);
+assert.equal(says({body:quill},{[over]:[['budget'],'problem']}).moves.length,1);assert.equal(context.keep(over).length,0);
+// Two workflows, a change of tone only, and a note that fits nowhere.
+got=says({body:quill},{[over]:[['budget','close'],'problem'],[hand]:[['recon'],'working'],'Our travel process runs smoothly.':[[],'unclear']});
+assert.deepEqual(plain(moved(got)),[[hand,'Reconciliation · Ask here','Reconciliation · Working well'],[over,'Check this note','Budgets and forecasts and Monthly close · Ask here'],['Our travel process runs smoothly.','Business travel','No workflow fits']]);
+assert.deepEqual(spots(context.approve(got.moves)),{budget:'ask',close:'ask',unplaced:'unknown',recon:'ok'});
+// A possible risk or an assumption never becomes a reported problem.
+const risk='Teams may ask for things in a new way next year.';
+got=says({body:risk},{[risk]:[['requests'],'problem']});
+assert.equal(got.moves[0].will,'Purchase approvals');assert.equal(context.approve(got.moves).routes[0].state,'clue');
+// A new problem inside an answer gets its own lead and the decision stands. The rest of the answer is not repeated.
+const part='That part works.';
+got=says({body:hand,answers:reply(part+' '+over)},{[hand]:[['recon'],'problem'],[part]:[['recon'],'working'],[over]:[['budget'],'problem']});
+assert.deepEqual(plain(moved(got)),[[over,'Check this note','Budgets and forecasts · Ask here']]);
+assert.deepEqual(spots(context.approve(got.moves)),{budget:'ask',recon:'ruled'});
+// An answer that contradicts the decision reopens it, and a note never leaves a lead that has a recorded answer.
+const still='It still eats two days a month.';
+got=says({body:hand,answers:reply(still)},{[still]:[['recon'],'problem'],[hand]:[['cards'],'problem']});
+assert.deepEqual(plain(moved(got)),[[hand,'Reconciliation','Reconciliation and Card providers'],[still,'Not on the map','Reconciliation · Ask here']]);
+assert.equal(spots(context.approve(got.moves.filter(m=>m.txt===still))).recon,'ask');
+// A note that also names the outside accountant keeps that reporting line wherever it is filed.
+const cpa='Our outside CPA waits weeks for missing receipts.';
+got=says({body:cpa},{[cpa]:[['review'],'problem']});assert.equal(got.moves.length,1);
+map=context.approve(got.moves);assert.deepEqual(spots(map),{review:'ask'});assert.deepEqual(plain(map.reports),[{who:'cpa',boss:'',txt:cpa}]);
+// An idea goes away with its notes.
+got=says({body:quill},{[hand]:[['recon'],'problem']},[idea([1,2])]);assert.equal(context.approve([]).ideas.length,1);
+got=says({body:quill},{[hand]:[['recon'],'problem']},[idea([1,2])]);context.simulate({body:hand,reading:got});assert.equal(context.approve([]).ideas.length,0);assert.equal(context.approve([]).fresh,false);
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer and Ask Claude tests.');
 

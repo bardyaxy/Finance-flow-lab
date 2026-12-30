@@ -23,6 +23,16 @@ Prepare a customer call using company notes, selected filing excerpts and a map 
 
 The product details were read from Ramp's public pages in December 2026. Plans change, so confirm them before a call. Each product links to its page.
 
+## Ask Claude in a private copy
+
+The public page has no AI, and nothing you type there is sent anywhere. The same `index.html` can also be published as a private page inside Claude, where an **Ask Claude** button appears.
+
+1. It reads the whole account by meaning. It suggests where to file notes that the rules missed, and offers up to three possible explanations. Each one shows the notes behind it, a question to ask and what would rule it out.
+2. Nothing is sent until you choose it, and the map changes only when you approve it. A mapping you made by hand and a decision you recorded are never overruled.
+3. **Save and ask Claude** appears when you record an answer. Use it when a customer dismisses one concern and mentions another in their own words.
+
+It counts toward the viewer's own Claude usage, so there is no API key. Treat its ideas as questions, not findings. A number that is not in your notes is pointed out, but check the rest yourself. Accounts are saved per browser and per address, so the private copy starts empty.
+
 ## How to interpret it
 
 Local rules match language against 24 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself. A role assignment is an example until you verify it with the customer. **Edit mapping** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
@@ -45,6 +55,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer and product rules.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer and product rules, and what the app does with a reply from Claude.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.
