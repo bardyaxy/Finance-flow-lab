@@ -479,6 +479,8 @@ body:has(#planView)>:not(#dm){display:none}
 #dm:has(#live){width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding:10px max(14px,calc((100vw - 760px)/2)) 12px}
 #dm:has(#live)[open]{display:flex;flex-direction:column}
 #dm:has(#live) .drawhead{margin:0 0 6px;flex:none}#dm:has(#live) h2{font-size:1rem;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The close button sits beside the clock, so the call itself gets the height. */
+#dm:has(#liveClock) .drawhead{position:absolute;right:max(14px,calc((100vw - 760px)/2));top:12px;margin:0}#dm:has(#liveClock) h2{position:absolute;width:1px;height:1px;clip-path:inset(50%)}.ltop{padding-right:52px}
 #dm:has(#live) #dError:empty{display:none}
 #live{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
 .lhow{margin:6px 0;padding-left:24px;font-size:1.12rem;line-height:1.7}
@@ -497,6 +499,8 @@ body:has(#planView)>:not(#dm){display:none}
 .lfoot{display:flex;gap:8px}.lfoot button{flex:1;min-height:44px;padding:6px}
 .lnote{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}#dm .lnote h3{margin:0;font-size:1.1rem}.lnote small{font-weight:450;color:var(--muted)}
 #planGo{margin:0 0 14px}
+#live .stack{flex-direction:column}#live .stack button{flex:none;min-height:54px}
+@media(max-width:480px){.llayers button{font-size:.77rem;letter-spacing:-.01em;padding:2px}}
 @media(min-width:700px){.llayers{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-height:700px){.lask{min-height:130px;padding:10px 16px}#live{gap:7px}.ltaps button{min-height:60px}#liveNudge{min-height:46px}}
 .talkers{display:grid;gap:7px;margin:10px 0 18px;font-size:.93rem}.talkers div{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr 3em;gap:10px;align-items:center}.talkers span:last-child{text-align:right}
@@ -4235,7 +4239,7 @@ const D=(()=>{
  const listenFor={problem:'a real, recent example',cause:'where it started',size:'a number',consequence:'work that waited or was redone',impact:'a decision or an amount',urgency:'a date or a limit',outcome:'a result they would measure'};
  // Asked when an answer was vague. Short, and still about the last real example.
  const askAgain={
-  problem:['Could you take me through the last time it happened?','What did you end up doing?'],
+  problem:['Could you take me through the last time it happened?','What did you end up doing?','What was the hardest part of that?'],
   cause:['What was different that time?','Where did it first go off track?'],
   size:['Roughly how long, from start to finish?','Was that a typical month?'],
   consequence:['What did you put aside to deal with it, if anything?','Who was waiting on you?'],
@@ -4296,7 +4300,7 @@ const D=(()=>{
   const start=plan.idea?.key===r.key&&(!who.length||who.includes(plan.idea.who))?plan.idea:null;
   const asks=k=>{
    const talked=Object.keys(painOf(r)).length>0,opener=k==='problem'&&!talked&&!r.added?start?.ask||question(r,r.main):'',usual=stageAsk(r,k);
-   return [...new Set([opener,/\blast\b/.test(opener)&&opener!==usual?'':usual,...askAgain[k]])].filter(Boolean).slice(0,3)
+   return [...new Set([opener,...(/\blast\b/.test(opener||usual)&&k==='problem'?[opener||usual,...askAgain[k].slice(1)]:[usual,...askAgain[k]])])].filter(Boolean).slice(0,3)
   };
   const spent=k=>(s.vague[r.key+' '+k]||0)>=asks(k).length,open=k=>['open','part'].includes(layerNow(s,r,k))&&!spent(k);
   let k=s.at&&(open(s.at)||s.tapped[r.key]?.[s.at]==='open')?s.at:s.force&&layers.find(k=>open(k)&&owner(k)===s.force)||layers.find(open);
@@ -4312,7 +4316,7 @@ const D=(()=>{
   if(left!==null&&left<=(share.close+share.change)*60&&at.phase!=='close')return {text:left>60?Math.ceil(left/60)+' minutes left. Agree on a next step.':left>0?'Last minute. Agree on a next step.':'Time is up. Agree on a next step.',do:'close',label:'Agree next step',late:true};
   if(!['ask','check'].includes(at.phase))return null;
   const quiet=call.who.find(id=>people[id]&&!s.heard[id]&&id!==at.who);
-  return quiet&&s.run.n>1?{text:'You haven’t heard from '+whom(quiet)+' yet.',do:'ask',who:quiet,label:'Ask them now'}:null
+  return quiet&&s.run.n>1?{text:'You haven’t heard from '+(get(quiet).name||whom(quiet))+' yet.',do:'ask',who:quiet,label:'Ask them now'}:null
  }
  const clockText=n=>{const v=Math.floor(Math.abs(n));return (n<0?'+':'')+Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
  // Topics you touched, with the layers to write down. Ruled out here is still only a tap.
@@ -4381,7 +4385,7 @@ const D=(()=>{
      '<select id="liveTopic" aria-label="Topic">'+(s.key?'':tselect('','Pick a topic',''))+listed.map(k=>tselect(k,liveTopic(k).name,s.key)).join('')+tselect(LATER,'Something new',s.key)+'<optgroup label="Not in your notes">'+others.map(k=>tselect(k,topics[k].name,s.key)).join('')+'</optgroup></select>')+'</div>'+
     (ids.length&&at.phase!=='open'&&at.phase!=='close'?'<div class="lwho" role="group" aria-label="Ask someone next">'+ids.map((id,i)=>'<button id="lw'+i+'" data-ask="'+esc(id)+'" aria-pressed="'+(id===at.who)+'"><span>'+short(id)+'</span><small>'+(id===at.who?'Ask now':s.heard[id]?'Heard':'Not heard yet')+'</small></button>').join('')+'</div>':'')+
     '<div class="lask" aria-live="polite">'+(at.who?'<small>'+(at.again?'Ask again, ':'Ask ')+esc(whom(at.who))+'</small>':'')+'<p>'+esc(at.q)+'</p>'+(at.then?'<small>Then: '+esc(at.then)+'</small>':at.layer?'<small>Listen for '+listenFor[at.layer]+'</small>':at.note?'<small>'+esc(at.note)+'</small>':'')+'</div>'+
-    '<div class="ltaps">'+taps.map(([a,b],i)=>'<button id="lt'+i+'"'+(i?'':' class="primary"')+'><span>'+esc(a)+'</span><small>'+esc(b)+'</small></button>').join('')+'</div>'+
+    '<div class="ltaps'+(at.phase==='open'?' stack':'')+'">'+taps.map(([a,b],i)=>'<button id="lt'+i+'"'+(i?'':' class="primary"')+'><span>'+esc(a)+'</span><small>'+esc(b)+'</small></button>').join('')+'</div>'+
     '<div id="liveNudge" role="status"></div>'+
     (r?'<div class="llayers" role="group" aria-label="Tap a layer once it is covered">'+layers.map(k=>{const st=layerNow(s,r,k),on=st==='got'||st==='known';return '<button id="ll_'+k+'" class="'+st+(k===at.layer?' now':'')+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+stages[k].name+(st==='part'?'<span class="sr">, vague</span>':'')+'</button>'}).join('')+'</div>':'')+
     '<div class="lfoot">'+button('liveUndo','Undo')+(at.phase==='close'||at.phase==='open'?'':button('liveClose','Agree next step'))+button('liveEnd','End call')+'</div>';
