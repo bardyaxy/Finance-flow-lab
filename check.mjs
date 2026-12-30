@@ -15,7 +15,7 @@ const model=take('const profiles =','const replies =')+
  take('function stripHtml(html)','async function pdfPages')+
  take('const conditional=','function editFacts(')+
  take(' // Practice calls. Claude makes up',' // Practice screens.')+
- take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take('function shortPlan(',' // In the plan the next question');
+ take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take(' // Who is in the meeting and how long',' // In the plan the next question');
 const context={};
 const practice=';const icon=()=>"";globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{question,alsoAsk,readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
 runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
@@ -454,7 +454,28 @@ short=context.shorter({body:hand,answers:deeper.answers});assert.ok(short.text.i
 // Claude's idea leads and leaves room for two topics. One with a number that is not in the notes waits in the full plan.
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2])]);short=context.shorter({body:many,reading:got});
 assert.match(short.html,/Claude’s idea\./);assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,2);assert.match(short.text,/Claude’s idea, not confirmed\. Spending is seen too late\nAsk the Controller/);
+// It leads only when the person it is for is in the meeting, and the others still get a question.
+short=context.shorter({body:many,reading:got,meeting:{who:['ctrl','vp'],minutes:15}});assert.match(short.text,/Claude’s idea, not confirmed\. .* \(11 min\)\nAsk the Controller.*\nThen bring in the VP of Finance/);
+assert.doesNotMatch(context.shorter({body:many,reading:got,meeting:{who:['am'],minutes:15}}).text,/Claude’s idea/);
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2],{why:'They lost $4,000.'})]);assert.doesNotMatch(context.shorter({body:many,reading:got}).html,/Claude’s idea\./)}
+// Who is in the meeting and for how long. Fewer topics when time is short, everyone gets a question, and only people who are there are asked.
+{const wrong='Expenses keep landing in the wrong department.',body=['Accounting spends every Friday matching statements by hand.','Supplier invoices arrive late.',wrong,'We use four different card providers.'].join('\n');
+const plan=(who,minutes,more={})=>context.shorter({body,meeting:{who,minutes},...more}).text,heads=t=>t.split('\n').filter(x=>/^\d\. /.test(x)),asked=t=>t.split('\n').filter(x=>/^(?:Ask|Then bring in) the /.test(x));
+const usual=context.shorter({body}).text;
+for(const odd of [undefined,null,{},{who:'am',minutes:'soon'},{who:['nobody',7],minutes:-5}])assert.equal(context.shorter({body,meeting:odd}).text,usual);
+let t=plan(['vp','am'],25);assert.equal(heads(t).length,2);assert.match(heads(t)[0],/Cost categories/);assert.match(t,/^25 minutes with the VP of Finance and the Senior Accounting Manager$/m);
+assert.match(t,/^Ask the Senior Accounting Manager/m);assert.match(t,/^Then bring in the VP of Finance/m);assert.ok(asked(t).every(x=>/VP of Finance|Senior Accounting Manager/.test(x)));
+for(const n of [10,15,25,30,45,60]){const x=plan(['vp','am'],n);assert.equal([...x.matchAll(/\((\d+) min\)/g)].reduce((a,m)=>a+ +m[1],0),n);assert.equal(heads(x).length,n>30?3:n>15?2:1)}
+// The one who does the work is missing. Someone else is asked, and the plan says so.
+assert.match(plan(['ap'],15),/Supplier invoices/);t=plan(['treas'],15);assert.match(t,/Ask the Treasury Manager/);assert.match(t,/Not in the meeting: the Accounts Payable Specialist/);
+assert.match(plan(['hr'],15),/priorities for the next six months/);
+// Confirmed comes first, and a possible problem never passes one from the notes.
+const bills=context.simulate({body}).routes.find(r=>r.key==='bills');
+assert.match(heads(plan(['vp','am'],25,{answers:{bills:{state:'yes',note:'Slow',signature:bills.sig}}}))[0],/Supplier invoices/);
+t=plan(['vp','am'],60);assert.doesNotMatch(t,/Card providers/);
+// Once they have talked, it picks up at the first open layer that someone there can answer.
+const pain={problem:'Marketing charges land in Sales every week.',cause:'Nobody asks the buyer which team it is for.',size:'It happens 12 times every month.',consequence:'The team redid the report before it went out.'};
+t=plan(['vp','am'],15,{answers:{coding:{state:'',note:'',signature:'',pain}}});assert.match(t,/Ask the VP of Finance  What did that team’s budget/);assert.match(t,/Then bring in the Senior Accounting Manager/)}
 // Recommending one change. It is the account manager's plan, so it never counts as something the customer said.
 {const {starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}=context.advise;
 for(const k of Object.keys(topics))assert.ok(starters[k]?.change&&starters[k].start&&starters[k].team,k+' example');
@@ -519,5 +540,5 @@ const bad=(x,why)=>assert.throws(()=>start().readBackup(typeof x==='string'?x:JS
 bad('hello',/not a Finance Flow Lab backup/);bad('null',/not a Finance/);bad({...JSON.parse(file.text),format:2},/newer version/);bad({app:'Finance Flow Lab',format:1,accounts:[]},/no companies/);
 bad({app:'Finance Flow Lab',format:1,accounts:[{name:'A',body:'',answers:{recon:5,bills:null},sources:[null]}]},/could not be read/);
 read=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old one',body:hand,uid:'"><b>'},7]}));assert.equal(read.damaged,1);assert.match(read.items[0].a.uid,/^\w+$/)}
-console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup and recommendation tests.');
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
 
