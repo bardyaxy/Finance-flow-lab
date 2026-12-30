@@ -8,6 +8,8 @@ assert.match(page,/:root\{color-scheme:only light!important\}/);
 assert.match(page,/\ndialog\{[^}]*background:#fff/);
 const src=page.split('<script>')[1].split('</script>')[0];
 new Script(src); // The whole page has to compile. A name used twice would leave it blank.
+// Two functions with one name do compile, and the second one silently takes over.
+const declared=Array.from(src.matchAll(/^ (?:async )?function (\w+)\(/gm),m=>m[1]);assert.deepEqual(declared.filter((x,i)=>declared.indexOf(x)!==i),[]);
 const take=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const model=take('const profiles =','const replies =')+
  take('const roles={};',' // Build a compact reporting tree')+
@@ -18,7 +20,7 @@ const model=take('const profiles =','const replies =')+
  take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take(' // Who is in the meeting and how long',' // In the plan the next question');
 const context={};
 const practice=';const icon=()=>"";globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{question,alsoAsk,readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
-runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
+runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,offMap,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.pdfLines=pageLines;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
  'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()};globalThis.shorter=props=>{simulate(props);return shortPlan(routes.filter(r=>!["ok","ruled"].includes(r.state)))};globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars};globalThis.advise={starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}',context);
@@ -150,8 +152,8 @@ assert.equal(seen(hand,{answers:{...chain,recon:{...chain.recon,note:'Matching i
 assert.equal(seen(hand+'\nWe use a bank feed.',{answers:reply('Fine.')}).recon,'ask');
 
 // Decisions saved before this version survive, even where these rules cut or file the same note differently.
-const saved=(body,key,v,state='ruled')=>seen(body,{answers:{[key]:{state,note:'They told us so.',signature:JSON.stringify([[body,'Account note',v]])}}});
-assert.deepEqual(saved(hand,'recon','clue'),{recon:'ruled'});
+const saved=(body,key,v,state='ruled')=>seen(body,{answers:{[key]:{state,note:'They told us so.',rules:3,signature:JSON.stringify([[body,'Account note',v]])}}});
+assert.deepEqual(saved(hand,'recon','clue'),{recon:'ruled'});assert.deepEqual(saved('- '+hand,'recon','clue'),{recon:'ruled'});
 assert.deepEqual(saved('Coding is a mess, but reconciliation is fine.','recon','ask','yes'),{recon:'yes',coding:'ask'});
 assert.deepEqual(saved('Marketing is waiting to book an event.','travel','ask'),{budget:'ask',travel:'ruled'});
 // A note mapped by hand stays in one piece.
@@ -159,7 +161,7 @@ const mixed='Coding is a mess, but reconciliation is fine.';
 assert.deepEqual(seen(mixed,{assign:{[mixed]:{topic:'review'}}}),{review:'ask'});
 
 // Words that only look like a topic.
-for(const t of ['We make travel accessories for students.','We issued common stock.','We are a software company.','Net bookings were $12 million.','We pay a flat fee for card processing.','Dana Lee is Head of Supply Chain.','We ship to U.S. schools and to partners in two countries.','We sent it to Marketing.'])reads(t,{unplaced:'unknown'});
+for(const t of ['We make travel accessories for students.','We issued common stock.','Net bookings were $12 million.','We pay a flat fee for card processing.','Dana Lee is Head of Supply Chain.','We ship to U.S. schools and to partners in two countries.','We sent it to Marketing.'])reads(t,{unplaced:'unknown'});
 reads('We plan to open new stores next spring.',{growth:'clue'});
 // Notes that could not be placed come after leads you can use, unless they describe a problem.
 assert.equal(cases('Revenue was $4 million.\nWe use Amex and Brex.').routes[0].key,'cards');
@@ -280,6 +282,63 @@ for(const [more,want] of [['',['Shared costs','Receipts','Supplier invoices']],[
  assert.deepEqual(Array.from(context.shorter({body:'Three way splits take ten hours each month, so the CFO gets the report two days late.\n'+more+'\nWe chase missing receipts.\nSupplier invoices arrive late.'}).text.matchAll(/^\d\. (.+) · /gm),m=>m[1]),want);
 // No practice account starts with a disagreement.
 for(const x of context.examplesData)assert.equal(torn(x[1]).length,0,x[0]);
+
+// A pasted brief. Headings, facts about the company and tasks for the reader stay in the notes and off the map.
+const laid=(body,extra={})=>{const r=context.simulate({name:'Juniper Lane',body,...extra});return plain({on:r.routes.flatMap(x=>x.facts.map(f=>[x.topic.id,f.v,f.txt])),off:r.offMap})};
+const brief=`## Company overview
+**Juniper Lane** is a candle maker based in Tulsa. It sells through its own site and 40 gift shops.
+Founded in 2016
+Headcount: 85
+
+### Your task
+- Prepare for a 30 minute call with the Controller.
+- You do not need to know every product.
+
+Current state
+1. Bills are typed in by hand.
+2. The Controller approves every bill above five thousand dollars before
+anyone can pay it.
+● Store managers lose receipts.
+Page 1 of 2`;
+const spread=laid(brief);
+assert.deepEqual(spread.off,['Company overview','Juniper Lane is a candle maker based in Tulsa.','It sells through its own site and 40 gift shops.','Founded in 2016','Headcount: 85','Your task','Prepare for a 30 minute call with the Controller.','You do not need to know every product.','Current state','Page 1 of 2']);
+assert.deepEqual([...new Set(spread.on.map(x=>x[2]))],['Bills are typed in by hand.','The Controller approves every bill above five thousand dollars before anyone can pay it.','Store managers lose receipts.']);
+for(const t of ['We are a software company.','Next steps:','What we heard','Ramp so far','Who’s who','Who will be on the call:','dana@juniperlane.com','linkedin.com/in/dana-lee','Juniper Lane','You’re a Ramp Account Manager.','The finance team is four people.','Dana joined two years ago from a larger retailer.',
+ 'Customer Case Study','Meeting brief: Account Manager','Part 1: Discovery call','Section 2','Customer Call (25 minutes)','Call length: 25 minutes','Hi Dana,','Good luck!','We look forward to meeting you.','Your goal is to uncover pain and secure a next step.','Uncover their priorities and agree on a next step.','Please prepare any questions in advance.'])assert.deepEqual(laid(t),{on:[],off:[t]},t);
+reads('You are frustrated with the close.',{close:'ask'});reads('Your task is to find out why adoption is slow.',{ramp:'ask'});reads('Goals (close in 5 days)',{close:'clue'});
+// Anything that hints at a change or a problem stays on the map, and so does a line somebody put back or gave a number of their own.
+for(const t of ['The company is losing money on shipping.','They plan to sell the business.','It was a scramble.','Our CFO is new.','Juniper Lane is a candle maker with constant delays.','Juniper Lane is a candle maker looking for a buyer.'])assert.deepEqual(laid(t).off,[],t);
+reads('The company pays vendors late.',{pay:'ask'});reads('The finance team is still two people.',{staffing:'clue'});
+for(const t of ['We are a software company.','Current state'])assert.deepEqual(laid(t,{assign:{[t]:{topic:'other'}}}).off,[]);
+assert.deepEqual(laid('The company has 85 employees. Payroll says 98.').off,[]);
+// Claude still gets every line.
+assert.match(context.ask({name:'Juniper Lane',body:brief}),/\[Account note\] Founded in 2016/);
+// A table keeps its headings, from a document or from Markdown.
+for(const t of ['Metric\tPlan\tActual\nActive cards\t70\t45\nReceipts on time\t90%\t95%','| Metric | Plan | Actual |\n|---|---|---|\n| Active cards | 70 | 45 |\n| Receipts on time | 90% | 95% |'])
+ assert.deepEqual(laid(t).on,[['ramp','ask','Active cards: Plan 70, Actual 45'],['receipts','ok','Receipts on time: Plan 90%, Actual 95%']]);
+// How Ramp itself is going is a topic. "Ramp up" is a plan, and a Ramp product belongs to its own work.
+for(const [t,want] of [['They moved to Ramp in March.','clue'],['Ramp is going well.','ok'],['Ramp isn’t going well.','ask'],['Adoption of Ramp is lower than they hoped.','ask'],['The CFO asked whether Ramp is worth it.','ask'],['People love Ramp.','ok'],['Employees are happy with the Ramp mobile app.','ok'],['Spend on Ramp is $40,000 a month against an expected $90,000.','ask']])reads(t,{ramp:want});
+reads('They plan to ramp up hiring.',{growth:'clue'});reads('We need to ramp up production.',{unplaced:'unknown'});reads('Ramp Bill Pay is not set up yet.',{bills:'clue'});reads('Finance is happy with Ramp Bill Pay.',{bills:'ok'});
+for(const t of ['She wants a clearer view of spending.','The CFO wants to see spend by department.','Finance wants to know where the money goes.'])reads(t,{budget:'clue'});
+// Praise for one part of it and a problem with another are both true, unless two people see it differently.
+assert.deepEqual(torn('Ramp is going well. Adoption of Ramp is lower than they hoped.'),[]);assert.deepEqual(torn('The CFO says Ramp is going well. The Controller says Ramp is hard to use.').map(x=>x[0]),['ramp']);
+// A share or a goal says how it is going.
+reads('Only 60 percent of transactions have a category.',{coding:'ask'});reads('Only 2 percent of bills are late.',{bills:'ok'});reads('Close = 12 days, goal 6',{close:'ask'});
+// "It still takes nine" means little alone, so it is quoted with the note before it.
+assert.match(context.shorter({body:'The Controller wants the close done in five days. It still takes nine.'}).text,/“The Controller wants the close done in five days\. It still takes nine\.”/);
+// So does "Some wait a week", which is about the bills before it. "He types each one in, then emails it for approval" is about two topics.
+const counts=t=>context.simulate({body:t}).routes.map(r=>r.key+' '+r.state+' '+r.facts.length).join(', ');
+assert.equal(counts('AP receives 200 bills a month. Some wait more than a week.'),'bills ask 2');
+assert.equal(counts('AP gets 200 bills a month. He types each one in, then emails the buyer for approval.'),'bills clue 2, requests clue 1');
+// The topic a sentence names first comes first. "Day to day" is not a handoff.
+assert.equal(context.simulate({body:'Bills are still typed into QuickBooks by hand.'}).routes[0].key,'bills');
+assert.equal(!!context.simulate({body:'The Controller runs the day to day work with one Staff Accountant.'}).routes[0].source,false);
+// A short file can go into the notes whole. A PDF page keeps its headings, joins wrapped lines and separates table cells.
+const row=(y,size,...cells)=>cells.map(([x,str,width],i)=>({str,width,height:size,transform:[size,0,0,size,x,y],hasEOL:i===cells.length-1}));
+assert.equal(context.pdfLines([...row(700,16,[72,'Company overview',130]),...row(670,12,[72,'Juniper Lane makes candles and sells them in 40 gift',400]),...row(655,12,[72,'shops. The same two people type in every bill by hand.',395]),...row(640,12,[72,'- Receipts go missing for most of the trips that people take.',398]),...row(610,12,[72,'Active cards',70],[250,'70',14],[330,'45',14])]),
+ 'Company overview\nJuniper Lane makes candles and sells them in 40 gift shops. The same two people type in every bill by hand.\n- Receipts go missing for most of the trips that people take.\nActive cards\t70\t45');
+assert.equal(context.pdfLines([]),'');
+assert.deepEqual(context.htmlText('<table><tr><td><p>Active cards</p></td><td>70</td></tr></table>').split('\n')[0].split('\t').map(x=>x.trim()),['Active cards','70','']);
 
 // Asking Claude. Only the private copy can, so the replies here are written by hand and test what the app does with them.
 const notes=(...rows)=>rows.join('\n');
@@ -539,6 +598,9 @@ const four=start();four.save();four.full=true;assert.throws(()=>four.restore(fou
 const bad=(x,why)=>assert.throws(()=>start().readBackup(typeof x==='string'?x:JSON.stringify(x)),why);
 bad('hello',/not a Finance Flow Lab backup/);bad('null',/not a Finance/);bad({...JSON.parse(file.text),format:2},/newer version/);bad({app:'Finance Flow Lab',format:1,accounts:[]},/no companies/);
 bad({app:'Finance Flow Lab',format:1,accounts:[{name:'A',body:'',answers:{recon:5,bills:null},sources:[null]}]},/could not be read/);
+// Notes used to keep their list marks. A topic or an answer somebody gave one follows its text.
+const listed='- Something about the parking garage.',without=listed.slice(2),moved=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old list',body:listed,assign:{[listed]:{topic:'cash'}},answers:{['note:'+listed]:{state:'yes',note:'Kept'}}}]})).items[0].a;
+assert.deepEqual(JSON.parse(JSON.stringify([moved.assign,moved.answers])),[{[without]:{topic:'cash'}},{['note:'+without]:{state:'yes',note:'Kept'}}]);
 read=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old one',body:hand,uid:'"><b>'},7]}));assert.equal(read.damaged,1);assert.match(read.items[0].a.uid,/^\w+$/)}
 console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
 
