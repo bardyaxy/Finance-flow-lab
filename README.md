@@ -20,6 +20,18 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with an opening, three things to ask and a close. At the top, fill in **I have 25 minutes with** and pick who will be there. The plan then leads with what those people can speak to, gives each of them a question, and covers fewer topics when time is short. The minutes beside each part are a suggested split. Once you have written down answers in the pain funnel, it picks up at the first layer that is still open. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
 7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team. The public page says that a live call needs the private copy.
 
+## Use it during a live call
+
+**Start live call** is at the top of the **Call plan**. It fills the window, so make the window narrow and put it beside your video call.
+
+1. It opens with a question to set the agenda. Pick what the customer wants to talk about.
+2. After that you see one question, who to ask and what to listen for. Tap **Got it** to go a layer deeper, **Vague** to ask about the same layer again, or **Not a problem** to move to the next topic. The next question comes from fixed rules, so it changes at once and uses no AI.
+3. Tap a layer when the customer covers it without being asked. Tap it again to go back to it. Tap a person to ask them next. Change the topic at the top, also to one that is not in your notes. **Undo** takes back the last tap.
+4. After two answers in a row from one person, it reminds you of anyone you have not heard from. When time is nearly up, it reminds you to agree on a next step.
+5. **End call** shows a box for each layer you covered. Write down what they said and the next step. A tap means you covered something. Only what you write counts as the customer's answer, and a problem is confirmed only when you tick that box.
+
+It does not listen to or record the call. It cannot hear who is speaking, so “heard” means you tapped an answer to a question for that person. Reopening the page brings an unfinished call back with its clock. If you share your screen, share only the window you want the customer to see.
+
 ## Dig into one problem
 
 1. Every open topic shows a **Pain funnel** with seven layers. They are problem, root cause, magnitude, consequence, business impact, urgency and desired outcome. Take them in any order. Each workflow has its own question for each layer and names who to ask.
