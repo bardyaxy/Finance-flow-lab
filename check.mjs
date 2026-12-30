@@ -275,6 +275,9 @@ reads('The warehouse says the invoices are wrong.',{bills:'ask'});reads('The pay
 reads('Accounting runs the monthly close. The CFO says it happens in the second week.',{close:'clue'});
 reads('Approvals are slow. We needed photos, so I can’t promise I’d have said no.',{requests:'ask',unplaced:'unknown'});
 reads('IT tells Procurement about unused software seats after renewal deadlines.',{vendors:'ask'});
+// One line can lead two topics. The short plan shows it once, unless somebody told the second one differently.
+for(const [more,want] of [['',['Shared costs','Receipts','Supplier invoices']],['Accounting says the close finishes on time.',['Shared costs','Monthly close','Receipts']]])
+ assert.deepEqual(Array.from(context.shorter({body:'Three way splits take ten hours each month, so the CFO gets the report two days late.\n'+more+'\nWe chase missing receipts.\nSupplier invoices arrive late.'}).text.matchAll(/^\d\. (.+) · /gm),m=>m[1]),want);
 // No practice account starts with a disagreement.
 for(const x of context.examplesData)assert.equal(torn(x[1]).length,0,x[0]);
 
@@ -451,6 +454,9 @@ short=context.shorter({body:hand,answers:deeper.answers});assert.ok(short.text.i
 // Claude's idea leads and leaves room for two topics. One with a number that is not in the notes waits in the full plan.
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2])]);short=context.shorter({body:many,reading:got});
 assert.match(short.html,/Claude’s idea\./);assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,2);assert.match(short.text,/Claude’s idea, not confirmed\. Spending is seen too late\nAsk the Controller/);
+// It leads only when the person it is for is in the meeting, and the others still get a question.
+short=context.shorter({body:many,reading:got,meeting:{who:['ctrl','vp'],minutes:15}});assert.match(short.text,/Claude’s idea, not confirmed\. .* \(11 min\)\nAsk the Controller.*\nThen bring in the VP of Finance/);
+assert.doesNotMatch(context.shorter({body:many,reading:got,meeting:{who:['am'],minutes:15}}).text,/Claude’s idea/);
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2],{why:'They lost $4,000.'})]);assert.doesNotMatch(context.shorter({body:many,reading:got}).html,/Claude’s idea\./)}
 // Who is in the meeting and for how long. Fewer topics when time is short, everyone gets a question, and only people who are there are asked.
 {const wrong='Expenses keep landing in the wrong department.',body=['Accounting spends every Friday matching statements by hand.','Supplier invoices arrive late.',wrong,'We use four different card providers.'].join('\n');

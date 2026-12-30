@@ -2153,6 +2153,8 @@ const D=(()=>{
  const reachedBy=id=>routes.find(r=>r.ids.some((k,j)=>k===id&&reaches(r,j)));
  function stateFor(id){const r=mainFor(id);return r&&!(['ok','ruled'].includes(r.state)&&reachedBy(id))?r.state:reachedBy(id)?'context':''}
  function signal(r){return r.state==='unknown'?r.facts[0]:[...r.facts].reverse().find(f=>f.v===r.auto)||r.facts[r.facts.length-1]}
+ // The notes to show first. When two of them disagree, both lead.
+ const firstUp=r=>r.torn||(r.state==='unknown'?r.facts:[signal(r)]),others=r=>r.facts.filter(f=>!firstUp(r).includes(f));
  function getSet(){return choice==='all'?routes.slice(group*3,group*3+3):routes.filter(r=>r.key===choice)}
 
  // Ramp's public product, pricing and help pages, read in December 2026. Recheck before a call.
@@ -2585,8 +2587,6 @@ const D=(()=>{
  function factBlock(f){
   return '<div class="dquote'+(f.side?' '+f.v:'')+'"><span>'+esc(f.source||'Account note')+(f.by==='claude'?' · Filed by Claude':'')+(f.side||'')+'</span><p>“'+esc(f.txt)+'”</p></div>'
  }
- // The notes to show first. When two of them disagree, both lead.
- const firstUp=r=>r.torn||(r.state==='unknown'?r.facts:[signal(r)]),others=r=>r.facts.filter(f=>!firstUp(r).includes(f));
  const sideOf=(r,f)=>r.torn&&new Set(r.torn.map(x=>x.v)).size>1&&r.torn.every(x=>x.v!=='clue')?f.v==='ok'?' · Says it works':' · Sees a problem':'';
  const shorten=t=>t.length>240?t.slice(0,240).replace(/\s+\S*$/,'')+'…':t;
  function ideaBlock(x,lead){
@@ -3880,7 +3880,9 @@ const D=(()=>{
  // Claude's strongest idea comes first when there is one, because it joins several notes. One with a number that is not in the notes waits in the full plan.
  function shortPlan(priority){
   const room=roomOf(),here=room.who.length>0;priority=forRoom(priority);
-  const ideas=ideasFor(),idea=ideas.find(x=>!x.odd?.length&&(!here||room.who.some(id=>normalized(get(id).title)===normalized(x.who||'')))),known=priority.filter(r=>r.state!=='unknown'&&(!here||roomValue(r,room.who)>0)),fresh=known.filter((r,i)=>!idea?.facts.includes(signal(r).txt)&&!known.slice(0,i).some(x=>signal(x).txt===signal(r).txt));
+  const ideas=ideasFor(),idea=ideas.find(x=>!x.odd?.length&&(!here||room.who.some(id=>normalized(get(id).title)===normalized(x.who||'')))),known=priority.filter(r=>r.state!=='unknown'&&(!here||roomValue(r,room.who)>0)),fresh=known.filter((r,i)=>!firstUp(r).every(f=>idea?.facts.includes(f.txt)||known.slice(0,i).some(x=>firstUp(x).some(y=>y.txt===f.txt))));
+  // Everyone else in the meeting gets a turn on Claude's idea too.
+  const others=idea&&here?room.who.filter(id=>normalized(get(id).title)!==normalized(idea.who)).map(id=>['Then bring in '+whom(id),'What changed for you while that was being worked out?']):[];
   // One sentence can raise several topics. Three cards should cover three different things.
   const pick=[...fresh,...known.filter(r=>!fresh.includes(r))].slice(0,topicsFor(room.minutes)-!!idea),more=priority.length-pick.length+ideas.length-!!idea;
   const open='Does the time still work? What would be most useful to cover today?',close='What feels worth fixing, and who should look at one example with us?',last='Is this worth fixing now, and who should be part of that?';
@@ -3899,11 +3901,11 @@ const D=(()=>{
    '<div class="sline ssuggest"><b>Suggest</b><div><button data-rec>Plan one change to suggest</button><small>For once they confirm a problem. Skip it if they don’t.</small></div></div>';
   const say=(label,q,note='',n=0)=>'<div class="sline"><b>'+label+mins(n)+'</b><div class="say"><p>“'+esc(q)+'”</p>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
   return {html:'<div id="planShort">'+say('Open',open,'Then agree. “'+agree+'”',time?.open)+
-    (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+mins(time?.topics[0])+'</b><span class="state">Not confirmed</span></div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p></div></div>':'')+
+    (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+mins(time?.topics[0])+'</b><span class="state">Not confirmed</span></div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p>'+others.map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+'</div></div>':'')+
     (cards.map((c,i)=>'<div class="scard '+c.r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(c.r.name)+mins(time?.topics[i+!!idea])+'</b>'+tag(c.r.state)+'</div><p class="sask">“'+esc(c.ask)+'”</p><p class="small"><b>Ask '+esc(c.who)+'.</b> '+c.heard+' '+esc(c.quotes)+'</p>'+
       steps(c).map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+(c.away?'<p class="small saway">Not in the meeting: '+esc(c.away)+', who does this work.</p>':'')+(c.talked?layerStrip(c.r)+'<p class="small">'+learned(c.r).length+' of '+layers.length+' layers answered</p>':'')+'</div></div>').join('')||(idea?'':say('Ask','What are your priorities for the next six months?',here&&priority.length?'None of your open topics is about their work.':'',time?.topics[0])))+
     suggest+say('Close',end,'',time?.close)+(more?'<p class="small">'+more+' more in the full plan.</p>':'')+'</div>',
-   text:[company().name+' · Short call plan',...(here||room.minutes?[roomLine(room)]:[]),'','Open'+tmin(time?.open)+'. '+open,'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title,'Ask '+titled(idea.who)+'  '+idea.ask,idea.why,'']:[]),
+   text:[company().name+' · Short call plan',...(here||room.minutes?[roomLine(room)]:[]),'','Open'+tmin(time?.open)+'. '+open,'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title+tmin(time?.topics[0]),'Ask '+titled(idea.who)+'  '+idea.ask,...others.map(x=>x.join('  ')),idea.why,'']:[]),
     ...cards.flatMap((c,i)=>[(i+1)+'. '+c.r.name+' · '+labels[c.r.state]+tmin(time?.topics[i+!!idea]),'Ask '+c.who+'  '+c.ask,...(here?steps(c).map(x=>x.join('  ')):c.then.map(([q,who])=>'Then '+who+'  '+q)),...(c.away?['Not in the meeting: '+c.away+', who does this work.']:[]),c.heard+'  '+c.quotes,'']),...(plan?[...recText(rec),'']:[]),...(cards.length||idea?[]:['Ask'+tmin(time?.topics[0])+'. What are your priorities for the next six months?','']),'Close'+tmin(time?.close)+'. '+end].join('\n')}
  }
  const layerStrip=r=>'<div class="fstrip" role="img" aria-label="'+learned(r).length+' of '+layers.length+' layers answered">'+layers.map(id=>'<i class="'+layerState(r,id)+'"></i>').join('')+'</div>';
