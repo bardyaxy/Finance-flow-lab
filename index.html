@@ -3513,7 +3513,7 @@ const D=(()=>{
     const serial=ticket;claudeReady.then(()=>{if(ticket===serial&&dialog.open)practiceCall(leadKey)});return
    }
    // Without Claude the scripted customers are still there to practice on.
-   modal('Practice a call','<p>'+esc(window.claude?trouble(noClaude):'A live call can’t start here. Claude plays your customer, and this public version runs without Claude. If you have the private copy, open it on claude.ai while signed in and start the call there.')+'</p><p>You can still practice on the sample customers. Their answers are scripted.</p>'+button('samples','Open the sample customers','primary'));
+   modal('Practice a call','<p>'+esc(window.claude?trouble(noClaude):'A practice call can’t start here. Claude plays your customer, and this public version runs without Claude. If you have the private copy, open it on claude.ai while signed in and start the call there.')+'</p><p>You can still practice on the sample customers. Their answers are scripted.</p>'+button('samples','Open the sample customers','primary'));
    bind('samples',()=>{dialog.close();openPeople()});return
   }
   const open=routes.filter(r=>!['unknown','ok','ruled'].includes(r.state)),chosen=open.find(r=>r.key===leadKey);
