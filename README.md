@@ -1,5 +1,9 @@
 # Finance Flow Lab
 
+## [Play Finance Flow Lab](https://finance-flow-lab.focusedlodge8.chatgpt.site)
+
+The hosted copy is private. Sign in with the owner’s ChatGPT account if prompted. Anyone can run the public code locally using the instructions below.
+
 Follow a fictional luggage order from the first request to the final payment. Tap a step to see who handles it, what they know and what to ask next. Drag any box to rearrange the map.
 
 ## Try this first
