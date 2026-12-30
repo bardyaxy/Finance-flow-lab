@@ -1129,7 +1129,7 @@ const D=(()=>{
  'A cost can be real and still land under the wrong department. Finance could see too much budget left.',
  'How do you tell Accounting which team made the purchase?|Walk me through the last charge you had to assign or move. What did you need to know first?|What decision, if any, changed when the cost moved?',
  'Corrections are occasional and happen before anyone relies on the report.','Accounting rules and required expense fields');
- topic('close','Monthly close',/\b(?:month(?:ly)?[ -]?end|closing (?:our |the )?books|close(?:s|d)? (?:the |our )?books|financial close|close (?:takes|took|is|lasts|in|by|every)|days? to close|close process|close the month|monthly close|closing (?:the )?month|late reports?|closing takes|close|accruals?|accru(?:e|ed|es|ing)(?! (?:liabilit\w*|interest|expenses?|compensation|payroll|wages|vacation|dividends|taxes|and)\b)|prepaids|journal entr(?:y|ies))\b/,'am ctrl vp','Finishes books|Reviews totals|Makes a decision',
+ topic('close','Monthly close',/\b(?:month(?:ly)?[ -]?end|closing (?:our |the )?books|close(?:s|d)? (?:the |our )?books|financial close|close (?:takes|took|is|lasts|in|by|every)|days? to close|close process|close the month|monthly close|closing (?:the )?month|late reports?|closing takes|close|(?<!\b(?:interest|tax|payroll|vacation|dividend) )accruals?|accru(?:e|ed|es|ing)(?! (?:liabilit\w*|interest|expenses?|compensation|payroll|wages|vacation|dividends|taxes|and)\b)|prepaids|journal entr(?:y|ies))\b/,'am ctrl vp','Finishes books|Reviews totals|Makes a decision',
  'Unresolved items may delay reporting. A later report only matters if someone needs it sooner.',
  'What was the last thing you waited for before finishing the month?|What has to be resolved before you can sign off?|What decision was waiting on the last report?',
  'The schedule meets the decision deadline, or another report already supports that decision.','Accounting automation if the bottleneck is a supported step');
@@ -2128,12 +2128,20 @@ const D=(()=>{
  const conditional=/\b(?:could(?! not\b)|may(?!\s+\d)|might|would|if|potential(?:ly)?|possibility|there can be no assurance|uncertain|risk factors?|risks? (?:of|that)|suspect|perhaps|assum(?:e|ption)|hypothesis|we expect|anticipate|forward.looking)\b/i;
  // Filings hedge with "could" and "if". Customers use those words for things that happen, so an answer needs a plainer hedge.
  const hedged=/\b(?:may(?!\s+\d)|might|maybe|perhaps|possibly|potential(?:ly)?|suspect|assum(?:e|ing|ption)|hypothesis|(?:could|would) be)\b/i;
+ // "There is $4,000 left on it." means little without the sentence before it, so the pair stays in one passage.
+ const leans=/^(?:there (?:is|are|was|were)|it|its|they|their|these|those|that|such|this(?! (?:form|report|annual|quarterly|offering|document|agreement|section|table|filing|release|discussion|note)\b))\b/i;
+ const passages=text=>sentences(text,/[A-Z0-9“"]/).reduce((out,x)=>{
+  const last=out[out.length-1],line=x.trim();
+  if(last&&leans.test(line)&&last.length+line.length<480&&conditional.test(last)===conditional.test(line))out[out.length-1]=last.trim()+' '+line;
+  else out.push(x);
+  return out
+ },[]);
  function snippets(pages,name){
   let seen=new Set(),all=[],tagged=new Set(),blanks=0;
   for(let i=0;i<pages.length;i++){
    let page=pages[i];if(!page.trim()){blanks++;continue}
    let n=0;
-   for(let raw of page.replace(/[\t ]+/g,' ').split(/\n+/).flatMap(x=>sentences(x,/[A-Z0-9“"]/))){
+   for(let raw of page.replace(/[\t ]+/g,' ').split(/\n+/).flatMap(passages)){
     let txt=raw.trim();n++;
     if(txt.length<8||!/[A-Za-z]{3}/.test(txt))continue;
     const parts=txt.match(/.{1,720}(?:\s+|$)|\S{721,}/g)||[];

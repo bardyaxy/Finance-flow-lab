@@ -158,5 +158,10 @@ assert.equal(context.fits({body:hand,answers:reply('Fine. We already use Ramp Tr
 // Import offers warnings about cash.
 const filing=context.extract(['Harbor Goods had $4,000 of available credit in June.','There is doubt about whether Harbor Goods can continue as a going concern.']).picks;
 assert.equal(filing.length,2);
+// A sentence that leans on the one before it keeps its context. A possible risk never joins a fact.
+const passage=text=>Array.from(context.extract([text]).all,x=>x.txt);
+assert.equal(passage('The blue card has a balance of $900. There is $4,000 of available credit.\nThe red card has a balance of $20.').length,2);
+assert.equal(passage('The company has $2 million in cash. This may decrease.').length,2);
+assert.equal(cases('The auditor added interest accruals on debt.').routes.some(r=>r.key==='close'),false);
 console.log('Passed account, workflow, role, disqualification, source, product and customer answer tests.');
 
