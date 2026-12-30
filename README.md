@@ -26,7 +26,7 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 **Start live call** is at the top of the **Call plan**. It fills the window, so make the window narrow and put it beside your video call.
 
 1. It opens with a question to set the agenda. Pick what the customer wants to talk about.
-2. After that you see one question and who to ask. Tap the **closest answer** and the next question follows from it. **Unsure** asks once more in a simpler way, then moves on. If it works for them or nothing changed, the app suggests leaving it alone. You can also type a few of their words. The next question comes from fixed rules, so it changes at once and uses no AI.
+2. After that you see one question and who to ask. Tap the **closest answer** and the next question follows from it. **Unsure** asks once more in a simpler way, then moves on. If it works for them or nothing changed, the app suggests leaving it alone. You can also type their words, which count the same as a tap. If the app cannot place them, it saves them and asks you to tap the closest answer. The next question comes from fixed rules, so it changes at once and uses no AI.
 3. Open **Covered** to tap a layer when the customer covers it without being asked. Tap it again to go back to it. Tap a person to ask them next. Change the topic at the top, also to one that is not in your notes. **Undo** takes back the last tap.
 4. After two answers in a row from one person, it reminds you of anyone you have not heard from. When time is nearly up, it reminds you to agree on a next step.
 5. **End call** shows a box for each layer you covered. Write down what they said and the next step. A tap means you covered something. Only what you write counts as the customer's answer, and a problem is confirmed only when you tick that box.
@@ -42,6 +42,7 @@ The map, the pain funnel, both call plans and the live call all use the same rul
 3. Once it is clear how the work happens, the app asks how many, what it affected and whether it matters. You never need all seven layers.
 4. A topic can end with nothing to fix. It can also turn into another topic, or into an offer to review how the account is used today.
 5. When one person says it works and whoever leads finance is there too, the app asks what Finance still needs before it suggests leaving the topic alone. If they want one tool and the team likes two, it asks what would have to stay the same, then offers to compare one real example.
+   Once you know the goal is fewer tools and that a plan is due, that question joins them. It asks what else they would need to simplify if the tool the team likes stayed as it is. Until then it asks the plain question.
 6. If your notes say why the customer bought Ramp, the Ramp topic opens with how that went. When someone in the meeting is new, the plan suggests a one-minute recap.
 7. If the best person is not in the meeting, the others are asked only what they have seen. Somebody who joined in the last six months is not asked about the past.
 
