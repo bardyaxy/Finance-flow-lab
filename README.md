@@ -1,8 +1,8 @@
 # Finance Flow Lab
 
-## [Play Finance Flow Lab](https://finance-flow-lab.focusedlodge8.chatgpt.site)
+## [Play Finance Flow Lab](https://bardyaxy.github.io/Finance-flow-lab/)
 
-The hosted copy is private. Sign in with the owner’s ChatGPT account if prompted. Anyone can run the public code locally using the instructions below.
+Anyone with the link can open it, and no sign in is needed. What you enter stays in your own browser. GitHub Pages serves the `main` branch, so a merged change goes live within a few minutes.
 
 Prepare a customer call using company notes, selected filing excerpts and a map of who depends on whom.
 
