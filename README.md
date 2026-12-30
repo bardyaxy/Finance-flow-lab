@@ -71,7 +71,13 @@ The clock counts the time spoken lines take. Typed lines count as if they were s
 
 Local rules match language against 24 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself. A role assignment is an example until you verify it with the customer. **Move this note** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
 
-Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices. Use a trusted device and remove customers under **Switch company** when finished.
+Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices, but a [backup](#back-up-and-restore) moves them. Use a trusted device and remove customers under **Switch company** when finished.
+
+## Back up and restore
+
+Companies are saved only in the browser you use, and clearing it erases them. Choose **Switch company**, then **Back up**, to save them all to one file with their notes, team, answers, practice calls and map layouts. **Not backed up** appears beside the company name while something has changed since the last backup. Untouched examples are left out.
+
+**Restore a backup** opens that file in another browser, on another computer, or in the private copy. It adds what is missing. When a company is already there and differs, it shows which version is newer and asks whether to replace it, keep it or keep both. This is not syncing, so make a new backup before you switch computers. The file is not encrypted. Keep it somewhere private, and out of this public repository.
 
 ## Practice one order
 
@@ -89,6 +95,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel and product rules, what the app does with a reply from Claude, and the practice call and the recommendation.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel, product and backup rules, what the app does with a reply from Claude, the practice call and the recommendation.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.
