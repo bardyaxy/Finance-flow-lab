@@ -17,7 +17,7 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 4. Tap a box and check the source. Light red means a reason to ask. Solid red means a confirmed problem, which takes your own explicit decision and supporting note. Amber means a clue. Blue marks the person the work reaches next. Purple means the note needs an owner. Green means the process appears to work or a customer ruled out the issue.
 5. Use **Next topic** to go through the map one topic at a time. The last topic leads to the call plan. Switch between **What to ask** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles, or fewer once you set a company size. **Edit team** changes who is on it. It also lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different topic.
 6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with an opening, three things to ask and a close. Once you have written down answers in the pain funnel, it picks up at the first layer that is still open. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
-7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team.
+7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team. The public page says that a live call needs the private copy.
 
 ## Dig into one problem
 
@@ -53,7 +53,9 @@ It counts toward the viewer's own Claude usage, so there is no API key. Treat it
 2. End the call to get coached. It checks whether you went past the first answer, brought in both people, put a number on the problem and agreed a specific next step. It shows who did the talking and how far you got on the same seven layers as the pain funnel. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
 3. After a call with one person, take the same problem to a second person, such as from Accounting to the VP of Finance. The coaching then looks at both calls together.
 
-The clock counts words as if they were spoken, so typing slowly costs nothing. Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
+**Talk or type.** Choose **Out loud** to speak and hear each person answer in their own voice, or **In writing**. You can switch at any point in a call. Press **Talk**, speak, then press **Done talking** to send it. Pressing **Talk** while they speak interrupts them. The page receives only the written words, never your recording. It needs the `dictation` and `tts` capabilities next to `sample`, and Chrome, Edge or the main window of the Claude desktop app. Anywhere else the call works in writing.
+
+The clock counts the time spoken lines take. Typed lines count as if they were spoken, so typing slowly costs nothing. After a call out loud, the coaching also shows your pace, your longest turn and any filler words. Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
 
 ## How to interpret it
 
