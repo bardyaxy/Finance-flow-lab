@@ -250,7 +250,7 @@ assert.deepEqual(plain(context.simulate({body:owed+people210,team:{size:'mid'}})
 assert.deepEqual(plain(context.simulate({body:owed+counted,team:{size:'mid'}}).routes.map(r=>[r.topic.id,r.facts.length])),[['ar',1],['other',2]]);
 assert.deepEqual(plain(context.simulate({body:'The CFO says cash is tight.\nProcurement reports to the CFO.\nFinance disagrees.'}).routes.map(r=>[r.topic.id,r.facts.length])),[['cash',1],['other',1]]);
 // The first question settles the difference without telling one side what the other said. The usual one follows.
-for(const [t,q] of [['Finance says we have 12 overdue invoices. Procurement says there are 20.',/^When you look at customer collections, what number/],['The CFO says the close takes five days. The Controller says ten.',/^With the monthly close, when does the clock start/],['Accounting says the close is on time. The CFO disagrees.',/last time/]]){
+for(const [t,q] of [['Finance says we have 12 overdue invoices. Procurement says there are 20.',/^When you look at customer collections, what number/],['The CFO says the close takes five days. The Controller says ten.',/^With the monthly close, when does the clock start/],['The bank shows $480,000 in cash. NetSuite shows $430,000.',/^When you look at cash, what number/],['The warehouse says deliveries take six days. The buyer says ten.',/^With deliveries, when/],['Accounting says the close is on time. The CFO disagrees.',/last time/]]){
  const r=context.simulate({body:t}).routes[0];assert.match(context.question(r,r.main),q,t);assert.equal(context.alsoAsk(r,r.main)[0],r.topic.questions[r.at[r.main][0]]);
 }
 assert.equal(context.simulate({body:'The contract renews in May.'}).routes[0].facts[0].source,'Account note');

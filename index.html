@@ -2496,7 +2496,7 @@ const D=(()=>{
  }
  function question(r,j){
   // Telling one side what the other said puts people on guard. Dates and a definition let you compare without that.
-  const about=r.source||r.topic.id==='other'?'this':r.name.toLowerCase().replace(/^.*(?:close|mismatch|plan|review)$/,'the $&');
+  const about=r.source||r.topic.id==='other'?'this':r.name.toLowerCase().replace('delivery mismatch','deliveries').replace(/ (?:visibility|timing)$/,'').replace(/^.*(?:close|plan|review)$/,'the $&');
   if(r.torn&&j===r.main)return r.tally==='time'?'With '+about+', when does the clock start, and when does it stop?':r.tally?'When you look at '+about+', what number do you work with, and which date is it from?':'Could you walk me through the last time this came up, with dates?';
   if(r.source||r.topic.id==='other')return j===r.main?'Could you walk me through the last time this came up?':j<r.main?'What do you pass to '+get(r.ids[j+1]).title+', and when?':'What, if anything, changed for your team?';
   return r.topic.questions[r.at[j][0]]
