@@ -16,7 +16,7 @@ const model=take('const profiles =','const replies =')+
  take(' // Practice calls. Claude makes up',' // Practice screens.')+
  take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take('function shortPlan(',' // In the plan the next question');
 const context={};
-const practice=';globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade});';
+const practice=';globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade,minutes,delivery});';
 runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
@@ -306,6 +306,11 @@ assert.match(context.coachPrompt(second),/THE CALL BEFORE THIS ONE, WITH THE SEN
 // A call saved by the first version still opens.
 const old=context.upgrade({id:'o',who:{id:'am',...am},topic:'',style:'open',case:{opening:'Hi.',surface:'Fine.',remark:'x',facts:[{kind:'size',text:'A day.',earn:''}],unknown:[],fit:false,why:''},turns:[{me:false,t:'Hi.'},{me:true,t:'Hello?'}],coach:null});
 assert.equal(old.team[0].id,'am');assert.equal(context.talkMessages(old).length,3);assert.match(context.coachPrompt(old),/\[Senior Accounting Manager\] Hi\./);
+// Spoken lines count their real time, typed ones their words, and only spoken ones say how someone sounded.
+const loud={...duo,turns:[...duo.turns,{me:true,t:'Um, you know, what happened the last time you matched the four statements by hand?',ms:9000,lead:3000,heard:true},{me:true,t:'And who had to wait for the number while you were working on it?',ms:6000,lead:1000,heard:true}]};
+assert.ok(Math.abs(context.minutes(loud)-context.minutes(duo)-.25)<.001);assert.equal(context.delivery(duo),null);
+assert.deepEqual(plain(context.delivery(loud)),{pace:160,longest:9,fillers:2,which:['um','you know']});
+assert.match(context.coachPrompt(loud),/Never comment on spelling/);assert.doesNotMatch(context.coachPrompt(duo),/out loud and a computer/);assert.match(context.talkMessages(loud)[0].content,/a word may be wrong/);
 // A practice call never reaches the notes, the map or what Ask Claude reads.
 assert.deepEqual(spots(context.simulate({...staff,practice:[{...duo,id:'a'}]})),spots(context.simulate(staff)));
 assert.doesNotMatch(context.ask({...staff,practice:[{...call,id:'a',coach:coached}]}),/four statements/);
