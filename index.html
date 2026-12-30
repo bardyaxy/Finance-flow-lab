@@ -304,7 +304,7 @@ Finance Flow Lab</div>
 <div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
 <p><b>Discovery</b> is called <b>Map</b> on a phone. Select <b>Accounts</b> to start a new company. Enter one fact per line, or import a report and select the passages that matter. You can enter assumptions separately.</p>
 <p>Red means ask about a possible issue. Amber means explore a clue. A green node means the process seems to work or a concern was ruled out. Only your own confirmation with evidence can mark an issue confirmed.</p>
-<p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
+<p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The map reads your recorded answers too. If one raises a different problem, that problem gets its own lead. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
 <p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> collects questions and evidence.</p>
 <p><b>Products</b> tracks which Ramp products the customer has and whether another would help. Not having a product is never treated as a reason to suggest it. <b>Worth raising</b> appears only after the customer confirms the problem and you record how they work today, what it costs them and that you checked the fit.</p>
 <p>Only selected excerpts, notes and layouts are saved in this browser. Remove an account from Accounts. Local storage can be cleared by your device. Do not use sensitive information on shared devices.</p>
@@ -1104,7 +1104,7 @@ const D=(()=>{
  role('sales','cro','','Sales lead','Sales','','Team budget and field productivity.','','sales|sales lead');
  role('rep','sales','','Sales rep','Sales','','Days waiting for repayment and time away from customers.','','rep|sales rep|travelers');
  role('emp','sales','','Cardholder','Field Sales','','Access to approved funds and time spent explaining purchases.','','cardholders|employee');
- role('it','tech','','IT manager','IT','','Active software users, secure access and reliable systems.','','it|information technology|systems');
+ role('it','tech','','IT manager','IT','','Active software users, secure access and reliable systems.','','information technology|systems');
  role('erp','it','Accounting Systems Manager','Systems','IT','Connects expense and billing tools to the main accounting system.','Failed transfers, duplicate records and time to fix them.','Accounting validates the numbers. IT can explain how data moved.','erp admin|systems manager|systems administrator');
  role('payroll','hr','Payroll Manager','Payroll','People','Checks compensation changes and schedules payroll with Finance.','Accurate pay, deadlines and correct department allocation.','Needs HR changes and funding confirmation from Treasury.','payroll');
  
@@ -1117,35 +1117,35 @@ const D=(()=>{
  'Accounting may have to gather charges from different places before Finance can see the total.',
  'What do you use each card for?|How do you bring all the card activity together each month?|What do you gain by keeping those providers separate?',
  'The cards have different purposes and the records already come together without extra work.','Corporate cards and spend controls');
- topic('receipts','Receipts',/\b(?:receipts?|missing documentation|expense reports?|expense polic(?:y|ies)|expense submissions?|missing memos?|missing proof)\b/,'emp am ctrl','Sends receipt|Checks evidence|Reviews exceptions',
+ topic('receipts','Receipts',/\b(?:receipts?|missing documentation|expense reports?|expense polic(?:y|ies)|expense submissions?|memos?|missing proof)\b/,'emp am ctrl','Sends receipt|Checks evidence|Reviews exceptions',
  'Accounting may have to chase employees for proof or the business reason for a purchase.',
  'What happens to a receipt after you buy something?|Walk me through the last receipt you had to chase.|Did waiting for it hold up the close or did you have a way around it?',
  'Exceptions are rare, handled quickly and have no material effect on the review.','Expense Management and receipt collection');
- topic('recon','Reconciliation',/\b(?:reconcil\w*|(?:bank|card|issuer) statements?|match\w* (?:our |the )?(?:card|bank|charges|transactions|statements?)|bank feed|unmatched (?:charges|transactions)|matching.*by hand)\b/,'gl am ctrl','Compares records|Resolves gaps|Signs off',
+ topic('recon','Reconciliation',/\b(?:reconcil\w*|(?:bank|card|issuer) statements?|statements? .{0,30}\bmatch\w*|match\w* (?:our |the )?(?:card|bank|charges|transactions|statements?)|bank feed|unmatched (?:charges|transactions)|matching.*by hand|compar(?:e|es|ed|ing) (?:our|the|each|every|my|a) (?:\w+ ){0,3}(?:statements?|ledger))\b/,'gl am ctrl','Compares records|Resolves gaps|Signs off',
  'The team may be spending time matching charges to statements or explaining differences.',
  'How do you compare the statement with the books?|Can you walk me through the last difference you had to resolve?|Which differences, if any, hold up signoff?',
  'The records match reliably or the manual review is deliberate and has little impact.','Accounting connections and reconciliation tools');
- topic('coding','Cost categories',/\b(?:coding|miscod\w*|misclassif\w*|gl codes?|wrong (?:team|department|account|category)|reclass\w*|cost cent(?:er|re)s?|categor(?:y|ies|ization)|expense codes?)\b/,'emp am vp','Explains purpose|Corrects category|Uses team totals',
+ topic('coding','Cost categories',/\b(?:coding|miscod\w*|misclassif\w*|gl codes?|wrong (?:team|department|account|category)|reclass\w*|cost cent(?:er|re)s?|categor(?:y|ies|ization)|(?:expense|department) codes?|(?:which|what|whose|right|correct) (?:department|team|project)\b.{0,40}\b(?:assign\w*|belong\w*|charged?|coded?|goes|put|tag\w*)|(?:who|what|which) (?:the |this |that )?(?:cost|charge|expense|purchase|it)s? (?:was|were|is|belong\w*) (?:to|for)|department (?:(?:field|was|is|were|not|wasn't|isn't) )+(?:clear|unclear|unknown|missing|wrong|blank|empty)|no department|where (?:(?:the|a|each|that|this|our) )?(?:charges?|costs?|expenses?|purchases?) (?:lands?|goes|go|belongs?|sits?)|(?:show(?:s|ed|ing)?|land(?:s|ed|ing)?) (?:up )?under|(?:fix|correct)\w* the department)\b/,'emp am vp','Explains purpose|Corrects category|Uses team totals',
  'A cost can be real and still land under the wrong department. Finance could see too much budget left.',
- 'How do you tell Accounting which team made the purchase?|Where did the wrong category first appear?|What decision, if any, changed when the cost moved?',
+ 'How do you tell Accounting which team made the purchase?|Walk me through the last charge you had to assign or move. What did you need to know first?|What decision, if any, changed when the cost moved?',
  'Corrections are occasional and happen before anyone relies on the report.','Accounting rules and required expense fields');
- topic('close','Monthly close',/\b(?:month(?:ly)?[ -]?end|closing (?:our |the )?books|close(?:s|d)? (?:the |our )?books|financial close|close (?:takes|took|is|lasts|in|by|every)|days? to close|close process|close the month|monthly close|closing (?:the )?month|late reports?|closing takes|close)\b/,'am ctrl vp','Finishes books|Reviews totals|Makes a decision',
+ topic('close','Monthly close',/\b(?:month(?:ly)?[ -]?end|closing (?:our |the )?books|close(?:s|d)? (?:the |our )?books|financial close|close (?:takes|took|is|lasts|in|by|every)|days? to close|close process|close the month|monthly close|closing (?:the )?month|late reports?|closing takes|close|(?<!\b(?:interest|tax|payroll|vacation|dividend) )accruals?|accru(?:e|ed|es|ing)(?! (?:liabilit\w*|interest|expenses?|compensation|payroll|wages|vacation|dividends|taxes|and)\b)|prepaids|journal entr(?:y|ies))\b/,'am ctrl vp','Finishes books|Reviews totals|Makes a decision',
  'Unresolved items may delay reporting. A later report only matters if someone needs it sooner.',
  'What was the last thing you waited for before finishing the month?|What has to be resolved before you can sign off?|What decision was waiting on the last report?',
  'The schedule meets the decision deadline, or another report already supports that decision.','Accounting automation if the bottleneck is a supported step');
- topic('sync','System connections',/\b(?:erp|netsuite|quickbooks|xero|sage intacct|workday|sync\w*|integrations?|csvs?|rekey\w*|double entry|exports?|imports?|systems? (?:don.t|do not) talk)\b/,'erp gl am','Transfers data|Checks entries|Resolves errors',
+ topic('sync','System connections',/\b(?:erp|netsuite|quickbooks|xero|sage intacct|workday|sync\w*|integrations?|csvs?|rekey\w*|double entry|exports?|imports?|connections?|connectors?|systems? (?:don.t|do not) talk)\b/,'erp gl am','Transfers data|Checks entries|Resolves errors',
  'An entry may be retyped, rejected or duplicated as information moves between systems.',
  'Where does the transfer start and end?|How do you tell which entries actually arrived?|How did your team handle the last transfer that needed attention?',
  'Data transfers automatically and the team can verify completeness without repeated cleanup.','Check the exact accounting integration and supported fields');
- topic('requests','Purchase approvals',/\b(?:procurement|purchas(?:e|ing) (?:requests?|approvals?)|approvals?|request forms?|sign[ -]?off|approv(?:e|ing|ers?|ed)|intake)\b/,'store buyer vp','Requests purchase|Checks terms|Releases budget',
+ topic('requests','Purchase approvals',/\b(?:procurement|purchas(?:e|ing) (?:requests?|approvals?)|approvals?|request forms?|sign[ -]?off|approv(?:es?|ing|ers?|ed)|intake)\b/,'store buyer vp','Requests purchase|Checks terms|Releases budget',
  'The request may reach the reviewer after the team has agreed to spend the money.',
  'When do you first ask for approval?|What was still negotiable when the last request reached you?|At what point could you still change that decision?',
  'The right people review the request before a commitment is made.','Procurement request forms and approval routing');
- topic('order','Purchase orders',/\b(?:purchase orders?|pos?\b(?= (?:number|approv|to|issued|sent|match))|po|open pos|pos\b(?= (?:go|are|do|get|live))|commitments?|committed (?:spend|cash|funds|money|orders)|purchase obligations?|purchase contracts?|bulk (?:order|purchase)s?)\b/,'buyer ap vp','Places order|Links the invoice|Plans cash',
+ topic('order','Purchase orders',/\b(?:purchase orders?|pos?\b(?= (?:number|approv|to|issued|sent|match))|po|open pos|pos\b(?= (?:go|are|do|get|live))|commitments?|committed (?:spend|cash|funds|money|orders)|what(?:'s| is| we've| we have) (?:already )?(?:committed|promised)|purchase obligations?|purchase contracts?|bulk (?:order|purchase)s?)\b/,'buyer ap vp','Places order|Links the invoice|Plans cash',
  'Finance may learn about an order when the bill arrives, after the buyer has already promised the money.',
  'Where do you record the accepted order?|How do you find the order when the supplier bills you?|When does that order first show up in your cash plan?',
  'Open orders are already visible in the plan and get replaced by the bill without double counting.','Procurement, purchase orders and budget tracking');
- topic('stock','Inventory',/\b(?:inventor(?:y|ies)|stock(?:outs?)?|overbuy\w*|warehouses?|reorder\w*|factories|factory|overstock\w*|supply chain|lead times?)\b/,'supply buyer vp','Plans stock|Places the order|Plans cash',
+ topic('stock','Inventory',/\b(?:inventor(?:y|ies)|stock(?:outs?)?|overb(?:uy|ought)\w*|warehouses?|reorder\w*|factories|factory|overstock\w*|supply chain|lead times?|(?:ran|runs?|running) out of (?!(?:time|money|cash|budget|room|space|patience|runway|people|staff|hands|options|ideas|steam)\b))\b/,'supply buyer vp','Plans stock|Places the order|Plans cash',
  'A large order can secure better pricing while tying up cash needed for other priorities.',
  'How do you decide how much to order?|When do you tell Finance that the order is committed?|What else do you consider before tying up cash in stock?',
  'The team may be deliberately buying ahead and already have visibility into future commitments.','Purchase visibility if the gap is approval or committed spend. Demand forecasting stays with the planner');
@@ -1157,7 +1157,7 @@ const D=(()=>{
  'The person with the invoice may be waiting for terms, proof of delivery or an approver.',
  'Where do you share the agreed price and terms?|Walk me through the last bill, from receipt to approval.|What happened to the payment date while you waited?',
  'Review is intentional and bills reach the payment run on time with little rework.','Bill Pay intake and approval workflows');
- topic('pay','Supplier payments',/\b(?:vendor payments?|pay(?:ing)? (?:vendors?|suppliers?)|wire transfers?|ach|international payments?|paying bills?|payment runs?|late payments?|pay bills?|payment delays?|late fees?|payment terms?)\b/,'ap treas vp','Confirms due date|Moves funds|Plans timing',
+ topic('pay','Supplier payments',/\b(?:vendor payments?|pay(?:ing)? (?:vendors?|suppliers?)|wire transfers?|ach|international payments?|paying bills?|payment runs?|late payments?|pay bills?|payment delays?|late fees?|payment terms?|(?:suppliers?|vendors?) (?:\w+ ){0,4}(?:paid|complain\w*|calls?|calling))\b/,'ap treas vp','Confirms due date|Moves funds|Plans timing',
  'A bill may be approved before the right account has cash available to send the payment.',
  'How do you flag which bills are ready?|How do you check funds before releasing a payment?|What changes if a payment moves into next week?',
  'The timing is planned and the supplier agrees to those terms.','Scheduling payments in Bill Pay, subject to the payment method');
@@ -1165,7 +1165,7 @@ const D=(()=>{
  'The manager may see a policy exception only after the trip is booked.',
  'How do you find the limit before you book?|What options were still open when you saw the last exception?|What was left to fix when the trip reached Accounting?',
  'Travelers can see the rules early and exceptions have a clear purpose.','Travel policies and booking review');
- topic('repay','Reimbursements',/\b(?:reimburs\w*|out[ -]of[ -]pocket|personal cards?|mileage|pay (?:us|them|me|employees) back)\b/,'rep sales ap','Files expense|Approves claim|Repays employee',
+ topic('repay','Reimbursements',/\b(?:reimburs\w*|out[ -]of[ -]pocket|personal cards?|mileage|(?:pay|paid|paying) (?:(?:us|them|me|him|her|people|employees|reps) )?back|(?:my|their|our|his|her|your) money back|(?:my|their|his|her|your) own (?:cards?|money))\b/,'rep sales ap','Files expense|Approves claim|Repays employee',
  'Employees may wait for repayment because a claim, approval or payment is stuck.',
  'When did you submit the claim and when were you repaid?|How long had it been waiting when you saw it?|What has to happen after approval before money goes out?',
  'The delay was an isolated missing detail or the normal schedule already works.','Reimbursements and approval routing');
@@ -1173,15 +1173,15 @@ const D=(()=>{
  'The team could be checking whether it needs a subscription after the deadline to change the contract.',
  'Who still uses the service?|When do you get the usage list relative to the renewal?|What does the contract require before the notice deadline?',
  'The renewal was deliberate and the review happened before the deadline.','Procurement and vendor renewal tracking');
- topic('budget','Budgets and forecasts',/\b(?:budgets?|forecast\w*|overspend\w*|overspent|over plan|visibility|spend plan|campaigns?|planning|variance|unplanned spend)\b/,'mkt fp vp','Requests funds|Updates forecast|Approves plan',
+ topic('budget','Budgets and forecasts',/\b(?:budget(?:s|ing|ed)?|forecast\w*|overspend\w*|overspent|over plan|visibility|spend plan|campaigns?|planning|variance|unplanned spend|(?:money|funds) left|left to spend|plan (?:versus|vs\.?|to) actuals?)\b/,'mkt fp vp','Requests funds|Updates forecast|Approves plan',
  'A team might see budget remaining even though a purchase is already committed elsewhere.',
  'What are you waiting to book?|Which costs are already in your forecast?|When did a late cost last change a decision?',
  'Finance already includes open commitments and can decide with confidence.','Budget visibility across recorded spending and commitments');
- topic('cash','Cash visibility',/\b(?:cash|liquidity|treasury|working capital|bank accounts?|bank balances?|multiple banks|runway|funding|money tied up)\b/,'treas vp cfo','Checks balances|Plans outflows|Allocates cash',
+ topic('cash','Cash visibility',/\b(?:cash|liquidity|treasury|working capital|bank accounts?|bank balances?|(?:available|remaining|unused) credit|credit (?:limits?|lines?|facilit(?:y|ies))|lines? of credit|going concern|multiple banks|runway|funding|money tied up)\b/,'treas vp cfo','Checks balances|Plans outflows|Allocates cash',
  'A balance may look sufficient while some of that money is already promised or in another account.',
  'Which balances do you check before a payment run?|What money is already spoken for when you see the balance?|Which competing priorities depend on that view?',
  'Timing, balances and commitments are already understood. Do not infer financial distress.','Review cash visibility and budget tracking separately');
- topic('ar','Customer collections',/\b(?:accounts receivable|receivables?|collections?|customer payments?|customers? (?:owe|pay|paid)|unmatched deposits?|customer invoices?|overdue (?:customer )?invoices?|invoices? to customers|dso)\b/,'sales ar treas','Confirms terms|Matches payment|Verifies deposit',
+ topic('ar','Customer collections',/\b(?:accounts receivable|receivables?|collections?|customer payments?|customers? (?:(?:to|had|has|have|already) )*(?:owes?|pays?|paid)|unmatched deposits?|customer invoices?|overdue (?:customer )?invoices?|invoices? to customers|dso)\b/,'sales ar treas','Confirms terms|Matches payment|Verifies deposit',
  'A customer might have paid before the deposit was applied to the right invoice.',
  'What payment terms did you agree on?|Can you show me the last payment that was hard to identify?|What details arrived with that bank deposit?',
  'Payment was identified correctly and any delay was covered by agreed terms.');
@@ -1189,7 +1189,11 @@ const D=(()=>{
  'More people may mean more purchasing access to set up and more exceptions to review.',
  'How does a new person get set up to spend?|What access needs to be added or removed manually?|What has to change for the same team to handle the next wave of growth?',
  'Hiring can be routine. Check that new volume actually changes the workload.','Employee onboarding and spend controls if access is the constraint');
- topic('entities','Multiple entities',/\b(?:entities|subsidiar\w*|countries|multi[ -]?entity|locations?|branches|stores|franchis\w*|consolidat\w*|currencies|intercompany)\b/,'store ctrl cfo','Sends local costs|Combines reports|Compares results',
+ topic('staffing','Hiring plan',/\b(?:(?:hiring|headcount|staffing) plans?|staffing|planned (?:hires?|roles?)|(?:add(?:s|ed|ing)?|skip\w*|put(?:ting)? off|hold(?:ing)? off on|keep\w*|delay\w*|avoid\w*|eliminat\w*|replac\w*|postpon\w*|cancel\w*|justif\w*) (?:(?:the|that|this|an?|another|next|new|planned|additional|extra) )*(?:hires?|roles?|headcount|accountants?|bookkeepers?|clerks?|analysts?)|(?:hires?|headcount|roles?) (?:\w+ ){0,3}plan|(?:hir(?:e|es|ed|ing)|add(?:s|ed|ing)?|needs?|needed|bring|get|afford|how many|without) (?:\w+ ){0,2}(?:another|one more|extra|more) (?:person|people|staff|help(?! from\b))|how many more people|hires? would cover|automat\w* .{0,40}\b(?:hir(?:e|es|ing)|headcount))\b/,'am vp cfo','Tracks the hours|Compares staffing plans|Decides on the hire',
+ 'Saved hours may not change cost. The plan changes only if the same team can cover the work the new hire was meant to do.',
+ 'Which tasks take the hours, and in which weeks do they peak?|What would the staffing plan look like with and without the hire?|What would you need to see before you changed that hire?',
+ 'The hire is needed for other work, or the hours were never the reason for it.');
+ topic('entities','Locations and entities',/\b(?:entities|subsidiar\w*|countries|multi[ -]?entity|locations?|branches|stores|franchis\w*|consolidat\w*|currencies|intercompany)\b/,'store ctrl cfo','Sends local costs|Combines reports|Compares results',
  'Local teams may classify similar spending differently, which can slow the combined report.',
  'How do you identify which location owns a charge?|Where do you have to adjust the local reports before combining them?|How does that affect comparisons between locations?',
  'Locations follow a shared structure and the existing consolidation process works.','Confirm entity and accounting integration support before suggesting a change');
@@ -1201,7 +1205,7 @@ const D=(()=>{
  'Last minute changes can affect the funding amount or the payment deadline.',
  'When do changes reach Payroll?|What did you need to correct last time?|When do you know how much to fund?',
  'Changes are captured on time and the existing schedule meets payroll deadlines.');
- topic('strategy','Priorities and capacity',/\b(?:ceo|cfo|strateg(?:y|ic)|priorities|profitab\w*|margin\w*|efficien\w*|cut costs?|cost savings?|cost reduction|burn rate)\b/,'vp cfo ceo','Builds plan|Checks tradeoffs|Sets priorities',
+ topic('strategy','Priorities and capacity',/\b(?:strateg(?:y|ic)|priorit(?:y|ies)|profitab\w*|margin\w*|efficien\w*|cut costs?|cost savings?|cost reduction|burn rate)\b/,'vp cfo ceo','Builds plan|Checks tradeoffs|Sets priorities',
  'A company goal needs a concrete operating example before you can connect it to a process.',
  'Which work has to change to reach that goal?|What would count as a useful improvement?|Which decision is that improvement meant to support?',
  'The goal may be unrelated to spending or accounting. Ask the customer what matters most.');
@@ -1235,11 +1239,75 @@ const D=(()=>{
  const words=s=>s.replace(/[.*+?^$()|[\]\\]/g,'\\$&');
  const tselect=(val,txt,selected)=>'<option value="'+esc(val)+'"'+(val===selected?' selected':'')+'>'+esc(txt)+'</option>';
  const options=(id,omit)=>Object.values(people).filter(r=>r.id!==omit).sort((a,b)=>a.title.localeCompare(b.title)).map(r=>tselect(r.id,r.title,id)).join('');
- function split(body){
-  return [...new Set(body.split(/[\n;]+|(?<=[.!?])\s+|,?\s+(?:but|however|whereas|although)\s+(?=(?:our |we |I |they |accounting |finance |payroll |cards?\b|travel |ap |receipts?\b|procurement ))/i).map(l=>l.trim().replace(/^[•*]\s*/,'')).filter(Boolean))];
+ // "U.S. customers" is one phrase. "In the U.S. We" is two sentences.
+ const shortForm=/\b(?:U\.S|U\.K|E\.U|Inc|Corp|Co|Ltd|Mr|Mrs|Ms|Dr|Jr|Sr|St|vs|e\.g|i\.e)\.$/i;
+ function sentences(text,next=/\S/){
+  const out=[];let from=0;
+  for(const m of text.matchAll(/(?<=[.!?])\s+/g)){
+   const to=m.index+m[0].length,after=text.slice(to,to+12);
+   if(!next.test(after[0]||'')||shortForm.test(text.slice(from,m.index))&&!/^(?:The|We|Our|It|They|This|These|I|In|A|An)\s/.test(after))continue;
+   out.push(text.slice(from,m.index));from=to
+  }
+  return [...out,text.slice(from)]
  }
+ // One sentence can clear one topic and raise another. "Receipts are fine, the budget is late" holds two findings.
+ // It is cut only where its parts disagree. Every other note keeps its wording.
+ // Each group collects parts with one tone in v (ask, ok, or empty while undecided). next marks where a new topic began.
+ const joints=/(?:,|:|\s[-–—])\s+(?:(?:but|and|though|yet|while|so|except(?: for)?)\s+)?|\s+(?:but|though|although|however|whereas|while|yet|and|except(?: for)?|apart from|aside from|other than)\s+/gi;
+ const hasVerb=/\b(?:we|they|i|you|he|she|it|is|are|was|were|has|have|had|\w+ed|uses?|gets?|goes|comes?|takes?|happens?|moves?|needs?|wants?|sends?|pays?|buys?|books?|approves?)\b/i;
+ function findings(sentence,before){
+  const parts=[],groups=[];let from=0,exception=false,g;
+  for(const m of sentence.matchAll(joints)){
+   parts.push({from,to:m.index,exception});from=m.index+m[0].length;exception=/except|apart|aside|other than/i.test(m[0])
+  }
+  parts.push({from,to:sentence.length,exception});
+  for(const p of parts){
+   const txt=sentence.slice(p.from,p.to),on=topicsIn(txt),turn=p.exception||turns(before,txt),tone=turn?'ask':status(normalized(txt)),v=tone==='clue'&&hasReceipt(normalized(txt))?'ok':tone;
+   const fresh=g&&on.some(k=>!g.on.includes(k)),open=at=>{g={from:at,to:p.to,v:v==='clue'?'':v,on,turn};groups.push(g)};
+   before=txt;
+   if(!g)open(p.from);
+   else if(v==='clue'){
+    // Praise for one topic says nothing about the next one.
+    if(g.v==='ok'&&fresh&&hasVerb.test(txt))open(p.from);
+    else{if(on.length)g.next||={from:p.from,to:g.to};g.to=p.to;g.on=[...g.on,...on]}
+   }else if(g.v&&g.v!==v||!g.v&&v==='ok'&&g.on.length&&fresh&&hasVerb.test(sentence.slice(g.from,g.to))){
+    const at=g.next?.from??p.from;if(g.next)g.to=g.next.to;open(at)
+   }else{g.v=v;g.next=null;g.to=p.to;g.on=[...g.on,...on];g.turn||=turn}
+  }
+  return groups.length>1?groups.map(x=>({txt:sentence.slice(x.from,x.to).trim(),turn:x.turn,part:true})):[{txt:sentence.trim(),turn:g.turn}]
+ }
+ const elsewhere=/^it(?:'s| is| was) (?:(?:more|really|actually|mostly|about) )*(?:the|our|how|that|who|when|what|getting|chasing)\b/;
+ // Customers often redirect with "It's not the matching, it's the coding" or "Receipts aren't the issue, coding is."
+ function turns(before,txt){
+  const l=normalized(txt),was=normalized(before||'');
+  if(!was||/\?$/.test(l)||status(l)==='ok')return false;
+  const on=topicsIn(txt),fresh=on.some(k=>!topicsIn(before).includes(k));
+  if(/^it(?:'s| is| was)\b/.test(l))return (notThis.test(was)||/\b(?:thought|assumed|figured) (?:it|that|this) (?:was|is)\b/.test(was))&&(on.length>0||elsewhere.test(l));
+  if(praised.test(was)&&(/^(?:less so|not so much|not as much)\b/.test(l)||/^(?:[\w'&/-]+ ){1,6}(?:(?:is|are|was|were|do|does) not|isn't|aren't|wasn't|weren't|doesn't|don't)[.!]?$/.test(l)))return true;
+  if(!waved.test(was)&&!notThis.test(was))return false;
+  return /^(?!(?:it|that|this|they|we|i|he|she|there|how|where|what|who|so)\b)(?:[\w'&/-]+ ){1,6}(?:is|are|does|do|was|were)[.!]?$/.test(l)||
+   fresh&&l.split(' ').length<5&&(/^(?:just|only|mainly|mostly|more|rather)\b/.test(l)||/^not\b/.test(was))
+ }
+ const readings=new Map();
+ function read(body){
+  if(readings.has(body))return readings.get(body);
+  const out=new Map();
+  for(const text of body.split(/[\n;]+/)){
+   let before='';
+   for(const sentence of sentences(text))for(const piece of sentence.split(/,?\s+(?:but|however|whereas|although)\s+(?=(?:our |we |I |they |accounting |finance |payroll |cards?\b|travel |ap |receipts?\b|procurement ))/i))for(const x of findings(piece,before)){
+    before=x.txt;x.txt=x.txt.replace(/^[•*]\s*/,'');x.whole=piece.trim().replace(/^[•*]\s*/,'');
+    if(x.txt&&!out.has(x.txt))out.set(x.txt,x)
+   }
+  }
+  if(readings.size>99)readings.clear();
+  readings.set(body,[...out.values()]);return readings.get(body)
+ }
+ const split=body=>read(body).map(x=>x.txt);
+ const uncut=body=>read(body).flatMap(x=>[x.txt,x.whole]);
+ // "IT" is a team. "It" is only a word.
+ const named=txt=>normalized(txt.replace(/\bIT\b/g,'information technology'));
  function findPeople(line){
-  const found=[];
+  line=line.replace(/\bvice president\b/g,'vp');const found=[];
   for(let p of Object.values(people)){
    const names=[p.title,p.compact,...(p.aliases||'').split('|')].map(normalized).filter(v=>v.length>1);
    for(let name of names){
@@ -1253,16 +1321,88 @@ const D=(()=>{
   }
   return picked.map(x=>x.id)
  }
- const issue=/\b(?:late|lateness|manual(?:ly)?|by hand|rekey\w*|time.consuming|after (?:a |the )?renewal deadline|lost track|spread across|held up|short shipped|more than (?:we )?received|queues? (?:keep |is )?growing|behind schedule|not matching|material weakness(?:es)?|ineffective|remediat(?:e|ion)|control deficienc\w*|fines?|(?:only )?two (?:arrived|delivered)|paying twice|takes? (?:too|forever|hours|days)|delays?|delayed|stuck|hold|friction|headache|problem\w*|messy|errors?|lost|miss(?:ed|es|ing)|denied|missing|broken|breaks|confus\w*|slow\w*|rework|struggl\w*|overdue|pain\w*|backlog|duplicat\w*|unused|chase(?:s|d)? (?:down |up |for )?(?:receipts?|invoices?|[a-z]+ (?:for|to)|approvals?|paperwork|missing)|chasing|can(?:not|'t)|unable|hard to|difficult|no visibility|no access|not (?:visible|working|clear)|blocked|blocks?|bottleneck\w*|wait\w*|wrong|unmatched|repeatedly|don'?t (?:know|have|see|match|sync)|doesn'?t (?:work|match|sync)|never (?:arrived|posted|received)|after (?:the )?(?:deadline|checkout|renewal|cutoff)|too much|not enough|behind|split (?:across|between)|scattered|mismatch\w*|shortage\w*|fails?|failed|incorrect\w*|unreliable|overcharged|overpaid|overspent|unexpected|surpris\w*|out of policy|(?:spend|spends|spending|waste|wastes|takes?|taking|costs?) (?:us |them |the team )?(?:about |over |almost )?(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|several|many) (?:hours?|days?|weeks?|hrs?|minutes?)|(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:hours?|days?|weeks?) (?:per|a|every|each|to)|paperwork piles up)\b/;
+ const issue=/\b(?:late|lateness|manual(?:ly)?|by hand|rekey\w*|time.consuming|after (?:a |the )?renewal deadline|lost track|spread across|held up|short shipped|more than (?:we )?received|queues? (?:keep |is )?growing|behind schedule|not matching|material weakness(?:es)?|ineffective|remediat(?:e|ion)|control deficienc\w*|fines|fined|(?:only )?two (?:arrived|delivered)|paying twice|takes? (?:too|forever|hours|days)|delays?|delayed|stuck|on hold|(?:had|have|has|need) to hold|(?<!\b(?:numbers?|figures?|totals?|reports?|forecasts?|data|plans?|math|answers?) (?:(?:to|that|will|should|can|don't|doesn't|didn't) )*)hold(?:s|ing)? (?:off|up|back)|friction|headache|problem\w*|messy|errors?|lost|miss(?:ed|es|ing)|denied|missing|broken|breaks|confus\w*|slow\w*|rework|struggl\w*|overdue|pain\w*|backlog|duplicat\w*|unused|chase(?:s|d)? (?:down |up |for )?(?:receipts?|invoices?|[a-z]+ (?:for|to)|approvals?|paperwork|missing)|chasing|can(?:not|'t)|could(?:n't| not)|unclear|unable|hard to|difficult|no visibility|no access|not (?:visible|working|clear)|blocked|blocks?|bottleneck\w*|wait\w*|wrong|unmatched|repeatedly|don'?t (?:know|have|see|match|sync)|doesn'?t (?:work|match|sync)|never (?:arrived|posted|received)|after (?:the )?(?:deadline|checkout|renewal|cutoff)|too much|not enough|behind|split (?:across|between)|scattered|mismatch\w*|shortage\w*|fails?|failed|incorrect\w*|unreliable|overcharged|overpaid|overspent|overspend\w*|unexpected|surpris\w*|out of policy|(?:spend|spends|spending|waste|wastes|takes?|taking|costs?) (?:us |them |the team )?(?:about |over |almost )?(?:\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|several|many) (?:hours?|days?|weeks?|hrs?|minutes?)|(?:\d+|two|three|four|five|six|seven|eight|nine|ten) (?:hours?|days?|weeks?) (?:per|a|every|each|to)|paperwork piles up)\b/;
  const clear=/\b(?:no (?:real |longer (?:a |an )?|more |major |significant |reported |known |recurring )?(?:problems?|issues?|delays?|extra work|concerns?|pain|friction|difficulty|trouble|blockers?|chasing|manual work|problematic|missing|late|errors?)|(?:not|isn't|aren't|wasn't|weren't) (?:a |an )?(?:problem|issue|concern|slow|late|delayed|pain|manual|missing|bottleneck|blocker)|never (?:delayed|late|an issue)|works? (?:just )?(?:fine|well|perfectly|great)|smooth(?:ly)?|without (?:a )?(?:hitch|delay|issues?|problems?|errors?|friction|manual work)|resolved|fixed|on time|under control|happy with|no longer (?:have to |need to )?(?:chase|wait|struggl\w*|reconcile manually)|nothing (?:breaks|wrong)|no impact|don'?t (?:have|see) (?:any |a )?(?:issues?|problems?|friction)|automatically with no)\b/;
+ // How people say something hurts, and how they wave a topic away.
+ const hurts=/\b(?:trouble|(?:is|are|was|'s|'re) (?:(?:the|our|my|a|an|real|main|big|bigger|biggest|actual|only|bad|other) )+(?:issue|concern|challenge|hurdle)|nightmares?|mess|hurts?|hurting|kill(?:s|ing) (?:us|me)|worr(?:y|ies|ied|ying)|frustrat\w*|annoy\w*|bothers?|drags|dragging|lose sleep|never (?:(?:really|quite) )?(?:know|knew|see|saw|sure|hear)|keeps? (?:me|us) up|no idea|guess(?:ing|work)|overbought|overordered|overdrawn|(?:is|are|was|were|too|very|pretty|really) tight|tedious|clunky|cumbersome|over budget|(?:the|so|really|very) hard|hardest|reject\w*|forgets?|forgot\w*|eating (?:us|me)|never (?:sends?|tells?|gets?|repl(?:y|ies)|shows?|comes?|arrives?)|(?:nobody|no one)(?!'s fault| (?:customer|supplier|vendor)\b)|(?:budget|money|cash) (?:is|was|were) (?:already )?gone|(?:find|finds|found|finding) out .{0,30}\b(?:after|later|too late)|(?:have|has|had) to (?:rebuild|redo|re-?enter|ask (?:twice|again)|fix)|fix\w* .{0,30}\bagain|keeps? (?:calling|asking|missing|showing up|having|chasing|fixing|forgetting|losing|slipping|changing|happening|failing|waiting|correcting|blowing|going over)|(?:rarely|hardly|seldom) (?:on time|works?|runs?))\b/;
+ const soured=/\b(?:not|isn't|aren't|wasn't|weren't|never) (?:(?:very|really|always|that|so|exactly|all) )*(?:good|great|fine|easy|happy|satisfied|comfortable|ideal|accurate|reliable|consistent|smooth|enough)\b/;
+ const waved=/\b(?:not|isn't|aren't) something\b|\b(?:only|just|barely) takes?\b|\btakes? (?:only|just|less than|under|no time)\b|\btakes? (?:(?:about|maybe|us|me|a few|a couple of) )*(?:(?:\d+|two|three|four|five|ten|fifteen) )?minutes\b(?! (?:per|each|every|for|to)\b)|\bdon't (?:really )?(?:think|feel|see) .{0,25}\b(?:problem|issue|concern)\b|\bstopped (?:chasing|waiting|worrying|losing|having)\b|\b(?:not|isn't|aren't|wasn't|weren't|never) (?:(?:really|actually|much|of|the|our|my|your|a|an|any|that|such|big|biggest|real|main|major|huge|so|even|been) )*(?:problems?|issues?|concerns?|troubles?|headaches?|bottlenecks?|blockers?|pain(?:ful|s| points?)?|where it hurts|hard|difficult|bad|slow|late|delayed|manual|worried|bothered)\b|\b(?:don't|doesn't|do not|does not|didn't|did not|wouldn't|won't|never) (?:really |even )?(?:worry|bother|hurt|mind|slow (?:us|it|anything)|delay|complain|hold (?:(?:us|it|anything) )?up|keep me up)\b|\bno (?:(?:real|big|major|recent) )*(?:complaints?|worries|headaches?|surprises)\b|\b(?:nobody|no one) (?:has |is )?(?:complain\w*|minds)\b|\bcan't complain\b|\bcouldn't be (?:happier|better|easier|simpler)\b|\b(?:never|rarely|hardly ever|seldom|don't|doesn't) (?:see|have|get|had|cause|causes) (?:(?:any|many|much|a|us) )*(?:errors?|problems?|issues?|delays?|complaints?|trouble|surprises)\b|^not (?:(?:the|our|really|so much) )*(?!just|only|to\b)[a-z]+(?: [a-z]+)?[.!]?$/;
+ // "It's not the matching" and "The issue isn't receipts" say the problem is somewhere else.
+ const notThis=/\b(?:(?:it's|it is|that's|it was) not|(?:it|that) (?:isn't|wasn't)) (?:(?:really|so much|actually) )*(?:the|our|about|that|how|who)\b|\b(?:not|isn't|aren't|wasn't) (?:(?:really|actually) )?(?:the|our|my) (?:\w+ )?(?:problem|issue|concern|headache|bottleneck|pain)\b|\bthe (?:\w+ )?(?:problem|issue|concern|headache|bottleneck|pain) (?:isn't|is not|wasn't|was not) (?!(?:solved|fixed|resolved|gone|over|new|small|going)\b)/;
+ const praised=/(?:\b(?:is|are|was|were|am|feels?|looks?|seems?|runs?|goes|going|been|all)|\w's|\w're) (?:(?:all|just|totally|pretty|really|actually|perfectly|honestly|already|mostly|quite|very|fully|largely|completely|now|still|doing|going|working|the) )*(?:fine|good|great|ok|okay|solid|easy|easy part|painless|quick|clean|reliable|accurate|smooth|(?:sorted|handled)(?! by\b)|automated|automatic|in good shape|in place|under control)\b(?! (?:to (?:miss|forget|lose|overlook)|enough))|\b(?:that|this|it|everything|that part) (?:just |all |already )?(?:works|runs|matches|ties out|balances)\b(?! (?:against|around|out to)\b)|\b(?:ties?|tied) out\b|\b(?:sorted|figured|worked) (?:(?:it|that|this|them|all) )*out\b|\b(?:happy|comfortable|fine|good|okay|ok) (?:with|on|there)\b|\bhandles (?:it|that|this|all of)\b|\b(?:got|have) (?:that|this|it|them) (?:all )?(?:covered|handled|sorted|figured out)\b|^[\w' ]{2,30}[: ] ?(?:fine|good|great|ok|okay|solid)[.!]?$|\bwe (?:(?:really|all|quite) )?(?:like|love) (?:it|this|that|the|our)\b/;
+ const reach='(?:resolved|fixed|working|works?|running|smooth\\w*|on time|under control|happy with)\\b';
+ const missed=new RegExp("\\b(?:can't|cannot|couldn't|could not|unable|struggl\\w*|hard|difficult|rarely|hardly|seldom|fail\\w*)\\b[^,]{0,50}\\b"+reach+"|\\b(?:not|never|\\w+n't|wants?|needs?|wish|trying|(?:'d|would) like|hop(?:e|es|ing))\\b(?:(?! and )[^,]){0,40}\\b"+reach);
  function status(v){
+  v=v.replace(/\b(?:fewer|less) manual\b/g,'fewer');
   if(/\b(?:no|without|never had|not aware of any) (?:a |any )?(?:material weaknesses?|control deficiencies|significant deficiencies)|\b(?:do not|don't|doesn't|does not) (?:have to|need to) (?:manually |chase|wait|rekey)|\b(?:no longer|never) (?:has to |need to )?(?:spend|struggle|chase|waiting|missing|manually)/.test(v))return 'ok';
-  if(clear.test(v)&&!/\b(?:not|isn't|doesn't|never)\s+(?:resolved|fixed|working|running|smooth|on time)|\bstill (?:waiting|slow|late|manual|missing|a problem)\b/.test(v))return 'ok';
+  if(/(?<!\b(?:is|are|am|was|were|get|got|getting) |'re )\bused to\b/.test(v)&&!/\bstill\b/.test(v))return 'clue';
+  const fine=waved.test(v)||notThis.test(v)||clear.test(v.replace(missed,' '))&&!/\bstill (?:waiting|slow|late|manual|missing|a problem)\b/.test(v)||praised.test(v)&&!soured.test(v)&&!issue.test(v.replace(praised,' '))&&!hurts.test(v.replace(praised,' '))&&!/\b(?:was|were)\b.*\b(?:last (?:year|month|quarter)|before|back then|previously|at first)\b/.test(v);
+  // "Fine until month end" is a problem at month end.
+  if(fine)return /\b(?:until|unless|except)\b/.test(v)?'ask':'ok';
   const mismatch=v.match(/(?:billed|ordered|invoiced|charged|received|counted)\s+(?:for |us for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b.*?(?:billed|ordered|charged|invoiced|received|counted|arrived|got|delivered)\s+(?:only |for |us for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/);
-  return issue.test(v)||mismatch&&mismatch[1]!==mismatch[2]||/\b(?:not|never) (?:on time|resolved|working|smooth)|(?:can'?t|don'?t) (?:get|track)|(?:bill|invoice).*does not match/.test(v)?'ask':'clue'
+  return issue.test(v)||hurts.test(v)||soured.test(v)||mismatch&&mismatch[1]!==mismatch[2]||/\b(?:not|never) (?:on time|resolved|working|smooth)|(?:can'?t|don'?t) (?:get|track)|(?:bill|invoice).*does not match/.test(v)?'ask':'clue'
+ }
+ // Phrases that share a word with a topic but mean something else. They are set aside before matching.
+ const lookalikes=/\b(?:travel (?:bags?|gear|goods|products?|accessor\w*|brands?|market|industry)|(?:common|preferred|capital|treasury) stock|stock (?:options?|based|compensation|splits?|prices?|exchange)|(?:gift|business|report|time|sim) cards?|(?:card|payment) process(?:ing|ors?)|accept(?:s|ed|ing)? (?:(?:credit|debit) )?cards?|(?:net|gross|total|annual|quarterly|customer|sales) bookings|bookings (?:grew|growth|rose|fell|increased|decreased|declined|and revenue|revenue)|software (?:compan\w*|business|startup|products?|sales|revenue)|contract (?:manufactur\w*|workers?|labor|employees?)|staffing (?:agenc\w*|firms?)|bills? of (?:lading|materials)|po box|pay(?:s|ing)? back (?:(?:the|our|a) )?(?:loans?|line|bank|debt|notes?|lenders?|investors?)|(?<!\b(?:the|our|each|every|next|last|this|that|month end|monthly|quarterly|year end) )close to|close relationships?|in (?:the event|connection with)|(?:internet|personal|human|emotional) connections?|connections? (?:to|with) (?:(?:our|the|their) )?(?:customers?|communit\w*|consumers?|people|guests?|fans)|consolidat\w*(?= (?:(?:our|their|the|all|on|onto|to) )*(?:\w+ )?(?:vendors?|suppliers?|tools?|cards?|systems?|software|providers?|platforms?|spend(?:ing)?)\b)|(?<=(?:vendor|supplier|tool|card|software|spend) )consolidation)\b/g;
+ // Teams write AP and AR in capitals. A job title such as AP clerk is about the person.
+ const plainText=txt=>normalized(txt.replace(/\bAP\b(?! (?:role|clerk|hire|person|specialist|manager)\b)/g,'accounts payable').replace(/\bAR\b(?! (?:role|clerk|hire|person|specialist|manager)\b)/g,'accounts receivable')).replace(lookalikes,' ');
+ // One shared word is not enough to choose a workflow. These check what the word refers to.
+ const tripWords=/\b(?:travel\w*|trips?|flights?|hotels?|airfare|lodging|per diem)\b/;
+ const eventWords=/\b(?:events?|venues?|campaigns?|launch(?:es)?|agenc(?:y|ies)|sponsorships?|trade shows?|conferences?|booths?|speakers?)\b/;
+ const legalEntity=/\b(?:entit(?:y|ies)|subsidiar\w*|multi[ -]?entity|consolidat\w*|currencies|intercompany)\b/;
+ const payLevel=/\boff (?:the )?payroll\b|\b(?:payroll|salar(?:y|ies)|wages?)\b.{0,30}\b(?:(?:go|goes|went|come|comes|came) (?:down|up)|drops?|falls?|shrinks?|savings?|stays? the same)\b|\b(?:lower|reduc(?:e|es|ing)|cut(?:s|ting)?) (?:our |the )?(?:payroll|salaries|wages)\b(?! (?:\w+ )?(?:errors?|mistakes?|corrections?|delays?|time|work))/;
+ const hasReceipt=l=>!/\b(?:no|never|not|without|missing|lost|need\w*|chas\w*|want\w*|like|wish|until|unless|before|must|should|make sure|ensure|whether)\b|n't\b/.test(l.split(/\breceipts?\b/)[0])&&/\breceipt(?:s|'s)? (?:(?:was|were|is|are|came|come|comes) )?(?:(?:all|already|right) )*(?:there|attached|included|present|on file|submitted|uploaded|through|fine|in(?! (?:my|his|her|their|the|a|an|someone)\b))\b(?! to\b)|\b(?:have|had|has|get|got|sent|saw|checked|read|see|collect) (?:the|every|all the|a|each|their) receipts?\b(?! somewhere)|\breceipt alone\b/.test(l);
+ function topicsIn(txt){
+  const l=normalized(txt),plain=plainText(txt),drop=(...ks)=>{hits=hits.filter(k=>!ks.includes(k))};
+  let hits=Object.values(topics).filter(t=>t.rx&&t.rx.test(plain)).map(t=>t.id);
+  if(/\bPOs\b/.test(txt)&&!hits.includes('order'))hits.push('order');
+  if(/\b(?:received|arrived|counted|delivered)\b/.test(l)&&/\b(?:ordered|billed|invoice|invoiced)\b/.test(l)&&!hits.includes('delivery')&&!/\b(?:invoice|bill|statement|paperwork)s? (?:\w+ )?(?:arrived|received)\b/.test(l))hits.push('delivery');
+  if(/\b(?:accounting|month end) close|close (?:takes|is delayed)|days? to close\b/.test(l)===false&&/\b(?:deal|sale|opportunity|store closes?)\b/.test(l))drop('close');
+  if(hits.includes('ar'))drop(/\b(?:suppliers?|vendors?)\b/.test(l)&&!/\bcustomers?\b|receivable/.test(plain)?'ar':/\b(?:suppliers?|vendors?)\b/.test(l)?'':'bills');
+  if(!hits.includes('cards')&&/\bChase\b/.test(txt)&&/\b(?:we use|use |bank|issuer|providers?|visa|mastercard|amex)\b/i.test(txt))hits.push('cards');
+  if(hits.includes('recon')&&!/\b(?:issuers?|providers?|different cards?|amex|brex)\b/.test(l))drop('cards');
+  if(hits.includes('delivery')&&/\b(?:supplier billed|warehouse received)\b/.test(l))drop('stock','bills');
+  if(hits.includes('delivery')&&/goods receipt/.test(l))drop('receipts');
+  // The receipt is there. The open question is where the cost belongs.
+  if(hits.includes('coding')&&hasReceipt(l))drop('receipts');
+  // Booking an event is a budget decision, not a trip. Booking a cost is an accounting entry.
+  if(/\b(?:book|booked|bookings?|reserv(?:e|ed|ing))\b/.test(plain)&&eventWords.test(plain)&&!tripWords.test(plain)&&!/\bbook(?:ed|ing)? (?:(?:the|a|an|this|that) )?(?:\w+ )?(?:costs?|expenses?|charges?|entry|entries|invoices?|accruals?)\b/.test(l)){
+   drop('travel');if(!hits.length)hits.push('budget')
+  }
+  // What payroll costs is a staffing question. Running payroll is a deadline.
+  if(hits.includes('payroll')&&payLevel.test(l)){drop('payroll');if(!hits.includes('staffing'))hits.push('staffing')}
+  if(!hits.length&&/\b(?:sav(?:e|es|ed|ing) (?:\w+ ){0,2}hours|hours saved)\b/.test(l))hits.push('staffing');
+  if(hits.includes('staffing'))drop('growth');
+  // An employee's own card is a repayment, not a company card.
+  if(hits.includes('repay')&&/\b(?:own|personal) cards?\b/.test(l))drop('cards');
+  // Cash in the wrong bank account is not a wrong accounting category.
+  if(/\bwrong account\b/.test(l)&&/\b(?:cash|bank|funds|payments?|transfer\w*)\b/.test(l)&&!/\b(?:cod(?:e|ed|ing)|gl|categor\w*)\b/.test(l))drop('coding');
+  // Planned stores are growth. Someone else's locations are not the company's own.
+  if(hits.includes('entities')&&!legalEntity.test(plain)&&(hits.length>1&&/\b(?:plans?|planning|intends?|hopes?|aims?|expects?) (?!to actual)/.test(l)||/\b(?:distributors?|customers?|suppliers?|vendors?|retailers?|partners?)\b.{0,30}\b(?:countries|locations?|stores|branches)\b/.test(l)))drop('entities');
+  if(hits.length>1)drop('strategy');
+  // Who someone is says nothing about a workflow.
+  if(/^(?!(?:The|Our|Their|An?|Each|Every|All)\b)(?:[A-Z][\w.'’-]*\s+){2,3}(?:is|was|became|serves as|joined as)\s+(?:(?:the|our|an?|new|first|interim|now)\s+)*(?:head|director|vp|vice president|president|manager|chief|controller|treasurer|c[efot]o|coo)\b[^,;:]*$/i.test(txt)&&/^[A-Z][^\s]*\s+[A-Z]/.test(txt)&&status(l)==='clue')hits=[];
+  return hits
+ }
+ const HEARD='Customer answer · ';
+ // Raise this number when a rule change cuts or files the same notes differently.
+ const RULES=2;
+ const decide=(r,state,note)=>({state,note,signature:r.now,rules:RULES});
+ const overlap=(a,b)=>a.includes(b)||b.includes(a);
+ // A new note reopens a decision. A later answer reopens it only if it disagrees.
+ // A decision made under older rules saw the same notes cut or filed another way, so only disagreement reopens it.
+ function decisionHolds(memo,signature){
+  if(memo.signature===signature)return true;
+  try{
+   const older=memo.rules!==RULES,from=x=>String(x[1]).replace(' · Possible risk',''),heard=x=>from(x).startsWith(HEARD);
+   const then=JSON.parse(memo.signature),now=JSON.parse(signature),same=(x,y)=>from(x)===from(y)&&(older?overlap(x[0],y[0]):x[0]===y[0]);
+   const agrees=v=>memo.state==='ruled'?v!=='ask':memo.state==='yes'?v!=='ok':true,kept=x=>heard(x)||now.some(y=>same(x,y));
+   return (older?then.some(kept):then.every(kept))&&now.every(y=>then.some(x=>same(x,y))||(older||heard(y))&&agrees(y[2]))
+  }catch{return false}
  }
  const labels={ask:'Ask here',clue:'Explore',ok:'Working well',yes:'Confirmed',ruled:'Ruled out',unknown:'Check owner',context:'Possible effect'};
  const riskOrder={yes:0,ask:1,unknown:2,clue:3,ok:4,ruled:5};
+ const rank=r=>r.state==='unknown'&&!r.facts.some(f=>f.v==='ask')?3.5:riskOrder[r.state];
  const active=state=>state==='ask'||state==='yes';
  function safeParent(k,p,tree=parents){
   if(!k||k===p||!people[k]||p&&!people[p])return false;
@@ -1274,71 +1414,134 @@ const D=(()=>{
   const a=company(),bundles=new Map();people={...roles,...a.extra};
   parents=Object.fromEntries(Object.values(people).map(r=>[r.id,r.parent]));
   reports=[];warnings=[];let last=[];
-  const entries=[...new Set([...(a.sources||[]).map(x=>x.txt),...split(a.assume||''),...split(a.body)])];
+  // A note mapped by hand stays in one piece.
+  const lines=[...read(a.assume||''),...read(a.body)].map(x=>x.txt!==x.whole&&Object.hasOwn(a.assign,x.whole)?{txt:x.whole}:x),turned=new Set(lines.filter(x=>x.turn).map(x=>x.txt)),partial=new Set(lines.filter(x=>x.part).map(x=>x.txt));
+  const entries=[...new Set([...(a.sources||[]).map(x=>x.txt),...lines.map(x=>x.txt)])];
   const sourceMap=new Map((a.sources||[]).map(x=>[x.txt,x]));
-  const assumes=new Set(split(a.assume||''));
-  const notes=new Set(split(a.body));
+  const assumes=new Set(uncut(a.assume||''));
+  const notes=new Set(uncut(a.body)),heard=new Map();
   const metadata=txt=>{
-   if(notes.has(txt))return {source:'Account note',maybe:conditional.test(txt)};
+   if(heard.has(txt))return heard.get(txt);
+   if(notes.has(txt))return {source:'Account note',maybe:conditional.test(txt),turn:turned.has(txt)};
    if(assumes.has(txt))return {source:'Your assumption',maybe:true};
    return sourceMap.get(txt)||{}
   };
   function add(key,txt,kind,pair,source){
    if(!bundles.has(key))bundles.set(key,{key,topic:topics[kind],facts:[],ids:pair||topics[kind].ids,source,first:bundles.size});
-   const meta=metadata(txt);
+   const meta=metadata(txt),l=normalized(txt);
    const sourceLabel=(meta.source||'Account note')+(meta.maybe&&meta.source!=='Your assumption'?' · Possible risk':'');
-   bundles.get(key).facts.push({txt,source:sourceLabel,v:meta.maybe?'clue':status(normalized(txt)),maybe:meta.maybe})
+   let v=meta.maybe?'clue':meta.turn?'ask':status(l),one=false;
+   // One receipt that arrived says little about the rest, so it never outweighs other evidence.
+   if(kind==='receipts'&&v==='clue'&&!meta.maybe&&hasReceipt(l)){v='ok';one=true}
+   bundles.get(key).facts.push({txt,source:sourceLabel,v,maybe:meta.maybe,one,from:meta.from})
   }
-  for(const txt of entries){
-   const l=normalized(txt),routing=Object.hasOwn(a.assign,txt)?a.assign[txt]:null,ids=findPeople(l);
-   const rm=l.match(/^(.+?)\s+(?:now |directly )?(?:reports?|reporting|answer[s]?) (?:directly )?to (.+)/);
-   if(!routing&&!metadata(txt).maybe&&rm){
-    const boss=findPeople(rm[2])[0],subs=findPeople(rm[1]);
-    if(boss&&subs.length){
+  // "The Retail Director reports to the COO" can name a role the example chart lacks. Add it for this account.
+  function namedRole(left){
+   const m=left.replace(/\bvice president\b/gi,'VP').match(/(?:^|[\s(,])((?:(?!(?:the|our|an?|and|first|new|is|was|became|as|their|his|her|my|named|hired|interim|current)\b)[a-z&-]+\s+){0,3}(?:president|vp|director|manager|head|lead|supervisor|coordinator|analyst|officer|treasurer|planner)s?(?:\s+of\s+[a-z&-]+(?:\s+(?:and|&)\s+[a-z&-]+)?)?)\b/i);
+   if(!m)return;
+   const title=m[1].trim().replace(/s$/,'').replace(/\b(?!of\b|and\b)[a-z]/g,c=>c.toUpperCase()).replace(/\bVp\b/g,'VP');
+   const known=findPeople(normalized(title))[0],id='named:'+normalized(title);
+   if(known||/^(?:VP|Director|Manager|Head|Lead|Officer|Supervisor|Coordinator)$/.test(title))return known;
+   people[id]||={id,parent:'',title,compact:title.length>16?title.slice(0,15)+'…':title,team:'From your notes',job:'Named in your notes. Ask what this person handles.',care:'Ask how success is measured.',limit:'Ask who else has the details.',aliases:''};
+   parents[id]||='';return id
+  }
+  const reporting=txt=>named(txt).match(/^(.+?)\s+(?:now |directly )?(?:reports?|reporting|answer[s]?) (?:directly )?to (.+)/);
+  const subject=txt=>{
+   const m=reporting(txt),boss=m&&!/\b(?:that|how|why|whether|about)\b/.test(m[2])&&findPeople(m[2])[0];if(!boss)return {};
+   const found=findPeople(m[1]);if(found.length)return {boss,subs:found};
+   const id=namedRole(txt.slice(0,txt.search(/\s+(?:now |directly )?(?:reports?|reporting|answers?) (?:directly )?to /i)));
+   return {boss,subs:id?[id]:[]}
+  };
+  function place(txt,skip){
+   const l=normalized(txt),routing=Object.hasOwn(a.assign,txt)?a.assign[txt]:null,ids=findPeople(named(txt));
+   if(!routing&&!metadata(txt).maybe){
+    const {boss,subs=[]}=subject(txt);
+    if(subs.length){
      for(let who of subs){
       if(safeParent(who,boss)){parents[who]=boss;reports.push({who,boss,txt})}
       else warnings.push('Could not apply this reporting line because it would make a loop. '+txt)
      }
-     continue
+     return
     }
    }
    if(!routing&&!metadata(txt).maybe&&/\b(?:outside|external|outsourced|independent) (?:accountant|cpa)\b/.test(l)){
      parents.cpa='';reports.push({who:'cpa',boss:'',txt});
-     if(status(l)!=='ask')continue
+     if(status(l)!=='ask')return
    }
    if(routing?.from&&routing?.to&&people[routing.from]&&people[routing.to]){
-    add('pair:'+txt,txt,routing.topic||'other',[routing.from,routing.to],true);continue
+    add('pair:'+txt,txt,routing.topic||'other',[routing.from,routing.to],true);return
    }
-   let hits=Object.values(topics).filter(t=>t.rx&&t.rx.test(l)).map(t=>t.id);
-   if(/\bPOs\b/.test(txt)&&!hits.includes('order'))hits.push('order');
-   if(/\b(?:received|arrived|counted|delivered)\b/.test(l)&&/\b(?:ordered|billed|invoice|invoiced)\b/.test(l)&&!hits.includes('delivery'))hits.push('delivery');
-   if(/\b(?:accounting|month end) close|close (?:takes|is delayed)|days? to close\b/.test(l)===false&&/\b(?:deal|sale|opportunity|store closes?)\b/.test(l))hits=hits.filter(k=>k!=='close');
-   if(hits.includes('ar')&&!l.includes('supplier')&&!l.includes('vendor'))hits=hits.filter(k=>k!=='bills');
-   if(!hits.includes('cards')&&/\bChase\b/.test(txt)&&/\b(?:we use|use |bank|issuer|providers?|visa|mastercard|amex)\b/i.test(txt))hits.push('cards');
-   if(hits.includes('recon')&&!/\b(?:issuers?|providers?|different cards?|amex|brex)\b/.test(l))hits=hits.filter(k=>k!=='cards');
-   if(hits.includes('delivery')&&/\b(?:supplier billed|warehouse received)\b/.test(l))hits=hits.filter(k=>!['stock','bills'].includes(k));
-   if(hits.includes('delivery')&&/goods receipt/.test(l))hits=hits.filter(k=>k!=='receipts');
-   if(hits.length>1)hits=hits.filter(k=>!['strategy'].includes(k));
-   if(notes.has(txt)&&!hits.length&&last.length&&/^(?:it |this |that |they |these |no (?:problems?|issues?|friction)|we (?:don'?t have (?:a |any )?(?:problems?|issues?)|spend)|everything (?:runs|works)|takes |all good|works? )/.test(l)&&status(l)!=='clue')hits=last;
+   let hits=topicsIn(txt).filter(k=>k!==skip);
+   if(notes.has(txt)&&!hits.length&&last.length&&(/^(?:now |today |these days |currently )?(?:it |it's |this |that |that's |they're |they (?:are|were|come|came|arrive|get|got|take|took|go|went|sit|pile)\b|these |no (?:problems?|issues?|friction)|we (?:don'?t have (?:a |any )?(?:problems?|issues?)|spend)|everything (?:runs|works)|takes |all good|works? )/.test(l)||partial.has(txt)&&/^(?:is|are|was|were|slow\w*|late|hard|difficult|painful|messy|not|never|still|only|too|takes?|has|can't|doesn't|don't)\b/.test(l))&&status(l)!=='clue')hits=last;
    if(routing?.topic)hits=[routing.topic];
+   // Half a sentence that only says something is fine leaves nothing to follow up.
+   if(!hits.length&&partial.has(txt)&&status(l)==='ok')return;
    if(!hits.length||hits[0]==='other'){
-    if(routing?.topic==='other'&&routing?.from==null) {add('note:'+txt,txt,'other',null,false);continue}
+    if(routing?.topic==='other'&&routing?.from==null) {add('note:'+txt,txt,'other',null,false);return}
     const pair=ids.length>=2&&/\b(?:to|from|waiting|between|handoff|asked|sends?|sent|shares?|gave|needs?|passes?|receives?|hands?|gave|told)\b/.test(l)?ids.slice(0,2):null;
     add('note:'+txt,txt,'other',pair|| (ids.length?[ids[0],ids[0]==='vp'?'am':'vp']:null),!!pair);
-    last=[];continue
+    last=[];return
    }
    last=hits;
    for(const k of hits)add(k,txt,k)
   }
+  // Name new roles first, so a line can refer to a role that another line introduces.
+  for(const txt of entries)if(!metadata(txt).maybe&&!Object.hasOwn(a.assign,txt))subject(txt);
+  for(const txt of entries)place(txt);
+  // Read each recorded answer like a note. What it says about its own lead feeds the automatic suggestion.
+  // Anything else goes where it belongs, so ruling out one concern never hides a new one.
+  const done=new Set();
+  for(let more=true;more;){
+   more=false;
+   for(const [key,memo] of Object.entries(a.answers)){
+    const own=bundles.get(key);
+    if(!own||!memo.note||done.has(key))continue;
+    done.add(key);more=true;
+    let current=[];
+    const mine=own.topic.id,said=read(memo.note).filter(x=>!entries.includes(x.txt)&&!heard.has(x.txt)).map(x=>{
+     const l=normalized(x.txt),maybe=hedged.test(x.txt),v=maybe?'clue':x.turn?'ask':status(l),on=topicsIn(x.txt);
+     // "It's the memos" after ruling out receipts is still a problem somebody has to place.
+     const redirect=memo.state==='ruled'&&v==='ask'&&(x.turn||elsewhere.test(l));
+     // "The budget worries me. Marketing spends it before I see it." Both sentences are about the budget.
+     const back=!on.length&&!redirect&&!elsewhere.test(l)&&/\b(?:it|this|that|they|them|these|those)\b/.test(l)?current:[];
+     const about=!redirect&&!back.length&&(on.includes(mine)||!on.length&&!elsewhere.test(l)&&(v==='ok'||/^(?:it|this|that|they|these|those)\b/.test(l)||v==='clue'&&/\b(?:it|this|that)\b/.test(l)&&l.split(' ').length<7));
+     current=back.length?back:on.includes(mine)?[]:on;
+     heard.set(x.txt,{source:HEARD+(mine==='other'?'Custom handoff':own.topic.name),maybe,turn:x.turn,from:key});
+     return {txt:x.txt,v,on:on.filter(k=>k!==mine),back,about}
+    });
+    const about=v=>said.some(x=>x.about&&x.v===v),cleared=memo.state==='ruled'||!memo.state&&about('ok')&&!about('ask');
+    for(const x of said){
+     last=[];
+     if(Object.hasOwn(a.assign,x.txt)||subject(x.txt).subs?.length){place(x.txt);continue}
+     for(const k of x.back)add(k,x.txt,k);
+     if(x.back.length)continue;
+     if(x.about&&!memo.state&&x.v!=='clue')add(key,x.txt,mine);
+     if(x.on.length?!(x.about&&x.v==='clue'):!x.about&&cleared&&(x.v==='ask'||x.txt.split(' ').length>3))place(x.txt,mine)
+    }
+   }
+   // Never lose a recorded answer. Its lead stays when the answer that raised it is reworded,
+   // or when these rules would now file the same note under another topic.
+   if(!more)for(const [key,memo] of Object.entries(a.answers)){
+    if(bundles.has(key)||!memo.state&&!memo.note)continue;
+    let was=[];try{was=JSON.parse(memo.signature)}catch{}
+    for(const [txt,source,v] of was){
+     const said=String(source).startsWith(HEARD);
+     if(said?!topics[key]||heard.has(txt)||entries.includes(txt):memo.rules===RULES||!entries.some(x=>overlap(x,txt)))continue;
+     heard.set(txt,{source:source.replace(' · Possible risk',''),maybe:said?hedged.test(txt):/Possible risk|Your assumption/.test(source),turn:v==='ask'});
+     const pair=topics[key]?[]:findPeople(named(txt)).slice(0,2);
+     add(key,txt,topics[key]?key:'other',pair[1]&&pair,!topics[key]);more=true
+    }
+   }
+  }
   for(const [k,p] of Object.entries(a.org)){if(safeParent(k,p))parents[k]=p}
   routes=[...bundles.values()].map(r=>{
    const memo=a.answers[r.key]||{},signature=JSON.stringify(r.facts.map(f=>[f.txt,f.source,f.v]));
-   let marker=[...r.facts].reverse().find(f=>f.v!=='clue')?.v||'clue';
+   let marker=[...r.facts].reverse().find(f=>f.v!=='clue'&&!f.one)?.v||(r.facts.every(f=>f.one)?'ok':'clue');
    if(r.topic.id==='other'&&!r.source)marker='unknown';
-   let noted=memo.signature===signature&&memo.state;
-   r.state=noted||marker;r.auto=marker;r.sig=signature;r.memo=memo;r.name=r.topic.id==='other'?(r.source?'Custom handoff':'Check this note'):r.topic.name;
-   r.changed=!!(memo.state&&memo.signature!==signature);return r
-  }).sort((a,b)=>riskOrder[a.state]-riskOrder[b.state]||a.first-b.first);
+   const holds=decisionHolds(memo,signature),noted=holds&&memo.state;
+   r.state=noted||marker;r.auto=marker;r.now=signature;r.sig=noted?memo.signature:signature;r.memo=memo;r.name=r.topic.id==='other'?(r.source?'Custom handoff':'Check this note'):r.topic.name;
+   r.changed=!!(memo.state&&!holds);return r
+  }).sort((a,b)=>rank(a)-rank(b)||a.first-b.first);
   for(const r of routes)r.main=r.ids.length===3?1:r.ids.length-1;
  }
  function byRole(id){return routes.filter(r=>r.state!=='unknown'&&r.ids.includes(id))}
@@ -1413,7 +1616,7 @@ const D=(()=>{
   'Runs several legal entities in one Ramp account with separate statements and accounting.','Local spending lands in the right entity the first time.',
   'Listed on Plus. The product page names NetSuite and Sage. Others can use a file export.',
   'Is every location mapped to an entity?|Does each entity pay from its own bank account?|Which entities are still outside Ramp?',
-  'Several locations inside one legal entity do not need it. It does not replace consolidation in the accounting system.','https://ramp.com/multi-entity',{pairs:{accounting:'Each entity syncs through the accounting connection.'}});
+  'Several locations inside one legal entity do not need it. It does not replace consolidation in the accounting system.','https://ramp.com/multi-entity',{evidence:legalEntity,pairs:{accounting:'Each entity syncs through the accounting connection.'}});
 
  const usageLabels={using:'In regular use',limited:'In use with gaps',idle:'Has access, not using it',none:'Does not have it'};
  const blockers={
@@ -1433,7 +1636,7 @@ const D=(()=>{
   const p=products[id],u=usage(id),st=u.status||'';
   const said=new Set(mentions(id).map(x=>x.txt));
   // Naming the product says what they have. On its own it is not a reason to ask about a problem.
-  const rel=routes.filter(r=>r.state!=='unknown'&&p.topics.includes(r.topic.id)&&!(r.state==='clue'&&r.facts.every(f=>said.has(f.txt))));
+  const rel=routes.filter(r=>r.state!=='unknown'&&p.topics.includes(r.topic.id)&&(!p.evidence||r.facts.some(f=>p.evidence.test(plainText(f.txt))))&&!(r.state==='clue'&&r.facts.every(f=>said.has(f.txt))));
   const open=rel.filter(r=>r.state!=='ok'&&r.state!=='ruled');
   const lead=open.find(r=>r.state==='yes')||open.find(r=>r.state==='ask')||open[0];
   const sig=JSON.stringify(rel.map(r=>r.sig).sort()),has=!!st&&st!=='none';
@@ -1459,7 +1662,7 @@ const D=(()=>{
  // A mention is shown for review. It never sets a status.
  function mentions(id){
   const a=company();
-  return [...(a.sources||[]),...split(a.body).map(txt=>({txt,source:'Account note'}))].filter(x=>/\bRamp(?:['’]s)?\b(?! up\b)/.test(x.txt)&&products[id].rx.test(x.txt))
+  return [...(a.sources||[]),...split(a.body).map(txt=>({txt,source:'Account note'})),...Object.values(a.answers).flatMap(x=>split(x.note||'')).map(txt=>({txt,source:'Customer answer'}))].filter(x=>/\bRamp(?:['’]s)?\b(?! up\b)/.test(x.txt)&&products[id].rx.test(x.txt))
  }
  function fitQuestion(x){
   const who=x.lead?x.lead.ids[x.lead.main]:x.p.who[0],gap=x.missing[0]?.[0];
@@ -1565,7 +1768,7 @@ const D=(()=>{
    let title=small?s.p.compact:s.p.title;
    const kids=Object.values(parents).filter(k=>k===s.person).length;
    let task=r?(s.j===r.main?r.name:r.source?'Check with':r.topic.work[s.j]):kids+' direct report'+(kids===1?'':'s');
-   if(small&&r&&s.j===r.main)task=({repay:'Repayments',recon:'Match records',cards:'Card issuers',review:'Audit review',requests:'Approvals',vendors:'Renewals',entities:'Entities',ar:'Collections',budget:'Budgets',strategy:'Priorities',growth:'Hiring',close:'Close books',other:r.source?'Handoff':'Assign role'})[r.topic.id]||task;
+   if(small&&r&&s.j===r.main)task=({repay:'Repayments',recon:'Match records',cards:'Card issuers',review:'Audit review',requests:'Approvals',vendors:'Renewals',entities:'Locations',ar:'Collections',budget:'Budgets',strategy:'Priorities',growth:'Hiring',staffing:'Hiring plan',close:'Close books',other:r.source?'Handoff':'Assign role'})[r.topic.id]||task;
    if(!r&&status)task=mainFor(s.person)?.name||byRole(s.person)[0]?.name||task;
    if(!r&&s.person==='cpa'&&!parents.cpa)task='Outside adviser';
    if(r?.state==='unknown'){title='Who owns it?';task='Assign handoff'}
@@ -1719,6 +1922,8 @@ const D=(()=>{
   }
   if(r.state!=='unknown')h+='<div class="dactions">'+button('outcome','Record answer','primary')+button('reassign2','Edit mapping')+'</div>';
   if(m.note)h+=factBlock({source:'Your follow up',txt:m.note});
+  const raised=routes.filter(x=>x!==r&&x.facts.some(f=>f.from===r.key));
+  if(raised.length)h+='<h3>This answer also points to</h3><div class="dlist">'+raised.map(x=>'<button data-route="'+routes.indexOf(x)+'"><span>'+esc(x.name)+'<small class="under">“'+esc(x.facts.find(f=>f.from===r.key).txt)+'”</small></span>'+tag(x.state)+'</button>').join('')+'</div>';
   const linked=allFits().filter(x=>x.p.topics.includes(t.id));
   if(r.state!=='unknown'&&r.state!=='ok'&&r.state!=='ruled'&&(t.fit||linked.length))h+=section('Related Ramp products',(t.fit?'<p>'+esc(t.fit)+'.</p>':'')+(linked.length?'<div class="dlist">'+linked.map(x=>'<button data-product="'+x.id+'"><span>'+esc(x.p.name)+'<small class="under">'+esc(usageLabels[x.st]||'Not checked yet')+'</small></span>'+fitTag(x.verdict)+'</button>').join('')+'</div>':'')+'<p>Confirm the current setup and business impact first.</p>');
   if(r.state!=='unknown')h+=section('Next step','<p>'+esc(planFor(r))+'</p>')+button('viewPerson','Show '+p.compact+' in org chart');
@@ -1792,8 +1997,13 @@ const D=(()=>{
   modal('Record what you heard',factBlock(signal(r))+
    field('Customer answer or evidence','dNote',r.memo.note||'',4,'Who did what? What changed?')+
    dropdown('What did you learn?','dState',tselect('','Keep automatic suggestion','')+tselect('ask','Ask more questions',r.memo.state)+tselect('yes','Customer confirmed a problem',r.memo.state)+tselect('ruled','Customer ruled it out',r.memo.state))+
-   '<p class="small">A confirmed problem needs a supporting note. A new source on this topic reopens the suggestion.</p>'+button('saveResult','Update map','primary'));
-  bind('saveResult',()=>{let note=$('dNote').value.trim(),state=$('dState').value;if(state==='yes'&&!note)return error('Write down what the customer confirmed.');company().answers[r.key]={state,note,signature:r.sig};commit()})
+   '<p class="small">A confirmed problem needs a supporting note. A new source on this topic reopens the suggestion. If the answer raises a different problem, that problem gets its own lead.</p>'+button('saveResult','Update map','primary'));
+  bind('saveResult',()=>{let note=$('dNote').value.trim(),state=$('dState').value;if(state==='yes'&&!note)return error('Write down what the customer confirmed.');const before=new Map(routes.map(x=>[x.key,x.state]));
+   company().answers[r.key]=decide(r,state,note);parse();
+   // Go to a problem this answer raised, so it is not missed during the call.
+   const fresh=v=>routes.find(x=>x.key!==r.key&&before.get(x.key)!==x.state&&x.facts.some(f=>f.from===r.key&&f.v===v)&&(v==='ask'||x.state==='clue'));
+   const next=fresh('ask')||['ok','ruled'].includes(routes.find(x=>x.key===r.key)?.state)&&fresh('clue');
+   commit(next&&(()=>follow(next)))})
  }
  function accounts(){
   modal('Accounts','<p>Each account keeps its own facts, roles and decisions in this browser.</p><div class="dlist">'+data.accounts.map((a,i)=>'<button data-account="'+i+'">'+esc(a.name)+'<small>'+(a.uid===data.active?'Open':a.sample?'Example':'Saved here')+'</small></button>').join('')+'</div>'+
@@ -1915,20 +2125,30 @@ const D=(()=>{
   if(/\.x?html?$/i.test(file.name)||/<html\b/i.test(text.slice(0,3000)))text=stripHtml(text);
   return text.split('\f')
  }
- const conditional=/\b(?:could|may(?!\s+\d)|might|would|if|potential(?:ly)?|possibility|there can be no assurance|uncertain|risk factors?|risks? (?:of|that)|suspect|perhaps|assum(?:e|ption)|hypothesis|we expect|anticipate|forward.looking)\b/i;
+ const conditional=/\b(?:could(?! not\b)|may(?!\s+\d)|might|would|if|potential(?:ly)?|possibility|there can be no assurance|uncertain|risk factors?|risks? (?:of|that)|suspect|perhaps|assum(?:e|ption)|hypothesis|we expect|anticipate|forward.looking)\b/i;
+ // Filings hedge with "could" and "if". Customers use those words for things that happen, so an answer needs a plainer hedge.
+ const hedged=/\b(?:may(?!\s+\d)|might|maybe|perhaps|possibly|potential(?:ly)?|suspect|assum(?:e|ing|ption)|hypothesis|(?:could|would) be)\b/i;
+ // "There is $4,000 left on it." means little without the sentence before it, so the pair stays in one passage.
+ const leans=/^(?:there (?:is|are|was|were)|it|its|they|their|these|those|that|such|this(?! (?:form|report|annual|quarterly|offering|document|agreement|section|table|filing|release|discussion|note)\b))\b/i;
+ const passages=text=>sentences(text,/[A-Z0-9“"]/).reduce((out,x)=>{
+  const last=out[out.length-1],line=x.trim();
+  if(last&&leans.test(line)&&last.length+line.length<480&&conditional.test(last)===conditional.test(line))out[out.length-1]=last.trim()+' '+line;
+  else out.push(x);
+  return out
+ },[]);
  function snippets(pages,name){
   let seen=new Set(),all=[],tagged=new Set(),blanks=0;
   for(let i=0;i<pages.length;i++){
    let page=pages[i];if(!page.trim()){blanks++;continue}
    let n=0;
-   for(let raw of page.replace(/[\t ]+/g,' ').split(/\n+|(?<=[.?!])\s+(?=[A-Z0-9“"])/)){
+   for(let raw of page.replace(/[\t ]+/g,' ').split(/\n+/).flatMap(passages)){
     let txt=raw.trim();n++;
     if(txt.length<8||!/[A-Za-z]{3}/.test(txt))continue;
     const parts=txt.match(/.{1,720}(?:\s+|$)|\S{721,}/g)||[];
     for(let part of parts){
      let line=part.trim();if(line.length>1200)continue;
      let v=normalized(line);if(seen.has(v))continue;seen.add(v);
-     const hits=Object.values(topics).filter(t=>t.rx?.test(v)).map(t=>t.id);
+     const hits=topicsIn(line);
      const maybe=conditional.test(line);
      const noise=/^(?:item \d|table of contents|page \d)|\b(?:auditor.s report|notes to consolidated|unaudited|form 10.k|financial statements and supplementary)\b/i.test(line);
      let weight=(hits.length?3:0)+(status(v)==='ask'?4:0)+(/\b(?:we |our |the company )/.test(v)?2:0)+(/\b(?:increased|decreased|due to|because|primarily|as a result|adopted|implemented|experienced|incurred)\b/.test(v)?4:0)+(/\d/.test(v)?1:0)+(hits.some(k=>!['strategy','cash','review','close'].includes(k))?1:0)-(maybe?4:0)-(noise?6:0)-(line.length<35?1:0);
@@ -2014,7 +2234,7 @@ const D=(()=>{
    a.sample=!!(a.sample&&a.name===name&&a.body===body&&!sources.length&&!assume);
    if(!a.sample)a.products=Object.fromEntries(Object.entries(a.products||{}).filter(([,u])=>!u.demo));
    Object.assign(a,{name,body,sources,assume});
-   const currentNotes=new Set([...split(body),...split(assume),...sources.map(s=>s.txt)]);
+   const currentNotes=new Set([...Object.values(a.answers).flatMap(x=>split(x.note||'')),...uncut(body),...uncut(assume),...sources.map(s=>s.txt)]);
    a.assign=Object.fromEntries(Object.entries(a.assign).filter(([txt])=>currentNotes.has(txt)));
    focus='cfo';commit()
   });attached();
@@ -2026,7 +2246,7 @@ const D=(()=>{
   if(reports.length)plan.push('Reporting lines from your notes',...reports.map(x=>x.txt),'');
   if(!priority.length)plan.push('There are no open issues to assume. Ask about priorities for the next six months.');
   for(const [i,r] of priority.entries()){
-   const f=signal(r);plan.push((i+1)+'. '+r.name+' · '+labels[r.state],(f.source||'Account note')+'  “'+f.txt+'”','Check this possibility. '+hint(r));
+   const f=signal(r);plan.push((i+1)+'. '+r.name+' · '+labels[r.state],(f.source||'Account note')+'  “'+f.txt+'”',...r.facts.filter(x=>x!==f).slice(-4).map(x=>'Also  '+x.source+'  “'+x.txt+'”'),'Check this possibility. '+hint(r));
    if(r.memo.note)plan.push('Previous answer. '+r.memo.note);
    if(r.state==='unknown')plan.push('Who handles this and who depends on them?');
    else [r.main,...r.ids.map((_,j)=>j).filter(j=>j!==r.main)].forEach(j=>plan.push(get(r.ids[j]).title+'  '+question(r,j)));
