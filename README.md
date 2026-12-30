@@ -17,7 +17,7 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 4. Tap a box and check the source. Light red means a reason to ask. Solid red means a confirmed problem, which takes your own explicit decision and supporting note. Amber means a clue. Blue marks the person the work reaches next. Purple means the note needs an owner. Green means the process appears to work or a customer ruled out the issue.
 5. Use **Next topic** to go through the map one topic at a time. The last topic leads to the call plan. Switch between **What to ask** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles, or fewer once you set a company size. **Edit team** changes who is on it. It also lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different topic.
 6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with an opening, three things to ask and a close. Once you have written down answers in the pain funnel, it picks up at the first layer that is still open. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
-7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team.
+7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team. The public page says that a live call needs the private copy.
 
 ## Dig into one problem
 
@@ -26,6 +26,16 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 3. **Level of impact** rises from one person's work to other work that waits, the business and a priority now. It follows only what the customer said, and stays dashed until they confirm the problem.
 4. Under **Business impact**, open **Put a number on it** to turn time into money. Tick each number the customer gave you. The rest count as your guess, and the total stays an estimate.
 5. Switch to **Command of the Message** or **MEDDPICC** to see the same answers arranged that way. Nothing has to be entered twice. Short cues from Modern Discovery, Sandler and NEPQ sit beside the layers they help with. These are plain summaries, not official material from those methods.
+
+## Recommend one change
+
+1. In the **Call plan**, choose **Plan one change to suggest**. It also appears on a topic once the customer has confirmed the problem or answered most of the pain funnel.
+2. Finish six short sentences. They cover what would change, where you would start, what stays the same, what each person would check and when you would look at it together. **Start from an example** fills in a small change that needs no product. The examples are not from your notes, so change them.
+3. **Say it** turns your answers into words for the call and quotes only what you recorded. It stays a **Draft** until the customer confirms the problem, the layers behind it are answered and all six sentences are filled in. **Find out first** lists what is missing.
+4. A Ramp product can be part of the change only when the problem is confirmed and it is marked **Worth raising** or **Fix first**.
+5. In the private copy, **Practice saying it** starts the call at this point. The customers have already described the problem and have not heard your idea. The coaching looks at whether you said the problem back, kept to one change, asked each person what could go wrong and agreed how to tell it worked.
+
+The recommendation is your plan. It is saved with the topic and never counts as something the customer said.
 
 ## Track Ramp products
 
@@ -53,7 +63,9 @@ It counts toward the viewer's own Claude usage, so there is no API key. Treat it
 2. End the call to get coached. It checks whether you went past the first answer, brought in both people, put a number on the problem and agreed a specific next step. It shows who did the talking and how far you got on the same seven layers as the pain funnel. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
 3. After a call with one person, take the same problem to a second person, such as from Accounting to the VP of Finance. The coaching then looks at both calls together.
 
-The clock counts words as if they were spoken, so typing slowly costs nothing. Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
+**Talk or type.** Choose **Out loud** to speak and hear each person answer in their own voice, or **In writing**. You can switch at any point in a call. Press **Talk**, speak, then press **Done talking** to send it. Pressing **Talk** while they speak interrupts them. The page receives only the written words, never your recording. It needs the `dictation` and `tts` capabilities next to `sample`, and Chrome, Edge or the main window of the Claude desktop app. Anywhere else the call works in writing.
+
+The clock counts the time spoken lines take. Typed lines count as if they were spoken, so typing slowly costs nothing. After a call out loud, the coaching also shows your pace, your longest turn and any filler words. Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
 
 ## How to interpret it
 
@@ -63,7 +75,13 @@ Say who told you what, such as “Finance says we have 12 overdue invoices” an
 
 A role assignment is an example until you verify it with the customer. **Move this note** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
 
-Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices. Use a trusted device and remove customers under **Switch company** when finished.
+Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices, but a [backup](#back-up-and-restore) moves them. Use a trusted device and remove customers under **Switch company** when finished.
+
+## Back up and restore
+
+Companies are saved only in the browser you use, and clearing it erases them. Choose **Switch company**, then **Back up**, to save them all to one file with their notes, team, answers, practice calls and map layouts. **Not backed up** appears beside the company name while something has changed since the last backup. Untouched examples are left out.
+
+**Restore a backup** opens that file in another browser, on another computer, or in the private copy. It adds what is missing. When a company is already there and differs, it shows which version is newer and asks whether to replace it, keep it or keep both. This is not syncing, so make a new backup before you switch computers. The file is not encrypted. Keep it somewhere private, and out of this public repository.
 
 ## Practice one order
 
@@ -81,6 +99,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel and product rules, what the app does with a reply from Claude, and the practice call.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel, product and backup rules, what the app does with a reply from Claude, the practice call and the recommendation.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.
