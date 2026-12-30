@@ -7,16 +7,17 @@ const src=page.split('<script>')[1].split('</script>')[0];
 const take=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const model=take('const profiles =','const replies =')+
  take('const roles={};',' // Build a compact reporting tree')+
- take('const bridges=[','function planFor(r)')+
+ take('function question(r,j)','function planFor(r)')+
  take('function stripHtml(html)','async function pdfPages')+
  take('const conditional=','function editFacts(')+
- take(' // The seven layers of a discovery',' // Practice screens.');
+ take(' // Practice calls. Claude makes up',' // Practice screens.')+
+ take('const esc=','\n')+take('const tag=','const button=')+take('const agree=','function planView(')+take('function shortPlan(',' // In the plan the next question');
 const context={};
-const practice=';globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,layers,nextPerson,casePrompt,upgrade});';
+const practice=';globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,depths,nextPerson,casePrompt,upgrade});';
 runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
- 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()}',context);
+ 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()};globalThis.shorter=props=>{simulate(props);return shortPlan(routes.filter(r=>!["ok","ruled"].includes(r.state)))};globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars}',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -294,7 +295,7 @@ assert.equal(coach({facts:[{n:1,heard:'no'}],checks:[{id:'both',result:'yes',lin
 // One problem followed to a second person. Both calls count toward the layers, and the layers nobody there would know say so.
 const first={...call,coach:coached},second={...call,team:[{id:'vp',...vp}],before:first,case:context.readCase({...made,people:[{facts:[{kind:'process',text:'I read the pack.'},{kind:'consequence',text:'I paused a hire.'},{kind:'outcome',text:'Numbers by day three.'}]}]},1)};
 second.coach=context.readCoach({focus:'x',next:'y',facts:[{n:2,heard:'full',line:3},{n:3,heard:'no'}]},second);
-const depth=s=>Object.fromEntries(context.layers(s).map(x=>[x.id,x.state])),blank={problem:'none',cause:'none',impact:'none',urgency:'none'};
+const depth=s=>Object.fromEntries(context.depths(s).map(x=>[x.id,x.state])),blank={problem:'none',cause:'none',impact:'none',urgency:'none'};
 assert.deepEqual(depth(first),{...blank,size:'no',consequence:'hint',outcome:'none'});assert.deepEqual(depth(second),{...blank,size:'no',consequence:'full',outcome:'no'});
 context.simulate(staff);assert.equal(context.nextPerson(first),'vp');assert.equal(context.nextPerson(second),'am');
 assert.match(context.casePrompt(['vp'],null,'open','real','',first),/WHAT THE SENIOR ACCOUNTING MANAGER KNOWS\nWe match four statements\./);
@@ -305,5 +306,68 @@ assert.equal(old.team[0].id,'am');assert.equal(context.talkMessages(old).length,
 // A practice call never reaches the notes, the map or what Ask Claude reads.
 assert.deepEqual(spots(context.simulate({...staff,practice:[{...duo,id:'a'}]})),spots(context.simulate(staff)));
 assert.doesNotMatch(context.ask({...staff,practice:[{...call,id:'a',coach:coached}]}),/four statements/);
-console.log('Passed account, workflow, role, disqualification, source, product, customer answer, Ask Claude and practice call tests.');
+
+{// The pain funnel. Every topic has its own question for the background, each layer and what they tried.
+const {stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars}=context.pain;
+for(const k of Object.keys(topics)){assert.equal(funnels[k]?.length,layers.length+2,k);assert.equal(new Set(funnels[k]).size,layers.length+2,k)}
+// Every framework reads the same answers.
+for(const f of Object.values(frames))for(const k of f.groups.flatMap(g=>g[1]))assert.ok(stages[k]||dealSteps[k]||background[k],k);
+const deep=(pain,extra={},body=hand)=>context.simulate({body,answers:{recon:{state:'',note:'',signature:'',pain,...extra}}}).routes;
+const dug=(...x)=>deep(...x).find(r=>r.key==='recon');
+const top=dug({size:'Six hours every Friday.'});
+assert.equal(learned(top).join(),'size');assert.equal(stageWho(top,'problem'),'am');assert.equal(stageWho(top,'consequence'),'am');assert.equal(stageWho(top,'impact'),'vp');
+// A thin answer is partly answered and comes first. You can overrule that.
+assert.equal(layerState(dug({size:'A lot.'}),'size'),'part');assert.equal(nextStage(dug({size:'A lot.'})),'size');
+assert.equal(layerState(dug({size:'A lot.'},{dig:{size:false}}),'size'),'got');
+assert.equal(layerState(dug({impact:'It is annoying.'}),'impact'),'part');assert.equal(layerState(dug({impact:'We paused a campaign.'}),'impact'),'got');
+// Impact rises only with what the customer said, and "nothing" does not raise it.
+assert.equal(reachOf({}),0);assert.equal(reachOf({size:'Six hours.'}),0);assert.equal(reachOf({problem:'Charges go missing.'}),1);
+assert.equal(reachOf({problem:'Charges go missing.',consequence:'Nothing really waits.'}),1);
+assert.equal(reachOf({problem:'Charges go missing.',impact:'We delayed a hire.'}),3);assert.equal(reachOf({impact:'We delayed a hire.',urgency:'The board meets in May.'}),4);
+// Money needs every part. A number is a guess until the customer gave it.
+const sum=moneyOf({people:'2',hours:'3',times:'1',unit:'week',rate:'50',said:['people','hours']});
+assert.equal(sum.total,15600);assert.equal(sum.guesses.join(),'times,rate');assert.equal(dollars(sum.total),'$16,000');
+assert.equal(moneyOf({people:'2',hours:'3'}).total,0);assert.equal(moneyOf({people:'2',hours:'3'}).missing.join(),'times,rate');
+assert.equal(moneyOf({other:'500',said:['other']}).total,500);assert.equal(moneyOf(undefined).total,0);
+// A note is offered as an answer, never counted as one. An assumption is not offered.
+const weekly=cases('Accounting matches statements by hand every Friday.').routes[0];
+assert.equal(learned(weekly).length,0);assert.ok(noteFor(weekly,'size')&&noteFor(weekly,'problem'));assert.equal(noteFor(weekly,'impact'),'');
+assert.equal(noteFor(context.simulate({assume:'We match statements by hand every Friday.'}).routes[0],'size'),'');
+// A new problem inside a funnel answer gets its own topic. A passing mention does not.
+assert.equal(deep({cause:'Receipts are always missing.'}).find(r=>r.key==='receipts')?.state,'ask');
+assert.equal(deep({process:'We download the file from the Amex card site.'}).some(r=>r.key==='cards'),false);
+// Recording an outcome keeps the funnel.
+assert.equal(context.decide(top,'yes','Confirmed').pain.size,'Six hours every Friday.');
+// Funnel answers count toward product fit. They never replace the confirmation.
+const known={bills:{state:'yes',note:'Slow',signature:route.sig,pain:{process:'Email and a sheet',impact:'Late fees'}}};
+const gaps=answers=>context.fits({body:late,products:{billpay:{status:'none'}},answers}).billpay.missing.map(m=>m[0]).join();
+assert.equal(gaps(known),'decision');assert.equal(gaps({bills:{...known.bills,state:''}}),'problem,decision');}
+// Where the parts meet. Claude hears about the company only what you set, never the example roles.
+{const staffed={body:quill,team:{size:'small',industry:'goods',names:{vp:'Dana Lee'}}},told=context.ask(staffed);
+assert.match(told,/\nABOUT THE COMPANY\nSize\. 20 to 99 people\nIndustry\. Physical products\nLikely roles, not all confirmed\. .*Dana Lee, VP of Finance/);assert.match(told,/Use a title from the company’s roles/);
+assert.doesNotMatch(told,/Treasury/);assert.doesNotMatch(context.ask({body:quill}),/ABOUT THE COMPANY/);
+assert.match(context.ask({body:quill,team:{names:{vp:'Dana Lee'}}}),/\nPeople\. Dana Lee, VP of Finance\n/);
+const pairUp=context.practiceCase(staffed,['ctrl','vp'],'recon');
+assert.match(pairUp,/PERSON 2\nVP of Finance, .*\nName: Dana Lee\n/);assert.match(pairUp,/Size\. 20 to 99 people/);assert.match(pairUp,/Give no one else a name/);
+assert.doesNotMatch(pairUp.split('OTHER PEOPLE THERE')[1].split('\n')[1],/Dana Lee|Senior Accounting Manager/);
+// Without a Senior Accounting Manager, the call after Finance goes to whoever does that work.
+context.simulate({body:hand,team:{size:'tiny'}});assert.equal(context.nextPerson({team:[{id:'vp'}],case:{facts:[]}}),'gl');
+// Funnel answers reach Claude, and stay with their topic unless they name a problem in another one.
+const deeper={body:hand,answers:{recon:{state:'',note:'',signature:'',pain:{size:'Six hours every Friday.',process:'We download the file from the Amex card site.',consequence:'The board pack goes out without the numbers.'}}}};
+assert.match(context.ask(deeper),/\[Customer answer · Reconciliation\] Six hours every Friday\./);
+got=says(deeper,{[hand]:[['recon'],'problem'],'Six hours every Friday.':[['recon'],'problem'],'We download the file from the Amex card site.':[['cards'],'unclear'],'The board pack goes out without the numbers.':[['strategy'],'problem']});
+assert.deepEqual(plain(moved(got)),[['The board pack goes out without the numbers.','Not on the map',topics.strategy.name+' · Ask here']]);
+// A topic the customer has talked about stays ahead of one that its own answers raised.
+assert.deepEqual(Array.from(context.simulate({body:hand,answers:{recon:{state:'',note:'',signature:'',pain:{cause:'Receipts are always missing.'}}}}).routes,r=>r.key),['recon','receipts']);
+// Each funnel answer is read as its own sentence.
+assert.deepEqual(Array.from(context.seen('billpay',context.simulate({body:late,answers:{bills:{state:'',note:'Slow',signature:'',pain:{process:'We tried Ramp Bill Pay',size:'Two days a week'}}}})),x=>x.txt),['We tried Ramp Bill Pay']);
+// The short plan. Three things to ask, and it picks up where the funnel stopped.
+const lines=x=>x.text.split('\n'),many=notes(hand,'We chase missing receipts.','Supplier invoices arrive late.','Marketing is waiting to book an event.');
+let short=context.shorter({body:many});assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,3);assert.equal(lines(short).filter(x=>/^Then /.test(x)).length,2);assert.doesNotMatch(short.html,/layers answered/);
+short=context.shorter({body:hand,answers:deeper.answers});assert.ok(short.text.includes('Ask the Senior Accounting Manager  '+context.pain.funnels.recon[1]));assert.match(short.html,/2 of 7 layers answered/);
+// Claude's idea leads and leaves room for two topics. One with a number that is not in the notes waits in the full plan.
+got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2])]);short=context.shorter({body:many,reading:got});
+assert.match(short.html,/Claude’s idea\./);assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,2);assert.match(short.text,/Claude’s idea, not confirmed\. Spending is seen too late\nAsk the Controller/);
+got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2],{why:'They lost $4,000.'})]);assert.doesNotMatch(context.shorter({body:many,reading:got}).html,/Claude’s idea\./)}
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude and practice call tests.');
 
