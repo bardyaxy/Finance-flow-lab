@@ -16,7 +16,8 @@ The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, *
 3. Use **Import file** to review a text PDF, HTML filing, Markdown, CSV, SRT transcript or plain text file. Select the passages to keep, then tap **Build my map**. Search the document for a term if the suggested excerpts miss something.
 4. Tap a box and check the source. Light red means a reason to ask. Solid red means a confirmed problem, which takes your own explicit decision and supporting note. Amber means a clue. Blue marks the person the work reaches next. Purple means the note needs an owner. Green means the process appears to work or a customer ruled out the issue.
 5. Use **Next topic** to go through the map one topic at a time. The last topic leads to the call plan. Switch between **What to ask** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles, or fewer once you set a company size. **Edit team** changes who is on it. It also lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different topic.
-6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with the top three topics and one question each. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
+6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with an opening, three things to ask and a close. Once you have written down answers in the pain funnel, it picks up at the first layer that is still open. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
+7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team.
 
 ## Dig into one problem
 
@@ -38,7 +39,7 @@ The product details were read from Ramp's public pages in December 2026. Plans c
 
 The public page has no AI, and nothing you type there is sent anywhere. The same `index.html` can also be published as a private page inside Claude, where an **Ask Claude** button appears.
 
-1. It reads the whole account by meaning. It suggests where to file notes that the rules missed, and offers up to three possible explanations. Each one shows the notes behind it, a question to ask and what would rule it out.
+1. It reads the whole account by meaning, along with the company size, industry and team you set. It suggests where to file notes that the rules missed, and offers up to three possible explanations. Each one shows the notes behind it, a question to ask and what would rule it out. The strongest one leads the short call plan.
 2. Nothing is sent until you choose it, and the map changes only when you approve it. A mapping you made by hand and a decision you recorded are never overruled.
 3. **Save and ask Claude** appears when you record an answer. Use it when a customer dismisses one concern and mentions another in their own words.
 
@@ -49,7 +50,7 @@ It counts toward the viewer's own Claude usage, so there is no API key. Treat it
 **Practice** is a call with one or two people at the account, played by Claude, against a clock. It needs the private copy too.
 
 1. Choose who is on the call, what you want to understand, how forthcoming they are and how long you have. Claude makes up what each person knows from their job and your notes. With two people, each sees a different end of the same thing, and one may go quiet unless you bring them in. They hold back what matters until a question earns it, and they say so when someone else would know. Sometimes the problem you expect is not there.
-2. End the call to get coached. It checks whether you went past the first answer, brought in both people, put a number on the problem and agreed a specific next step. It shows who did the talking and how far you got on seven layers: what is happening, why, how much, what follows, who else it affects, what happens if nothing changes and what success looks like. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
+2. End the call to get coached. It checks whether you went past the first answer, brought in both people, put a number on the problem and agreed a specific next step. It shows who did the talking and how far you got on the same seven layers as the pain funnel. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
 3. After a call with one person, take the same problem to a second person, such as from Accounting to the VP of Finance. The coaching then looks at both calls together.
 
 The clock counts words as if they were spoken, so typing slowly costs nothing. Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
