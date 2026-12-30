@@ -193,7 +193,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .isdiscovery .intro{padding:17px 3%;min-height:88px}
 .isdiscovery h1{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .isdiscovery .headline>div:last-child{min-width:0}
-.dmenu,.dsub,.dactions,.dflex,.dlegend,.dlegend span,.badge,.state{display:flex;align-items:center;gap:9px}
+.dmenu,.dactions,.dflex,.dlegend,.dlegend span,.badge,.state{display:flex;align-items:center;gap:9px}
 .dmenu .scope{flex:1}
 .scope{display:flex;position:relative;min-width:0}
 .scope:after{content:"";border-bottom:2px solid #56708d;border-right:2px solid #56708d;width:7px;height:7px;transform:rotate(45deg);position:absolute;top:calc(50% - 6px);right:15px;pointer-events:none}
@@ -202,8 +202,6 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .scope select:focus,input:focus,textarea:focus{outline:2px solid #467be8;outline-offset:1px}
 .dedit{background:#205bdb;color:white;border:1px solid #205bdb;padding:11px 18px;min-height:42px}
 .dedit:hover{background:#184ebf}
-.dsub{gap:21px;margin-top:7px}.dsub button{font-weight:580}
-.dsub button:last-child{margin-left:auto}
 .dnode{border-radius:14px;white-space:normal;line-height:1.12;justify-content:space-between;align-items:stretch;padding:13px 14px;gap:6px}
 .dnode .badge,.state{font-size:.81rem;line-height:1.1;font-weight:660;min-height:18px;letter-spacing:.01em;justify-content:flex-start;gap:6px}
 .badge{color:#51657e}
@@ -267,19 +265,28 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 @media(max-width:1250px){.top button{padding:10px 11px}.top{gap:8px;padding:0 15px}.brand{font-size:1.08rem}}
 @media(max-width:1120px){.top button{padding:9px}.isdiscovery #art{display:block}.isdiscovery .intro{flex-wrap:nowrap;min-height:78px}.dmenu .option button{padding:0 7px}.dedit{padding:10px}.dmenu .scope select{font-size:.9rem}}
 @media(min-width:801px) and (max-width:1030px){.top button .long{display:none}.top button .short{display:inline}.top button svg{display:none}.top .help svg{display:block}.dmenu{display:grid;grid-template-columns:1fr auto}.dmenu .scope{grid-column:1/-1;grid-row:2}.dmenu .option button{flex:auto}.isdiscovery #art{display:none}.dlegend{gap:9px}.isdiscovery+aside{min-width:319px}}
-@media(max-width:800px){.top nav button{font-size:.87rem}.dmenu .option button{flex:1}.isdiscovery .intro{min-height:0;padding:10px 14px}.isdiscovery #art{display:none}.isdiscovery #sub{font-size:.78rem;line-height:1.2}.isdiscovery .foot{padding:9px 14px}.isdiscovery #tip{padding:9px 5px}.dlegend{gap:12px}#dm{padding:17px 16px}.actionEnd{bottom:-17px}#dm .scope select, #discoveryBar .scope select{font-size:1rem}.top nav button{gap:3px}.dsub{margin-top:4px}.dsub .link{min-height:31px}.isdiscovery .dflex{font-size:.85rem}.dnode{touch-action:none}.isdiscovery+aside #notes{padding-top:14px}}
-@media(max-width:650px){.top nav button svg{display:none}.dmenu{display:grid;grid-template-columns:1fr auto;gap:6px}.dmenu .scope{grid-column:1/-1;grid-row:2}.dmenu .option button{min-width:70px}.isdiscovery #scene{height:clamp(320px,40svh,400px)}.dlegend{gap:8px}.dlegend span{font-size:.8rem}.top nav button{padding:7px 5px;flex:1 1 auto}.top{padding:7px 9px 4px}#discoveryBar{padding:9px 14px 4px}.isdiscovery .dsub{gap:16px}}
-@media(max-width:425px){.top nav button{font-size:.8rem;padding:6px 3px}.top{padding:6px 8px 4px}.brand{font-size:1rem}.dsub button{font-size:.86rem}.isdiscovery .dsub{gap:11px}.isdiscovery .headline{max-width:calc(100% - 143px)}.isdiscovery #sub{font-size:.77rem}}
-@media(max-width:350px){.top nav{display:grid;grid-template-columns:repeat(3,1fr)}.isdiscovery .headline{max-width:calc(100% - 143px)}.dmenu{gap:3px}.dedit{padding:9px 6px}.dlegend{gap:6px}.dsub button{font-size:.8rem}}
-/* Account actions. Text links here were easy to miss. */
-.dsub{gap:8px!important;margin-top:9px}
-.dsub button.link{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 13px;min-height:36px;color:#213752;font-weight:600;white-space:nowrap}
-.dsub button.link:hover{background:#f0f5fb;text-decoration:none}
-.dsub #brief{background:#e7efff;border-color:#b9cdf0;color:#174aac}
-.dsub #claudeRead{background:var(--ink);border-color:var(--ink);color:#fff}
-.dsub #claudeRead:before{content:"✦";color:#80eed7}
-@media(max-width:480px){.dsub{gap:5px!important}.dsub button.link{padding:0 7px;flex:auto;gap:4px;font-size:.83rem}.dsub button svg{display:none}}
-@media(max-width:350px){.dsub{flex-wrap:wrap}}
+@media(max-width:800px){.top nav button{font-size:.87rem}.dmenu .option button{flex:1}.isdiscovery .intro{min-height:0;padding:10px 14px}.isdiscovery #art{display:none}.isdiscovery #sub{font-size:.78rem;line-height:1.2}.isdiscovery .foot{padding:9px 14px}.isdiscovery #tip{padding:9px 5px}.dlegend{gap:12px}#dm{padding:17px 16px}.actionEnd{bottom:-17px}#dm .scope select, #discoveryBar .scope select{font-size:1rem}.top nav button{gap:3px}.isdiscovery .dflex{font-size:.85rem}.dnode{touch-action:none}.isdiscovery+aside #notes{padding-top:14px}}
+@media(max-width:650px){.top nav button svg{display:none}.dmenu{display:grid;grid-template-columns:1fr auto;gap:6px}.dmenu .scope{grid-column:1/-1;grid-row:2}.dmenu .option button{min-width:70px}.isdiscovery #scene{height:clamp(320px,40svh,400px)}.dlegend{gap:8px}.dlegend span{font-size:.8rem}.top nav button{padding:7px 5px;flex:1 1 auto}.top{padding:7px 9px 4px}#discoveryBar{padding:9px 14px 4px}}
+@media(max-width:425px){.top nav button{font-size:.8rem;padding:6px 3px}.top{padding:6px 8px 4px}.brand{font-size:1rem}.isdiscovery .headline{max-width:calc(100% - 143px)}.isdiscovery #sub{font-size:.77rem}}
+@media(max-width:350px){.top nav{display:grid;grid-template-columns:repeat(3,1fr)}.isdiscovery .headline{max-width:calc(100% - 143px)}.dmenu{gap:3px}.dedit{padding:9px 6px}.dlegend{gap:6px}}
+/* The path to a call, and the lessons */
+#path,#lessons{display:flex;gap:6px;padding:10px 3%;background:#fff;border-bottom:1px solid var(--line)}
+#path button{flex:1;border:0;background:#f3f6fa;min-height:42px;padding:6px 10px;color:#40536c;border-radius:9px;white-space:nowrap}
+#path button:hover{background:#e7efff}
+#path i{font-style:normal;flex:none;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;background:#fff;border:1.5px solid #9fb0c5}
+#path .now{background:#e7efff;color:#174aac;box-shadow:inset 0 0 0 1.5px var(--primary)}
+#path .now i,#path .done i{background:var(--primary);border-color:var(--primary);color:#fff}
+#path .start{background:var(--primary);color:#fff}#path .start i{color:var(--primary);border-color:#fff}
+#path .start:hover{background:#194bb5}
+#lessons button{border:0;padding:8px 12px;min-height:38px;color:var(--muted);white-space:nowrap}
+#lessons [aria-pressed=true]{background:#e7efff;color:#174aac}
+#sub .link{font-size:inherit;padding:0}
+.dmenu #claudeRead{background:var(--ink);border-color:var(--ink);color:#fff;min-height:42px;white-space:nowrap}
+.dmenu #claudeRead:before{content:"✦";color:#80eed7}
+#lessons{overflow-x:auto}#lessons button{flex:none}
+@media(min-width:801px) and (max-width:1030px){#lessons{gap:0}#lessons button{padding:8px 7px}#lessons svg{display:none}}
+@media(max-width:800px){#path{padding:8px 10px;gap:4px}#lessons{padding:6px 10px}}
+@media(max-width:560px){#path button{flex:auto;flex-direction:column;gap:3px;padding:6px 4px;font-size:.8rem;white-space:normal}#path .start{flex:1.5}#sub{max-width:none!important}}
 /* Call plan */
 #dm:has(#planView){width:min(96vw,1000px)}
 #planView{margin-top:20px}
@@ -353,11 +360,13 @@ body:has(#planView)>:not(#dm){display:none}
 <div class="brand">
 <svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M6 9H28V27H6Z" stroke="#80eed7" stroke-width="2.8" stroke-linejoin="round"/><rect x="1" y="3" width="12" height="12" rx="4" fill="#77e8d3"/><rect x="22" y="21" width="12" height="12" rx="4" fill="#77e8d3"/><path d="M6 26L28 9" stroke="#80eed7" stroke-width="2.8"/><circle cx="28" cy="9" r="5" fill="white"/><circle cx="6" cy="27" r="5" fill="white"/></svg>
 Finance Flow Lab</div>
-<nav aria-label="Explore a workflow" id="tabs"></nav>
+<nav aria-label="Main" id="tabs"></nav>
 <button class="help" id="help" aria-label="Open guide" title="Guide and sources"><span>Guide</span></button>
 </header>
 <main>
 <section id="workspace" aria-label="Interactive examples">
+<nav id="lessons" aria-label="Lessons" hidden></nav>
+<nav id="path" aria-label="Steps to prepare a call" hidden></nav>
 <div class="intro"><div class="headline"><div id="art"></div><div><h1 id="heading"></h1><p id="sub"></p></div></div>
 <div class="tools" id="tools">
 <div class="toolgroup"><button id="out" aria-label="Zoom out" title="Zoom out"></button><button id="fit" title="Fit the entire map" aria-label="Fit the entire map"></button><button id="in" title="Zoom in" aria-label="Zoom in"></button></div>
@@ -377,14 +386,15 @@ Finance Flow Lab</div>
 </main>
 <dialog id="guide" aria-labelledby="guidetitle">
 <div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
-<p><b>Discovery</b> is called <b>Map</b> on a phone. Select <b>Accounts</b> to start a new company. Enter one fact per line, or import a report and select the passages that matter. You can enter assumptions separately.</p>
+<p><b>Prepare a call</b> takes four steps. <b>1.</b> Add your customer and what you know about them. Paste a brief or import a report. <b>2.</b> The map shows who to ask about what. <b>Next topic</b> walks you through it. <b>3.</b> The call plan puts it in order. <b>4.</b> Practice before the real call. Use <b>Switch company</b> to move between customers.</p>
+<p><b>Learn the basics</b> explains how money moves through a company, using small examples.</p>
 <p>Light red means ask about a possible issue. Solid red means the customer confirmed it, and only you can mark that, with evidence. Amber means explore a clue. Blue marks the person the work reaches next, who may feel the effect. Purple means the note needs an owner. Green means the process seems to work or a concern was ruled out.</p>
-<p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The map reads your recorded answers too. If one raises a different problem, that problem gets its own lead. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
-<p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> lays out the call step by step, with who to ask first, the evidence and what would rule each lead out.</p>
+<p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can move a note to another topic, choose who hands work to whom, and record the answer. The map reads your recorded answers too. If one raises a different problem, that problem gets its own topic. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three topics. Use Next topic or choose from the list to see the rest.</p>
+<p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to see the topics that involve them. <b>Call plan</b> lays out the call step by step, with who to ask first, the evidence and what would rule each topic out.</p>
 <p><b>Products</b> tracks which Ramp products the customer has and whether another would help. Not having a product is never treated as a reason to suggest it. <b>Worth raising</b> appears only after the customer confirms the problem and you record how they work today, what it costs them and that you checked the fit.</p>
-<p>Only selected excerpts, notes and layouts are saved in this browser. Remove an account from Accounts. Local storage can be cleared by your device. Do not use sensitive information on shared devices.</p>
+<p>Only selected excerpts, notes and layouts are saved in this browser. Remove a customer from Switch company. Local storage can be cleared by your device. Do not use sensitive information on shared devices.</p>
 <h3>Follow one purchase</h3>
-<p>Start with <b>Order</b>. Pick a box to see what happens, who handles it and one question you could ask. Use <b>Next step</b> to go slowly.</p>
+<p>Open <b>Learn the basics</b>. Pick a box to see what happens, who handles it and one question you could ask. Use <b>Next step</b> to go slowly.</p>
 <p>Drag any box to move it. Drag the background to pan. Pinch to zoom or use the zoom buttons. Tap the percentage to fit the map. Reset restores the original layout.</p>
 <p>Keyboard users can press Tab to reach a box, Enter to select it and the arrow keys to move it. Layouts stay in this browser when storage is available.</p>
 <h3>What do the words mean?</h3>
@@ -1092,7 +1102,7 @@ function next(){if(tab===1&&selected>=4){switchTab(0,5);return}selectStep(tab===
 function changeDelivery(n){delivered=n;switchTab(1,3)}
 function switchTab(k,i=0){
  if(k===4){D.showCompany();return}
- pressed($('discover'),false);$('discoveryBar').hidden=true;$('products').hidden=true;$('prev').textContent='Back';
+ pressed($('discover'),false);pressed($('learn'),true);$('lessons').hidden=false;$('path').hidden=$('discoveryBar').hidden=true;$('products').hidden=true;$('prev').textContent='Back';
  $('art').onclick=null;$('tip').innerHTML=icon('move',16)+' Tap a step to explore. Drag to move.';
  tab=k;selected=i;steps=[orderSteps,matchSteps(),cashSteps,cardSteps][k];const menu=sections[k];
  $('heading').textContent=menu[3];$('sub').textContent=menu[4];
@@ -1103,7 +1113,9 @@ function switchTab(k,i=0){
  if(tab!==2){foot();graph()}selectStep(i,true);
  if(innerWidth<=800&&window.scrollY>60)window.scrollTo(0,0)
 }
-$('tabs').innerHTML='<button id="discover">'+icon('link',18)+'<span class="long">Discovery</span><span class="short">Map</span></button>'+sections.map((s,i)=>'<button data-tab="'+i+'">'+icon(s[0],18)+'<span class="long">'+s[1]+'</span><span class="short">'+s[2]+'</span></button>').join('')+'<button id="people">'+icon('people',18)+'People</button>';
+$('tabs').innerHTML='<button id="discover">'+icon('chat',18)+'Prepare a call</button><button id="learn">'+icon('book',18)+'Learn the basics</button>';
+$('lessons').innerHTML=sections.map((s,i)=>'<button data-tab="'+i+'">'+icon(s[0],16)+s[1]+'</button>').join('')+'<button id="people">'+icon('people',16)+'Meet the team</button>';
+$('learn').onclick=()=>switchTab(0);
 document.querySelectorAll('[data-tab]').forEach((b,j)=>b.onclick=()=>switchTab(j,j===1?3:0));
 $('prev').onclick=()=>tab===4?D.prev():selectStep(tab===1&&selected>=4?3:selected-1);$('next').onclick=()=>tab===4?D.next():next();
 $('in').innerHTML=icon('plus');$('out').innerHTML=icon('minus');$('reset').innerHTML=icon('reset');$('close').innerHTML=icon('close');
@@ -1726,7 +1738,7 @@ const D=(()=>{
   else if(!open.length){verdict=rel.length?'clear':'quiet';why=rel.length?'The customer’s process works or the concern was ruled out.':st==='none'?'They do not have it, and that is not a reason to suggest it. Nothing in the notes points to a problem it would solve.':st==='idle'?'Unused access is not a problem by itself. Nothing in the notes points to a need.':'Nothing in the notes points here.'}
   else{
    if(!st)missing.push(['status','Check whether they already have it.']);
-   if(lead.state!=='yes')missing.push(['problem','Hear the customer confirm the problem. Record it on the lead.']);
+   if(lead.state!=='yes')missing.push(['problem','Hear the customer confirm the problem. Record it on the topic.']);
    if(!u.today)missing.push(['today','Learn how they handle it today.']);
    if(!u.impact)missing.push(['impact','Learn what it costs them in time, money or decisions.']);
    for(const n of p.needs)if(!['using','limited'].includes(usage(n).status))missing.push(['needs','Confirm '+products[n].name+' is in use. This product depends on it.']);
@@ -1896,23 +1908,27 @@ const D=(()=>{
  }
  function top(){
   const a=company(),b=$('discoveryBar'),no=!routes.length;
-  $('heading').textContent=a.name;$('sub').textContent=[a.sample?'Practice account':'Your account',split(a.body).length+' notes',(a.sources||[]).length+' excerpts'].join(' · ');
-  $('art').innerHTML='<button id="accountBtn" aria-label="Manage companies" title="Manage companies">'+icon('people',23)+'</button>';
+  const own=!a.sample&&(split(a.body).length+(a.sources||[]).length)>0,count=split(a.body).length+(a.sources||[]).length;
+  $('heading').textContent=a.name;$('sub').innerHTML=(a.sample?'Example company':count+(count===1?' note':' notes'))+' · <button class="link" id="accounts">Switch company</button>';
+  $('art').innerHTML='<button id="accountBtn" aria-label="Switch company" title="Switch company">'+icon('people',23)+'</button>';
   $('art').onclick=accounts;
+  // One path through the job. The first step invites a new customer while an example is open.
+  const steps=[['pathNotes',a.sample?'Add your customer':'Notes',a.sample?'start':own?'done':''],['pathMap','Map','now'],['brief','Call plan',''],['pathPractice','Practice','']];
+  $('path').innerHTML=steps.map(([id,label,st],i)=>'<button id="'+id+'" class="'+st+'"'+(st==='now'?' aria-current="step"':'')+'><i>'+(st==='done'?'✓':i+1)+'</i>'+label+'</button>').join('');
   const items=routes.map((r,i)=>tselect(r.key,(i+1)+'. '+r.name+' · '+labels[r.state],choice)).join('');
-  let pickList=isProd()?Object.values(products).map(p=>tselect(p.id,p.name,item)).join(''):isOrg()?tselect('*','All '+Object.keys(people).length+' roles',focus)+options(focus):tselect('all',routes.length>3?'Top 3 of '+routes.length+' leads':'All leads ('+routes.length+')',choice)+items;
-  b.innerHTML='<div class="dmenu"><div class="option"><button id="work" aria-pressed="'+(!isOrg()&&!isProd())+'">Handoffs</button><button id="org" aria-pressed="'+isOrg()+'">Org chart</button><button id="prods" aria-pressed="'+isProd()+'">Products</button></div>'+
-   '<div class="scope"><select id="scope" aria-label="'+(isProd()?'Choose a product':isOrg()?'Focus on a person':'Choose a lead')+'">'+pickList+'</select></div>'+
-   '<button class="dedit" id="dFacts">Edit facts</button></div>'+
-   '<div class="dsub"><button class="link" id="accounts">Accounts</button><button class="link" id="importNow">Import a file</button><button class="link" id="brief">'+icon('order',16)+' Call plan</button></div>';
+  let pickList=isProd()?Object.values(products).map(p=>tselect(p.id,p.name,item)).join(''):isOrg()?tselect('*','All '+Object.keys(people).length+' roles',focus)+options(focus):tselect('all',routes.length>3?'Top 3 of '+routes.length+' topics':'All topics ('+routes.length+')',choice)+items;
+  b.innerHTML='<div class="dmenu"><div class="option"><button id="work" aria-pressed="'+(!isOrg()&&!isProd())+'">What to ask</button><button id="org" aria-pressed="'+isOrg()+'">Org chart</button><button id="prods" aria-pressed="'+isProd()+'">Products</button></div>'+
+   '<div class="scope"><select id="scope" aria-label="'+(isProd()?'Choose a product':isOrg()?'Focus on a person':'Choose a topic')+'">'+pickList+'</select></div></div>';
   $('work').onclick=()=>{if(no){editFacts();return}mode='work';group=0;choice='all';render()};
   $('org').onclick=()=>{mode='org';focus='cfo';render()};
   $('prods').onclick=()=>openProduct();
   $('scope').onchange=e=>{if(isProd()){openProduct(e.target.value);return}if(isOrg()){focus=e.target.value;mode='org'}else{choice=e.target.value;group=0}render()};
-  $('dFacts').onclick=()=>editFacts();$('accounts').onclick=accounts;$('brief').onclick=brief;$('importNow').onclick=()=>editFacts(true);
+  $('accounts').onclick=accounts;$('brief').onclick=brief;$('pathPractice').onclick=()=>startPractice();
+  $('pathNotes').onclick=()=>a.sample?editFacts(false,false,true):editFacts();
+  $('pathMap').onclick=()=>{mode='work';group=0;choice='all';render();toMap()};
   $('tip').innerHTML=counts();
-  $('foot').innerHTML='<div class="dflex"><span>'+(isOrg()?'Example reporting lines. Select a role to edit.':'Arrows show possible handoffs. Select a box to investigate.')+'</span>'+
-   '<button class="link" id="newRole">'+(isOrg()?'+ Role':'+ Fact')+'</button></div>';
+  $('foot').innerHTML='<div class="dflex"><span>'+(isOrg()?'Example reporting lines. Select a role to edit.':'Arrows show who hands work to whom. Select a box to see what to ask.')+'</span>'+
+   '<button class="link" id="newRole">'+(isOrg()?'+ Role':'+ Note')+'</button></div>';
   $('newRole').onclick=()=>isOrg()?roleForm():editFacts(false,true);
  }
  function render(keepKey='',personId=''){
@@ -1928,10 +1944,12 @@ const D=(()=>{
  }
  function showCompany(){
   stopVoice();tab=4;$('tools').hidden=false;$('choice').hidden=true;$('lab').hidden=false;$('cash').hidden=true;
-  document.querySelectorAll('[data-tab]').forEach(b=>pressed(b,false));pressed($('discover'),true);
+  document.querySelectorAll('[data-tab]').forEach(b=>pressed(b,false));pressed($('discover'),true);pressed($('learn'),false);$('lessons').hidden=true;$('path').hidden=false;
   $('workspace').className='isdiscovery';$('discoveryBar').hidden=false;
   render()
  }
+ // The last step of the path. It opens the practice conversations.
+ function startPractice(){dialog.close();openPeople()}
  function follow(r){
   mode='work';choice=r.key;group=0;render(r.key);toMap()
  }
@@ -1957,8 +1975,8 @@ const D=(()=>{
   h+='<div class="lineage"><small>'+reason+'</small><div>'+(parents[id]?'Reports to '+esc(get(parents[id]).title):id==='ceo'?'Top of this example':id==='cpa'?'Outside adviser':'Independent role')+'</div></div>';
   h+='<div class="dactions">'+button('focusPerson','Show team','primary')+button('changeRole','Edit role')+'</div>';
   let related=byRole(id);
-  if(related.length)h+='<h3>Handoffs to explore</h3><div class="dlist">'+related.map(r=>'<button data-route="'+routes.indexOf(r)+'">'+esc(r.name)+tag(r.state)+'</button>').join('')+'</div>';
-  if(warnings.length)h+='<p class="notice">'+esc(warnings.join(' '))+'</p>';if(!routes.length)h+='<p>Add account facts to see which roles you may want to speak with.</p>'+button('returnFacts','Add facts','primary');
+  if(related.length)h+='<h3>Topics that involve them</h3><div class="dlist">'+related.map(r=>'<button data-route="'+routes.indexOf(r)+'">'+esc(r.name)+tag(r.state)+'</button>').join('')+'</div>';
+  if(warnings.length)h+='<p class="notice">'+esc(warnings.join(' '))+'</p>';if(!routes.length)h+='<p>Add notes to see which roles you may want to speak with.</p>'+button('returnFacts','Add notes','primary');
   h+=section('What matters to this role?','<p>'+esc(r.care)+'</p>',true)+section('What do they need from others?','<p>'+esc(r.limit)+'</p>');
   if(kids.length)h+=section('Direct reports ('+kids.length+')','<div class="dlist">'+kids.map(k=>'<button data-kid="'+esc(k)+'">'+esc(get(k).title)+'</button>').join('')+'</div>');
   if(profiles[id])h+=button('customerRole','Practice a separate case');
@@ -2009,8 +2027,8 @@ const D=(()=>{
   return (r.state==='ok'||r.state==='ruled')?'Leave this alone unless a new example emerges.':'If it matters, invite '+from+' and '+mid+' to review one real example. Agree on one measure and who will check it.' 
  }
  function workPanel(s){
-  let r=s.r,p=s.p,m=r.memo,ix=routes.indexOf(r),t=r.topic,e=signal(r);
-  let h=line('<span class="caption">Lead '+(ix+1)+' of '+routes.length+'</span>',tag(r.state))+'<h2>'+esc(r.name)+'</h2>';
+  let more='',r=s.r,p=s.p,m=r.memo,ix=routes.indexOf(r),t=r.topic,e=signal(r);
+  let h=line('<span class="caption">Topic '+(ix+1)+' of '+routes.length+'</span>',tag(r.state))+'<h2>'+esc(r.name)+'</h2>';
   if(r.changed)h+='<p class="notice">The evidence changed. Check the previous conclusion again.</p>';
   h+=factBlock(e);
   if(r.facts.length>1)h+=section('More evidence ('+(r.facts.length-1)+')',r.facts.filter(f=>f!==e).map(factBlock).join(''));
@@ -2022,27 +2040,28 @@ const D=(()=>{
      section('Go deeper','<p>What did you have to do next?</p><p>How often does that happen? How much time did it take last time?</p><p>What, if anything, was delayed because of it?</p>')+
      section('Ask the other people',r.ids.map((id,j)=>j===s.j?'':'<p><b>'+esc(get(id).title)+'</b><br>'+esc(question(r,j))+'</p>').join(''))+'</div>';
    const joint=connection(r);
-   if(joint)h+=section('Check a related handoff',factBlock(signal(joint.other))+'<p>'+esc(joint.q)+'</p>'+button('relatedLead','See '+joint.other.name,'link'),true);
+   if(joint)more+=section('Check a related topic',factBlock(signal(joint.other))+'<p>'+esc(joint.q)+'</p>'+button('relatedLead','See '+joint.other.name,'link'));
    h+=section('What would rule this out?','<p>'+esc(t.disprove)+'</p>');
-   h+=section('Connect Accounting to Finance','<p><b>Senior Accounting Manager</b><br>What did your team have to check or correct on the last example?</p><p><b>VP of Finance</b><br>Which decision, if any, had to wait for that work?</p>');
+   more+=section('Connect Accounting to Finance','<p><b>Senior Accounting Manager</b><br>What did your team have to check or correct on the last example?</p><p><b>VP of Finance</b><br>Which decision, if any, had to wait for that work?</p>');
   }
-  if(r.state!=='unknown')h+='<div class="dactions">'+button('outcome','Record answer','primary')+button('reassign2','Edit mapping')+'</div>';
+  if(r.state!=='unknown')h+='<div class="dactions">'+button('outcome','Record their answer')+'</div>';
   if(m.note)h+=factBlock({source:'Your follow up',txt:m.note});
   const raised=routes.filter(x=>x!==r&&x.facts.some(f=>f.from===r.key));
   if(raised.length)h+='<h3>This answer also points to</h3><div class="dlist">'+raised.map(x=>'<button data-route="'+routes.indexOf(x)+'"><span>'+esc(x.name)+'<small class="under">“'+esc(x.facts.find(f=>f.from===r.key).txt)+'”</small></span>'+tag(x.state)+'</button>').join('')+'</div>';
   const linked=allFits().filter(x=>x.p.topics.includes(t.id));
-  if(r.state!=='unknown'&&r.state!=='ok'&&r.state!=='ruled'&&(t.fit||linked.length))h+=section('Related Ramp products',(t.fit?'<p>'+esc(t.fit)+'.</p>':'')+(linked.length?'<div class="dlist">'+linked.map(x=>'<button data-product="'+x.id+'"><span>'+esc(x.p.name)+'<small class="under">'+esc(usageLabels[x.st]||'Not checked yet')+'</small></span>'+fitTag(x.verdict)+'</button>').join('')+'</div>':'')+'<p>Confirm the current setup and business impact first.</p>');
-  if(r.state!=='unknown')h+=section('Next step','<p>'+esc(planFor(r))+'</p>')+button('viewPerson','Show '+p.compact+' in org chart');
+  if(r.state!=='unknown'&&r.state!=='ok'&&r.state!=='ruled'&&(t.fit||linked.length))more+=section('Related Ramp products',(t.fit?'<p>'+esc(t.fit)+'.</p>':'')+(linked.length?'<div class="dlist">'+linked.map(x=>'<button data-product="'+x.id+'"><span>'+esc(x.p.name)+'<small class="under">'+esc(usageLabels[x.st]||'Not checked yet')+'</small></span>'+fitTag(x.verdict)+'</button>').join('')+'</div>':'')+'<p>Confirm the current setup and business impact first.</p>');
+  if(r.state!=='unknown')h+=section('More on this topic',more+section('Next step','<p>'+esc(planFor(r))+'</p>')+'<div class="dactions">'+button('viewPerson','Show '+p.compact+' in org chart')+button('reassign2','Move this note')+'</div>');
   return h
  }
+ const lastTopic=()=>!isOrg()&&!isProd()&&routes.indexOf(spec[selected].r)===routes.length-1;
  function bind(id,fn){if($(id))$(id).onclick=fn}
  function pick(i,keep=false){
   if(isProd()||!spec[i])return;selected=i;let s=spec[i],n=$('notes');
   nodes.forEach((el,j)=>{pressed(el,j===i);el.classList.toggle('inrow',!!s.r&&spec[j].r===s.r)});
   drawLines();if(!keep)reveal(i);
   n.innerHTML=isOrg()?rolePanel(s):workPanel(s);n.scrollTop=0;
-  $('next').textContent=isOrg()?'Next role':routes.length===1?'Add facts':'Next lead';
-  $('prev').textContent=isOrg()?'Back':'Call plan';$('prev').disabled=false;
+  $('next').textContent=isOrg()?'Next role':lastTopic()?'Make the call plan':'Next topic';
+  $('prev').textContent='Back';$('prev').disabled=!isOrg()&&routes.indexOf(s.r)===0;
   $('mobileCount').textContent=isOrg()?(i+1)+' of '+spec.length:(routes.indexOf(s.r)+1)+' of '+routes.length;
   bind('relatedLead',()=>follow(connection(s.r).other));bind('focusPerson',()=>jump(s.person));bind('changeRole',()=>roleForm(s.person));bind('viewPerson',()=>jump(s.person));
   bind('reassign',()=>routeDialog(s.r));bind('reassign2',()=>routeDialog(s.r));
@@ -2086,7 +2105,7 @@ const D=(()=>{
  }
  function routeDialog(r){
   const a=company(),f=signal(r);
-  modal('Edit mapping',factBlock(f)+'<p>Assign this excerpt to a workflow, or choose the two people who exchange the work. The original text stays intact.</p>'+
+  modal('Move this note',factBlock(f)+'<p>Assign this excerpt to a workflow, or choose the two people who exchange the work. The original text stays intact.</p>'+
   dropdown('Workflow','dTopic',Object.values(topics).map(t=>tselect(t.id,t.name,r.topic.id)).join(''))+
   dropdown('Handoff','dPair',tselect('auto','Use workflow roles',r.source?'':'auto')+tselect('custom','Choose two people',r.source?'custom':''))+
   '<div id="pairNames">'+dropdown('From','dFrom',options(r.ids[0]))+dropdown('To','dTo',options(r.ids[1]))+'</div>'+
@@ -2103,7 +2122,7 @@ const D=(()=>{
   modal('Record what you heard',factBlock(signal(r))+
    field('Customer answer or evidence','dNote',r.memo.note||'',4,'Who did what? What changed?')+
    dropdown('What did you learn?','dState',tselect('','Keep automatic suggestion','')+tselect('ask','Ask more questions',r.memo.state)+tselect('yes','Customer confirmed a problem',r.memo.state)+tselect('ruled','Customer ruled it out',r.memo.state))+
-   '<p class="small">A confirmed problem needs a supporting note. A new source on this topic reopens the suggestion. If the answer raises a different problem, that problem gets its own lead.</p>'+button('saveResult','Update map','primary'));
+   '<p class="small">A confirmed problem needs a supporting note. A new source on this topic reopens the suggestion. If the answer raises a different problem, that problem gets its own topic.</p>'+button('saveResult','Update map','primary'));
   bind('saveResult',()=>{let note=$('dNote').value.trim(),state=$('dState').value;if(state==='yes'&&!note)return error('Write down what the customer confirmed.');const before=new Map(routes.map(x=>[x.key,x.state]));
    company().answers[r.key]=decide(r,state,note);parse();
    // Go to a problem this answer raised, so it is not missed during the call.
@@ -2112,10 +2131,10 @@ const D=(()=>{
    commit(next&&(()=>follow(next)))})
  }
  function accounts(){
-  modal('Accounts','<p>Each account keeps its own facts, roles and decisions in this browser.</p><div class="dlist">'+data.accounts.map((a,i)=>'<button data-account="'+i+'">'+esc(a.name)+'<small>'+(a.uid===data.active?'Open':a.sample?'Example':'Saved here')+'</small></button>').join('')+'</div>'+
-   '<div class="dactions">'+button('addCo','New account','primary')+button('editCo','Edit this account')+'</div>'+
+  modal('Companies','<p>Each company keeps its own notes, roles and decisions in this browser.</p><div class="dlist">'+data.accounts.map((a,i)=>'<button data-account="'+i+'">'+esc(a.name)+'<small>'+(a.uid===data.active?'Open':a.sample?'Example':'Saved here')+'</small></button>').join('')+'</div>'+
+   '<div class="dactions">'+button('addCo','Add a customer','primary')+button('editCo','Edit notes')+'</div>'+
    '<h3>Try another example</h3><div class="dlist">'+examples.map(([nm,x],i)=>'<button data-sample="'+i+'">'+esc(nm)+'<small>'+['Card statements','Hiring and renewals','Supplier orders','Travel and expenses'][i]+'</small></button>').join('')+'</div>'+
-   section('Remove this account','<p>Erase '+esc(company().name)+' and its notes from this browser.</p>'+button('forget','Delete this account')));
+   section('Remove this company','<p>Erase '+esc(company().name)+' and its notes from this browser.</p>'+button('forget','Delete this company')));
   function switchTo(a){data.active=a.uid;focus='cfo';commit()}
   dialog.querySelectorAll('[data-account]').forEach(el=>el.onclick=()=>switchTo(data.accounts[+el.dataset.account]));
   dialog.querySelectorAll('[data-sample]').forEach(el=>el.onclick=()=>{const ex=examples[+el.dataset.sample];let a=data.accounts.find(b=>b.sample&&b.body===ex[1]);if(!a){a=makeAccount(...ex,true);data.accounts.push(a)}switchTo(a)});
@@ -2139,7 +2158,7 @@ const D=(()=>{
   const x=fitFor(item),n=$('notes');n.innerHTML=productPanel(x);n.scrollTop=0;
   bind('editProduct',()=>productForm(x.id));
   n.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>follow(routes[+b.dataset.route]));
-  $('next').textContent='Next product';$('prev').textContent='Call plan';$('prev').disabled=false;
+  $('next').textContent='Next product';$('prev').textContent='Back';$('prev').disabled=false;
   $('mobileCount').textContent=(fits.findIndex(y=>y.id===x.id)+1)+' of '+fits.length
  }
  function productPanel(x){
@@ -2185,7 +2204,7 @@ const D=(()=>{
    '<div id="pNew">'+field('How do they handle it today?','pToday',u.today||'',2,'What the customer told you, including what works')+field('What does it cost them?','pImpact',u.impact||'',2,'Time, money or a decision that waited')+'</div>'+
    dropdown('Would this product help?','pDecision',tselect('','Not decided yet',x.decision)+tselect('yes','Yes, I checked the plan and setup',x.decision)+tselect('no','No, it is not a fit',x.decision))+
    field('Why?','pReason',u.reason||'',2,'What you checked, or why it would not help')+
-   '<p class="small">Saying yes does not make it worth raising. The customer also has to confirm the problem on the lead.</p><div class="dactions actionEnd">'+button('saveP','Save','primary')+'</div>');
+   '<p class="small">Saying yes does not make it worth raising. The customer also has to confirm the problem on the topic.</p><div class="dactions actionEnd">'+button('saveP','Save','primary')+'</div>');
   const sync=()=>{const v=$('pStatus').value;$('pKnown').hidden=!v;$('pStuck').hidden=!['limited','idle'].includes(v);$('pNew').hidden=!!v&&v!=='none'};
   $('pStatus').onchange=sync;sync();
   bind('saveP',()=>{
@@ -2381,7 +2400,7 @@ const D=(()=>{
    (ask.length?'<ol class="pkey">'+checks.map((c,i)=>'<li><span class="pdot">'+(i+1)+'</span>'+c[1]+'</li>').join('')+'</ol>'+ask.map(product).join(''):'');
   return '<div id="planView">'+
    step('plan','chat','Open','Let them set the agenda',say('What has worked well so far, and what would be most useful to cover today?')+(reports.length?'<div class="plines">'+reports.map(x=>'<span>'+icon('people',18)+esc(x.txt)+'</span>').join('')+'</div>':''))+
-   step('plan','trend','Explore one lead',known.length>1?'Start with the first. The rest are backups':'',leads)+
+   step('plan','trend','Explore one topic',known.length>1?'Start with the first. The rest are backups':'',leads)+
    step('plan','link','Connect the teams','Follow the work from Accounting to Finance','<div class="pchain">'+person('am','','Could you show me what your team had to correct last time?')+person('vp','','What changed for you while that was being worked out?')+'</div><p class="plink">'+icon('chat')+'<span>How often does that happen? What did it cost in time or missed opportunities?</span></p>')+
    (products?step('plan','card','Ramp products','Only after they describe the problem',products):'')+
    step('plan','check','Close','Agree on one next step','<div class="pclose">'+[['trend','What feels worth fixing?'],['people','Who should review one example with us?'],['order','When can we meet?'],['match','How will we know it helped?']].map(([i,q])=>'<div>'+emblem('plan',i)+q+'</div>').join('')+'</div>')+'</div>'
@@ -2408,7 +2427,7 @@ const D=(()=>{
    if(inUse.length)plan.push('Already in their account. '+inUse.map(named).join(', '));
    for(const x of talk){
     const ask=fitQuestion(x);plan.push('',verdicts[x.verdict]+'. '+named(x),x.why);
-    if(x.lead)plan.push('Related lead. '+x.lead.name+' · '+labels[x.lead.state]);
+    if(x.lead)plan.push('Related topic. '+x.lead.name+' · '+labels[x.lead.state]);
     if(x.verdict==='fix')plan.push('Check the setup. '+x.p.checks.join(' '));
     if(x.missing.length)plan.push('Still to learn. '+x.missing.map(m=>m[1]).join(' '));
     if(ask&&x.verdict!=='ask')plan.push(get(ask.who).title+'  '+ask.q)
@@ -2417,7 +2436,8 @@ const D=(()=>{
   }
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const txt=plan.join('\n');
-  modal('Call plan · '+a.name,'<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details>');
+  modal('Call plan · '+a.name,'<p class="small">Start with one topic. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall','Practice this call','primary')+'</div>');
+  bind('practiceCall',()=>startPractice());
   bind('printPlan',()=>window.print());
   bind('copyPlan',async()=>{try{await navigator.clipboard.writeText(txt);$('copyPlan').textContent='Copied'}catch{$('planText').open=true;let r=document.createRange();r.selectNodeContents($('dPlan'));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);$('copyPlan').textContent='Text selected'}});
   bind('savePlan',()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));link.download='Call_plan.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)})
@@ -2427,7 +2447,7 @@ const D=(()=>{
  addEventListener('beforeprint',()=>{shut=[...dialog.querySelectorAll('#planView .plead:not([open])')];shut.forEach(d=>d.open=true)});
  addEventListener('afterprint',()=>{shut.forEach(d=>d.open=false);shut=[]});
  $('discover').onclick=showCompany;
- return {showCompany,drawLines,pick,layoutKey,createGraph,render,prev:()=>isOrg()?nextRoute(-1):brief(),next:()=>isProd()||isOrg()||routes.length>1?nextRoute(1):editFacts(false,true)}
+ return {showCompany,drawLines,pick,layoutKey,createGraph,render,prev:()=>nextRoute(-1),next:()=>lastTopic()?brief():nextRoute(1)}
 })();
 D.showCompany();
 
