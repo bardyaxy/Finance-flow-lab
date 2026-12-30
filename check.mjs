@@ -11,7 +11,7 @@ const model=take('const profiles =','const replies =')+
  take('function stripHtml(html)','async function pdfPages')+
  take('const conditional=','function editFacts(');
 const context={};
-runInNewContext(model+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples',context);
+runInNewContext(model+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -76,5 +76,87 @@ assert.equal(context.fits({body:'We plan to Ramp up travel.'}).travel.st,'');ass
 // Accounts saved before this feature have no product record.
 assert.equal(context.fits({body:late,products:undefined}).billpay.verdict,'ask');
 assert.equal(Object.keys(context.sample('Harbor Goods','').products).length,0);
-console.log('Passed account, workflow, role, disqualification, source and product tests.');
+// Reading customer answers. Each reported misread uses the app's own fictional lines.
+const seen=(body,extra={})=>Object.fromEntries(context.simulate({body,...extra}).routes.map(r=>[r.key.startsWith('note:')?'unplaced':r.key,r.state]));
+const reads=(text,want)=>assert.deepEqual(seen(text),want,text);
+let read=seen('I was waiting for the purpose of one event charge. The receipt was there, but I couldn’t tell which department to assign.');
+assert.equal(read.coding,'ask');assert.equal(read.receipts,'ok');
+read=seen('We had to hold a decision about booking the next event. I could see the budget, but I couldn’t tell whether the agency fee was in it yet.');
+assert.equal(read.budget,'ask');assert.equal(read.travel,undefined);
+read=seen('So far I’m keeping the hire in the plan. Fewer manual hours alone don’t mean payroll will go down.');
+assert.deepEqual(read,{staffing:'clue'});
+// The same words in their plain sense keep their workflow.
+reads('We chase missing receipts.',{receipts:'ask'});
+reads('Hotel bookings are made outside the policy.',{travel:'clue'});
+reads('Payroll changes arrive late.',{payroll:'ask'});
+reads('We are hiring in May.',{growth:'clue'});
+
+// Waving a topic away is not a problem, and wanting something is not having it.
+for(const t of ['Reconciliation is fine.','Reconciliation isn’t our problem.','We’re good on reconciliation.','Reconciliation is not really an issue.','No complaints about reconciliation.','Reconciliation doesn’t keep me up at night.'])reads(t,{recon:'ok'});
+for(const t of ['We can’t get invoices approved on time.','Invoices are rarely on time.','We are not happy with the invoices.','Invoices are fine until month end.','We were fined for a late invoice.'])assert.equal(seen(t).bills,'ask',t);
+assert.equal(seen('We hold $2 million in cash.').cash,'clue');
+
+// One sentence can clear one topic and raise another.
+reads('Coding is a mess, but reconciliation is fine.',{coding:'ask',recon:'ok'});
+reads('Receipts are late, travel is fine, coding is a mess.',{receipts:'ask',coding:'ask',travel:'ok'});
+reads('Receipts aren’t the issue, coding is.',{coding:'ask',receipts:'ok'});
+reads('The issue isn’t receipts. It’s approvals.',{requests:'ask',receipts:'ok'});
+reads('Travel works well except for reimbursements.',{repay:'ask',travel:'ok'});
+reads('Receipts, travel and cards all work fine.',{cards:'ok',receipts:'ok',travel:'ok'});
+reads('Receipts were a mess but they’re fine now.',{receipts:'ok'});
+assert.equal(context.split('When the invoice arrives, we check it, and it works fine.').length,1);
+
+// A recorded answer is evidence too. Ruling out one concern must not hide a new one.
+const hand='Accounting matches card statements by hand.',reply=(note,state='ruled',key='recon',body=hand,answers={})=>{
+ return {...answers,[key]:context.decide(context.simulate({body,answers}).routes.find(r=>r.key===key),state,note)};
+};
+const after=(...a)=>seen(a[3]||hand,{answers:reply(...a)});
+assert.deepEqual(after('The matching is fine. What hurts is that Marketing overspends before we see it.'),{budget:'ask',recon:'ruled'});
+assert.deepEqual(after('The matching is fine. What hurts is that Marketing overspends before we see it.',''),{budget:'ask',recon:'ok'});
+assert.deepEqual(after('It’s not the matching, it’s the coding.'),{coding:'ask',recon:'ruled'});
+assert.deepEqual(after('No, the bank feed handles it.'),{recon:'ruled'});
+assert.deepEqual(after('It takes two days because receipts are missing.','yes'),{recon:'yes',receipts:'ask'});
+// "It" in an answer points back to what the customer named last, not to the lead being answered.
+assert.deepEqual(after('Matching is fine. The budget is the real issue. It’s always wrong by the time I see it.',''),{budget:'ask',recon:'ok'});
+assert.deepEqual(after('Matching is fine. What worries me is the budget. Marketing spends it before I see the report.'),{budget:'ask',recon:'ruled'});
+// A new problem the rules cannot place is still shown.
+assert.deepEqual(after('That part works. Department heads keep blowing past their numbers.'),{unplaced:'unknown',recon:'ruled'});
+assert.deepEqual(after('It takes two days a week. The team is tired of it.','yes'),{recon:'yes'});
+const source=context.simulate({body:hand,answers:reply('Fine. The budget is always late.')}).routes.find(r=>r.key==='budget').facts[0].source;
+assert.equal(source,'Customer answer · Reconciliation');
+// A later answer reopens a decision only when it disagrees.
+const two=hand+'\nMarketing budgets move often.',budgetOut=reply('Budgets are fine.','ruled','budget',two);
+assert.equal(seen(two,{answers:reply('Matching is fine. The budget is always wrong.','ruled','recon',two,budgetOut)}).budget,'ask');
+assert.equal(seen(two,{answers:reply('Matching and budgets are fine.','ruled','recon',two,budgetOut)}).budget,'ruled');
+// A problem that was confirmed stays when the answer that first raised it is reworded.
+let chain=reply('Matching is fine. The budget is always late.');chain=reply('Finance waits a week for it.','yes','budget',hand,chain);
+assert.equal(seen(hand,{answers:{...chain,recon:{...chain.recon,note:'Matching is fine.'}}}).budget,'yes');
+// A new note on the topic still reopens a decision.
+assert.equal(seen(hand+'\nWe use a bank feed.',{answers:reply('Fine.')}).recon,'ask');
+
+// Decisions saved before this version survive, even where these rules cut or file the same note differently.
+const saved=(body,key,v,state='ruled')=>seen(body,{answers:{[key]:{state,note:'They told us so.',signature:JSON.stringify([[body,'Account note',v]])}}});
+assert.deepEqual(saved(hand,'recon','clue'),{recon:'ruled'});
+assert.deepEqual(saved('Coding is a mess, but reconciliation is fine.','recon','ask','yes'),{recon:'yes',coding:'ask'});
+assert.deepEqual(saved('Marketing is waiting to book an event.','travel','ask'),{budget:'ask',travel:'ruled'});
+// A note mapped by hand stays in one piece.
+const mixed='Coding is a mess, but reconciliation is fine.';
+assert.deepEqual(seen(mixed,{assign:{[mixed]:{topic:'review'}}}),{review:'ask'});
+
+// Words that only look like a topic.
+for(const t of ['We make travel accessories for students.','We issued common stock.','We are a software company.','Net bookings were $12 million.','We pay a flat fee for card processing.','Dana Lee is Head of Supply Chain.','We ship to U.S. schools and to partners in two countries.','We sent it to Marketing.'])reads(t,{unplaced:'unknown'});
+reads('We plan to open new stores next spring.',{growth:'clue'});
+// Notes that could not be placed come after leads you can use, unless they describe a problem.
+assert.equal(cases('Revenue was $4 million.\nWe use Amex and Brex.').routes[0].key,'cards');
+// Reporting lines can name a role the example chart lacks.
+const org=cases('Dana Lee joined as President last spring and reports to CEO Sam Reed.\nThe Retail Director reports to the President.\nThe Vice President of Finance reports to the CEO.');
+assert.equal(org.parents['named:president'],'ceo');assert.equal(org.parents['named:retail director'],'named:president');assert.equal(org.parents.vp,'ceo');assert.equal(org.routes.length,0);
+// Several stores or countries do not mean several legal entities.
+assert.equal(context.fits({body:'We have stores in three countries.'}).entities.verdict,'quiet');
+assert.equal(context.fits({body:'We combine the books of four subsidiaries by hand.'}).entities.verdict,'ask');
+assert.equal(context.fits({body:hand,answers:reply('Fine. We already use Ramp Travel.')}).travel.verdict,'quiet');
+// Import offers warnings about cash.
+const filing=context.extract(['Harbor Goods had $4,000 of available credit in June.','There is doubt about whether Harbor Goods can continue as a going concern.']).picks;
+assert.equal(filing.length,2);
+console.log('Passed account, workflow, role, disqualification, source, product and customer answer tests.');
 

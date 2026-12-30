@@ -12,8 +12,8 @@ Prepare a customer call using company notes, selected filing excerpts and a map 
 2. Add one fact per line. Try “Accounting matches card statements by hand every Friday.” Add “Procurement reports to the CFO” to move that team in the org chart. Put assumptions in the separate box.
 3. Use **Import file** to review a text PDF, HTML filing, Markdown, CSV, SRT transcript or plain text file. Select the passages to keep, then tap **Build my map**. Search the document for a term if the suggested excerpts miss something.
 4. Tap a box and check the source. Red means a reason to ask. Amber means a clue. Green means the process appears to work or a customer ruled out the issue. Purple means the note needs an owner. Only your own explicit decision and supporting note can confirm a problem.
-5. Switch between **Handoffs** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles and lets you change reporting lines or add a role. Use the selector to see all roles, focus on one person or choose a different lead.
-6. Select **Record answer** after a conversation. A new source can reopen a prior decision. Select **Call plan** to copy or save evidence, questions and a possible next step.
+5. Switch between **Handoffs** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles and lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different lead.
+6. Select **Record answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own lead and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** to copy or save evidence, questions and a possible next step.
 
 ## Track Ramp products
 
@@ -25,7 +25,7 @@ The product details were read from Ramp's public pages in December 2026. Plans c
 
 ## How to interpret it
 
-Local rules match language against 23 workflows. The app suggests relationships for you to verify. A role assignment is an example until you verify it with the customer. **Edit mapping** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
+Local rules match language against 24 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself. A role assignment is an example until you verify it with the customer. **Edit mapping** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
 
 Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices. Use a trusted device and remove accounts under **Accounts** when finished.
 
@@ -45,6 +45,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching and product rules.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer and product rules.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.
