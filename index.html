@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15243c">
+<title>Finance Flow Lab | Follow the money</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#172840;--muted:#536780;--line:#d9e2ec;--primary:#205bdb;--good:#087366;--warn:#9b5105;--ink:#15243c;--free:#0a8d7f;--held:#eea430;--paid:#788ba7}
+body,h1,h2,h3,p{margin:0}
+body{background:#f6f9fc;font-size:1rem;line-height:1.45}
+button{font:inherit;font-size:.9rem;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:white;color:inherit;border:1px solid var(--line);border-radius:9px;padding:10px 15px;font-weight:600;-webkit-tap-highlight-color:transparent}
+button:hover{background:#f0f5fb}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #4797ff;outline-offset:3px}
+button svg{flex-shrink:0}
+[hidden]{display:none!important}
+svg{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;min-height:72px;padding:0 2.15vw;gap:16px}
+.brand{display:flex;gap:11px;align-items:center;white-space:nowrap;font-size:1.2rem;font-weight:720;letter-spacing:-.045em}
+.brand svg{color:#65e1cb}
+nav{display:flex;align-items:stretch;gap:4px;padding:6px 0}
+.top button{background:none;color:#c7d4e6;border:none;padding:12px clamp(10px,1.2vw,22px);white-space:nowrap;min-height:44px}
+.top button[aria-pressed=true]{background:#344967;color:#fff}
+.top button[aria-pressed=true] svg{color:#75ebd0}
+.top button:hover{color:#fff;background:#293d5a}
+.top .help{border:1px solid #566881;padding:8px 13px;min-height:38px;color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,29.5vw,455px);height:calc(100dvh - 72px);min-height:595px}
+#workspace{display:flex;flex-direction:column;min-width:0;min-height:0;background:#f7f9fc}
+.intro,.tools,.toolgroup,.headline,.line,.moneyrow,.tip,.meter,.option,.lead,.who,.prompt h3,.drawhead,.abovemap{display:flex;align-items:center}
+.intro{gap:16px;justify-content:space-between;padding:24px 3.6% 19px;background:#fff;border-bottom:1px solid var(--line)}
+.headline{gap:13px;min-width:0}
+#art{flex:none}
+h1,h2{letter-spacing:-.04em;font-weight:720;line-height:1.18}
+h1{font-size:clamp(1.3rem,1.85vw,1.8rem)}
+h2{font-size:clamp(1.5rem,1.95vw,1.85rem)}
+h3{font-size:.95rem;font-weight:650;line-height:1.3}
+#sub,.small{font-size:.9rem;color:var(--muted);margin-top:5px}
+.tools{gap:9px}
+.toolgroup,.option{border-radius:10px;border:1px solid var(--line);background:white;padding:2px}
+.toolgroup button,.option button,.square{padding:0;min-width:36px;height:36px;border:none;border-radius:7px}
+.square{min-width:40px;height:40px;border:1px solid var(--line)}
+#fit{padding:0 7px;min-width:52px;font-size:.875rem;font-variant-numeric:tabular-nums}
+.option button{font-size:.875rem;padding:0 12px;color:var(--muted)}
+.option [aria-pressed=true]{color:#fff;background:#2357bf}
+#lab{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#scene{position:relative;flex:1;overflow:hidden;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background-color:#f5f8fc;background-image:radial-gradient(circle,#d0dcea 1px,transparent 1.15px);background-size:19px 19px}
+#scene.holding,.holding .node{cursor:grabbing}
+#world{position:absolute;top:0;left:0;width:1px;height:1px;transform-origin:0 0}
+#lines{position:absolute;overflow:visible;top:0;left:0;pointer-events:none}
+.node{position:absolute;width:206px;height:112px;flex-direction:column;justify-content:center;align-items:flex-start;gap:0;border-radius:15px;cursor:grab;padding:11px 16px 12px;background:#fff;box-shadow:0 2px 4px #2542680b,0 5px 15px #25426808;border:1.5px solid #cad6e4;text-align:left;touch-action:none;white-space:nowrap}
+.node:hover{background:#fff;border-color:#8198b5}
+.node[aria-pressed=true]{outline:2px solid var(--primary);outline-offset:-1px;border-color:var(--primary);box-shadow:0 0 0 6px #235be512,0 6px 18px #2456bf15;background:#fff}
+.node.activeRoute{border-color:var(--tone);box-shadow:0 0 0 3px var(--tint)}
+.node.picked{z-index:5}
+.lead{width:100%;margin-bottom:8px;gap:9px}
+.emblem{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--tint);color:var(--tone);flex-shrink:0}
+.index{font-size:.8rem;color:#586d89;font-weight:650;letter-spacing:.04em}
+.grip{margin-left:auto;color:#8ca0bb}
+.node b{font-size:1.05rem;letter-spacing:-.025em;font-weight:670}
+.node small{font-size:.88rem;color:#51637a;font-weight:450;margin-top:4px}
+.node[aria-pressed=true] b{color:#184fbd}
+.abovemap{justify-content:space-between;gap:8px;padding:12px 3%;border-bottom:1px solid var(--line);background:#fff}
+.abovemap span{font-weight:600;font-size:.94rem}
+.tip{padding:8px 3%;gap:8px;justify-content:center;font-size:.875rem;color:#50647f}
+.foot{background:white;border-top:1px solid var(--line);padding:17px 4% 20px}
+.moneyrow{gap:16px;justify-content:space-between}
+.moneyrow strong{font-size:1.05rem;letter-spacing:-.02em}
+.trail{height:13px;display:flex;overflow:hidden;background:#edf2f7;border-radius:5px}
+.trail i{display:block;transition:width .25s}
+.meter{gap:18px;font-size:.9rem;flex-wrap:wrap;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:7px}
+.key:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--color)}
+.key b{color:var(--ink)}
+.foot .trail{margin:13px 0 11px}
+.link{background:none;border:none;color:#1e58ca;padding:3px 0;font-size:.9rem}
+.link:hover{text-decoration:underline;background:none}
+.textfoot{font-size:1rem;display:flex;align-items:center;gap:14px;line-height:1.5}
+.textfoot svg{flex-shrink:0}
+aside{display:flex;flex-direction:column;background:white;min-height:0;min-width:0;border-left:1px solid var(--line)}
+#notes{flex:1;overflow-y:auto;padding:28px clamp(21px,2.2vw,36px) 18px;scrollbar-width:thin}
+.line,.drawhead{justify-content:space-between;gap:8px}
+.caption,.phase{font-size:.8rem;font-weight:700;letter-spacing:.085em;color:var(--muted);text-transform:uppercase}
+.phase{font-size:.875rem;color:#2457c2;text-transform:none;letter-spacing:0}
+.progress{display:flex;gap:5px;margin:12px 0 26px}
+.progress i{height:5px;flex:1;background:#e4ebf4;border-radius:2px}
+.progress .done{background:#245edf}
+.who{font-size:.93rem;gap:10px;font-weight:600;margin:14px 0 17px;color:var(--tone)}
+#notes p{line-height:1.55;margin-bottom:15px}
+#notes .muted{color:var(--muted)}
+.prompt{padding:17px 18px 15px;background:#eff5ff;border-radius:13px;margin:21px 0 17px}
+.prompt h3{font-size:.9rem;color:#2053af;gap:8px;margin-bottom:10px}
+#notes .prompt p{font-size:1.05rem;line-height:1.48;font-weight:540;letter-spacing:-.012em;margin-bottom:11px}
+details{border-top:1px solid var(--line);padding:11px 0;color:#405774}
+summary{list-style:none;cursor:pointer;font-weight:650;color:#213752;display:flex;align-items:center;gap:9px;font-size:.95rem;min-height:29px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";margin-left:auto;color:var(--muted);font-size:1.18rem}
+details[open]>summary:after{content:"−"}
+#notes details p{margin:10px 0 4px;font-size:1rem}
+.prompt details{padding:6px 0 0;border-color:#cfdef8}
+.prompt summary{font-size:.9rem;color:#2053af}
+#notes .extra{margin:8px 0 15px;padding:8px 15px;min-height:40px}
+.pager{padding:17px clamp(21px,2.2vw,36px) max(19px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1.7fr;gap:12px;border-top:1px solid var(--line)}
+.pager button{height:46px;font-size:1rem}
+.primary{background:var(--primary);color:white;border-color:var(--primary)}
+.primary:hover{background:#194bb5}
+
+#cash{flex:1;overflow-y:auto;background:#f6f9fd;padding:clamp(15px,4.5%,62px);display:flex;flex-direction:column;justify-content:safe center}
+.chart{background:white;border:1px solid var(--line);border-radius:19px;padding:clamp(14px,3%,32px);box-shadow:0 4px 12px #15243c07}
+.chart h2{font-size:1.35rem;margin-bottom:12px}
+.chart .meter{font-size:.9rem;margin-bottom:16px}
+.stage{padding:14px 16px;display:block;text-align:left;width:100%;margin-top:7px;border:1.5px solid transparent;border-radius:12px}
+.stage[aria-pressed=true]{border-color:#3666d6;background:#f3f7ff;outline:1px solid #3666d6}
+.stage .line{font-size:1rem;line-height:1.4;font-weight:600}
+.stage .line span{font-size:.9rem;color:#52627a;font-weight:450}
+.stage .trail{margin:7px 0 0;border-radius:6px;height:31px}
+.stage .trail i{display:grid;place-items:center;font-size:.92rem;font-style:normal;color:white;background:#087b70;font-weight:600}
+.chart p{margin:18px 0 0;color:var(--muted)}
+dialog{width:min(92vw,570px);max-height:88dvh;border:1px solid var(--line);border-radius:20px;padding:26px;color:var(--ink);box-shadow:0 15px 60px #19283e30}
+dialog::backdrop{background:#0d1f3b73;backdrop-filter:blur(3px)}
+dialog h2{font-size:1.4rem}
+dialog h3{margin:19px 0 4px}
+dialog p{margin-top:9px}
+dialog a{color:#1c53b8;display:block;padding:5px 0}
+dialog .drawhead{margin-bottom:15px}
+.short,#mobileCount{display:none}
+@media(max-width:1120px){.top{gap:6px;padding:0 15px}.top button{padding:10px}.brand{font-size:1.06rem;gap:7px}.intro{padding:17px 16px;gap:10px}#art{display:none}.tools{gap:5px}.toolgroup button{min-width:32px}.meter{gap:10px}.top .help{border:none}.help span{display:none}.node.compact{width:180px;height:92px;padding:9px 12px}.compact .lead{margin-bottom:5px}.compact .emblem{width:26px;height:26px}.compact .emblem svg{width:18px}.compact b{font-size:.97rem}.compact small{font-size:.88rem;margin-top:3px}}
+@media(max-width:950px){.long{display:none}.short{display:inline}.top button{gap:7px}.top{min-height:60px}main{height:calc(100dvh - 60px);grid-template-columns:minmax(0,1fr) 325px}.intro{flex-wrap:wrap;padding:14px}.foot{padding:14px}.meter{font-size:.875rem;gap:10px}.tools{gap:3px}#fit{min-width:42px;padding:0 4px}.tip{font-size:.85rem}.textfoot{gap:8px}#notes{padding:18px}.progress{margin-bottom:17px}.prompt{padding:14px}.stage{padding:11px}.option button{padding:0 7px}.abovemap span{font-size:.87rem}}
+@media(max-width:800px){
+.top{display:grid;grid-template-columns:1fr auto;gap:0;padding:9px 13px 5px}.brand{font-size:1.1rem}.brand svg{width:28px;height:28px}
+.help span{display:inline}.top .help{font-size:.875rem;padding:6px 9px;min-height:34px;border:1px solid #506481}
+nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:2px;padding:6px 0 3px}
+nav button{flex:1}.top nav button{font-size:.875rem;min-height:39px;padding:7px 4px;gap:6px}
+main{display:flex;flex-direction:column;height:auto;min-height:0}
+.intro{padding:11px 15px;flex-wrap:nowrap;gap:4px}h1{font-size:1.17rem}
+#sub{font-size:.85rem;margin-top:3px}
+.toolgroup button{min-width:31px}.square{min-width:34px;height:42px}
+#scene{height:clamp(275px,39svh,465px);flex:none}
+.tip{padding:6px;font-size:.82rem}#scene.expanded{height:67svh}
+aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-reverse}
+#notes{padding:16px 20px 32px;overflow-y:visible}.meter{font-size:.875rem;justify-content:space-between;gap:6px}.key{gap:4px}.key:before{width:8px;height:8px}
+.moneyrow strong{font-size:.95rem}.foot{padding:11px 16px 13px}.foot .trail{margin:7px 0;height:9px}.pager{padding:11px 16px;grid-template-columns:1fr auto 1.4fr;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;background:#fff}.pager button{height:42px;font-size:.95rem}
+#notes h2{font-size:1.4rem}.who{margin:10px 0 12px}.progress{margin:9px 0 12px}
+#cash{padding:12px;overflow:visible}.chart{padding:14px 11px}.stage{margin-top:2px;padding:8px 10px}.stage .trail{height:26px}.stage .line{font-size:.94rem}.chart .meter{margin-bottom:6px}.chart h2{font-size:1.05rem;margin-bottom:8px}.chart p{margin-top:11px;font-size:.94rem}.abovemap{padding:8px 13px}
+#mobileCount{display:block!important;font-size:.9rem;color:#44617d}.textfoot{font-size:.95rem}
+}
+@media(max-width:490px){nav button svg{display:none}#reset{min-width:32px;height:38px}.headline{max-width:calc(100% - 145px)}.tabcash .headline{max-width:100%}#sub{max-width:215px}.meter{flex-wrap:wrap}.key{font-size:.84rem}.toolgroup button{height:34px}.stage .line span{font-size:.83rem}.option button{font-size:.85rem}.chart .meter{justify-content:start;gap:12px}.abovemap span{max-width:44%}}
+@media(max-width:359px){.intro{flex-wrap:wrap}.headline{max-width:100%}.key{font-size:.79rem}.brand{font-size:1rem}.top nav button{font-size:.8rem}.pager{gap:7px}.option button{padding:0 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#roles{width:min(94vw,610px)}
+#directory{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+#directory button{padding:13px 10px;justify-content:flex-start;text-align:left}
+#directory small{display:block;margin-top:4px;font-size:.82rem;font-weight:450;color:#586b85}
+#roles .bubble{margin:15px 0;padding:17px 18px;border-radius:13px;background:#edf4ff;color:#253f69}
+#roles .bubble h3{color:#1b559d;margin:0}
+#roles .bubble p{font-size:1.04rem}
+#roles .bubble .say{margin-top:8px}
+#roles details p{margin-bottom:12px}
+#roles .turn summary{font-weight:550;color:#104897;font-size:1rem}
+#quiz{display:flex;gap:7px;flex-wrap:wrap}
+#roles .turn{border-color:#d3e0f2}
+#roles>h3{font-size:.85rem;text-transform:uppercase;letter-spacing:.065em;color:#51647e;margin-bottom:11px}
+@media(max-width:600px){#directory{grid-template-columns:1fr}dialog{padding:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand">
+<svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M6 9H28V27H6Z" stroke="#80eed7" stroke-width="2.8" stroke-linejoin="round"/><rect x="1" y="3" width="12" height="12" rx="4" fill="#77e8d3"/><rect x="22" y="21" width="12" height="12" rx="4" fill="#77e8d3"/><path d="M6 26L28 9" stroke="#80eed7" stroke-width="2.8"/><circle cx="28" cy="9" r="5" fill="white"/><circle cx="6" cy="27" r="5" fill="white"/></svg>
+Finance Flow Lab</div>
+<nav aria-label="Explore a workflow" id="tabs"></nav>
+<button class="help" id="help" aria-label="Open guide" title="Guide and sources"><span>Guide</span></button>
+</header>
+<main>
+<section id="workspace" aria-label="Interactive examples">
+<div class="intro"><div class="headline"><div id="art"></div><div><h1 id="heading"></h1><p id="sub"></p></div></div>
+<div class="tools" id="tools">
+<div class="toolgroup"><button id="out" aria-label="Zoom out" title="Zoom out"></button><button id="fit" title="Fit the entire map" aria-label="Fit the entire map"></button><button id="in" title="Zoom in" aria-label="Zoom in"></button></div>
+<button id="reset" class="square" aria-label="Reset layout" title="Reset layout"></button></div></div>
+<div id="lab">
+<div id="choice" class="abovemap" hidden><span>How many bags arrived?</span><div class="option"><button id="two">Only 2</button><button id="three">All 3</button></div></div>
+<div id="scene" role="group" aria-label="Movable steps. Select a step for details. Use arrow keys to move a focused step."><div id="world"><svg width="1" height="1" id="lines" aria-hidden="true"></svg></div></div>
+<div class="tip" id="tip"></div>
+<div id="foot" class="foot"></div>
+</div>
+<div id="cash" hidden></div>
+</section>
+<aside aria-label="Step guide"><div id="notes" aria-live="polite"></div><div class="pager">
+<button id="prev">Back</button><span id="mobileCount"></span><button id="next" class="primary">Next step</button>
+</div></aside>
+</main>
+<dialog id="guide" aria-labelledby="guidetitle">
+<div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
+<p>Start with <b>Order</b>. Pick a box to see what happens, who handles it and one question you could ask. Use <b>Next step</b> to go slowly.</p>
+<p>Drag any box to move it. Drag the background to pan. Pinch to zoom or use the zoom buttons. Tap the percentage to fit the map. Reset restores the original layout.</p>
+<p>Keyboard users can press Tab to reach a box, Enter to select it and the arrow keys to move it. Layouts stay in this browser when storage is available.</p>
+<h3>What do the words mean?</h3>
+<p><b>Upstream</b> means earlier in the process. <b>Downstream</b> means later. For example, placing an order is upstream of paying the bill.</p>
+<p><b>Purchase order (PO)</b> means the buyer’s order. <b>Invoice</b> means the supplier’s bill. <b>Receiving record</b> means the warehouse’s count of what arrived.</p>
+<p><b>Committed</b> means money already spoken for. <b>Reconcile</b> means comparing two records and explaining any differences.</p>
+<h3>About this example</h3>
+<p>This fictional luggage company has $100 and orders three bags for $10 each. It pays after delivery. The roles, amounts, controls and timing are examples. Ask each company how its process works. The card example is separate.</p>
+<details style="margin-top:16px"><summary>References and further reading</summary>
+<a href="https://kenomont.com/resources/process-map-library/purchase-to-pay" target="_blank" rel="noopener noreferrer">Purchase to pay process diagram</a>
+<a href="https://support.ramp.com/ramp-procurement-quick-start-guide/" target="_blank" rel="noopener noreferrer">Ramp Procurement</a>
+<a href="https://support.ramp.com/purchases-orders-in-ramp/" target="_blank" rel="noopener noreferrer">Purchase orders in Ramp</a>
+<a href="https://support.ramp.com/3-way-match-with-ramp-procurement/" target="_blank" rel="noopener noreferrer">Matching three records in Ramp</a>
+<a href="https://ramp.com/budgets" target="_blank" rel="noopener noreferrer">Ramp Budgets</a>
+<a href="https://support.ramp.com/automate-receipts-and-expense-requirements/" target="_blank" rel="noopener noreferrer">Receipt collection in Ramp</a>
+<p>Product availability depends on plan, configuration and accounting integration.</p></details>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const vp = 'VP of Finance', acct = 'Senior Accounting Manager';
+const colors = {
+ plan:['#2459c7','#e7efff'], money:['#067568','#dbf6ed'], record:['#6746b6','#eee8ff'],
+ issue:['#9e5004','#ffefd4'], outside:['#9d4d24','#ffeadf']
+};
+const tone = k=>'--tone:'+colors[k][0]+';--tint:'+colors[k][1];
+
+const paths={
+ order:'M7 3h10v4H7z M7 5H4v16h16V5h-3M8 12h8M8 16h5',
+ box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5V13',
+ trend:'M3 3v18h18 M6 15l5-6 4 3 6-8 M16 4h5v5',
+ wallet:'M21 8H5a2 2 0 0 1 0-4h12v4 M3 6v12a2 2 0 0 0 2 2h16V8M21 12h-6v4h6',
+ bill:'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21z M9 7h6M9 11h6M9 15h3',
+ match:'M8 3v18M3 7l2 2 2-3M3 15l2 2 2-3M11 8h10M11 16h8',
+ cash:'M3 4v17h18M7 17v-5M12 17V5M17 17V9',
+ bank:'M2 8l10-6 10 6v1H2z M5 12v6M10 12v6M14 12v6M19 12v6M2 21h20',
+ book:'M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1z M12 6v14',
+ card:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20M6 15h4',
+ people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3a4 4 0 0 1 0 8M22 21v-2a5 5 0 0 0-4-5',
+ chat:'M21 5v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h4',
+ send:'M3 11L21 3l-8 18-2-8z M11 13l10-10',
+ check:'M20 12a9 9 0 1 1-4-7 M8 11l4 4L22 4',
+ pause:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 9v6M14 9v6',
+ plus:'M12 5v14M5 12h14',minus:'M5 12h14',close:'M5 5l14 14M5 19L19 5',
+ reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+ move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
+ audio:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',
+ link:'M9 15l6-6 M8 9l-4 4a5 5 0 0 0 7 7l4-4 M16 15l4-4a5 5 0 0 0-7-7l-4 4'
+};
+function icon(name,n=19){return '<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'}
+const caseArt='<svg viewBox="0 0 64 62" width="56" height="56" aria-hidden="true"><g stroke="#1c3859" stroke-width="2.4" stroke-linejoin="round"><path fill="none" d="M20 19V4h15v15M20 4h15" /><rect x="9" y="15" width="37" height="39" rx="8" fill="#679df8"/><rect x="15" y="15" width="31" height="39" rx="8" fill="#b1d1ff"/><path d="M24 23v23m12-23v23M16 55v3m21-3v3" stroke-linecap="round"/><path fill="none" d="M43 37v-5h9v5"/><rect x="34" y="37" width="26" height="19" fill="#70dbc3" rx="4"/><path d="M41 37v19m12-19v19"/></g></svg>';
+const grip='<svg aria-hidden="true" class="grip" width="14" height="20" viewBox="0 0 14 20" fill="currentColor">'+[4,10,16].map(y=>'<circle cx="4" cy="'+y+'" r="1.45"/><circle cx="10" cy="'+y+'" r="1.45"/>').join('')+'</svg>';
+const profiles = {
+ "am": {
+  "title": "Senior Accounting Manager",
+  "team": "Accounting",
+  "work": "Runs the day to day work of closing the books and fixing transactions.",
+  "job": "Starts close week by sorting failed entries, assigning corrections and checking that fixes reached the ledger.",
+  "owns": "A reviewed set of transactions and a list of unresolved items for the controller.",
+  "limit": "Needs Finance to explain whether an inaccurate department total actually changed a budget decision.",
+  "measure": "Correction rate is the share of reviewed transactions that needed a manual change.",
+  "friction": "I can fix the department on Friday. What bothers me is fixing the same charge again next month.",
+  "probe": "Where did the wrong department first show up?",
+  "partner": "vp",
+  "handoff": "Sends corrected department totals and flags which reports used the earlier numbers.",
+  "bridge": "Those charges just moved back to Marketing. What had you already decided?",
+  "test": "The books balance, but the same event charges need reassigning each month. Who can walk you through the correction queue and show you the repeated work?",
+  "distractors": [
+   "ctrl",
+   "vp"
+  ],
+  "why": "The accounting manager runs the corrections. The controller reviews the final allocation, and the VP uses it to make budget decisions."
+ },
+ "vp": {
+  "title": "VP of Finance",
+  "team": "Finance",
+  "work": "Turns spending data into forecasts and decisions about where money should go.",
+  "job": "Compares department spending with plan, updates the forecast and helps decide which campaigns can still go ahead.",
+  "owns": "A forecast and a recommendation on where to shift budget as conditions change.",
+  "limit": "Needs Accounting to verify which costs are missing before relying on a new forecast.",
+  "measure": "Forecast error is the gap between predicted spending and actual spending for the same period.",
+  "friction": "Marketing wants an answer today, but every time I ask for the numbers we have to rebuild the report.",
+  "probe": "What was the last decision you had to hold while someone pulled the numbers?",
+  "partner": "am",
+  "handoff": "Explains the decision deadline and asks for the spending view behind it.",
+  "bridge": "What do you have to fix before you send that report to Finance?",
+  "test": "Department spending is accurate. Who would combine those figures with the latest outlook and recommend moving funds between two teams?",
+  "distractors": [
+   "mkt",
+   "ctrl"
+  ],
+  "why": "The VP connects several budgets to the company forecast. Marketing manages one budget, and the controller verifies the underlying accounts."
+ },
+ "emp": {
+  "title": "Cardholder",
+  "team": "Field Sales",
+  "work": "Pays for business expenses and explains what each purchase was for.",
+  "job": "Buys event supplies with a company card, finds the receipt and records the business purpose.",
+  "owns": "The purchase details and evidence for a charge they made.",
+  "limit": "Needs Accounting to confirm whether the submitted evidence is sufficient for review.",
+  "measure": "Submission time is the interval between a purchase and the required documentation being submitted.",
+  "friction": "I have the receipt somewhere. I just didn’t realize anyone was waiting for it until the end of the month.",
+  "probe": "When you bought those supplies, where did the receipt go?",
+  "partner": "am",
+  "handoff": "Provides the receipt and purpose so Accounting can match them to the charge.",
+  "bridge": "What else did you need once the receipt came in?",
+  "test": "A company card shows a supply store charge, but nobody can explain what was bought. Where would you go for the original evidence?",
+  "distractors": [
+   "am",
+   "sales"
+  ],
+  "why": "The cardholder made the purchase. Accounting can identify the missing record, and a sales manager may know the budget, but the purchaser has the best firsthand context."
+ },
+ "ctrl": {
+  "title": "Controller",
+  "team": "Accounting",
+  "work": "Owns accurate books, a reliable close and the evidence behind each entry.",
+  "job": "Compares balances with supporting records and reviews adjustments before the month’s accounts are finalized.",
+  "owns": "The accounting review behind complete, accurate financial statements.",
+  "limit": "Needs the team that incurred a cost to confirm when the goods or services were received.",
+  "measure": "Close time counts business days from period end until the books are finalized.",
+  "friction": "If I record that launch cost now, I need to know it won’t hit us a second time when the charge syncs.",
+  "probe": "What happens to last month’s estimate when the real charge lands?",
+  "partner": "am",
+  "handoff": "Sets the review criteria and asks for the entries that still need matching or reversal.",
+  "bridge": "What happened to the last estimate once the real bill came?",
+  "test": "A late charge could put the same cost in two months. Who would review the accounting treatment and sign off on the integrity of the period totals?",
+  "distractors": [
+   "am",
+   "vp"
+  ],
+  "why": "The controller oversees the accounting treatment. The accounting manager prepares and checks entries, and the VP interprets their effect on performance."
+ },
+ "ap": {
+  "title": "AP Specialist",
+  "team": "Accounts Payable",
+  "work": "Checks incoming vendor bills, gets approvals and arranges payments.",
+  "job": "Opens supplier invoices, checks amounts against orders and follows up with the person who needs to approve payment.",
+  "owns": "An accurate supplier bill, its approval status and the proposed payment date.",
+  "limit": "Needs Receiving to verify what arrived when the supplier bills more than expected.",
+  "measure": "Invoice approval time runs from receipt of the bill to the final required approval.",
+  "friction": "The supplier keeps calling. I can see the full bill, but nobody has confirmed whether the second shipment arrived.",
+  "probe": "What do you have to ask somebody else before you can pay it?",
+  "partner": "wh",
+  "handoff": "Shares the order and disputed invoice lines and asks for the actual quantities received.",
+  "bridge": "Where did they write down what arrived?",
+  "test": "A supplier wants an update. Who can trace the invoice from the shared inbox to the approval queue and tell you which bill is still on hold?",
+  "distractors": [
+   "buyer",
+   "wh"
+  ],
+  "why": "AP follows the bill through payment. Procurement tracks the order, and Receiving verifies the delivery."
+ },
+ "ar": {
+  "title": "AR Specialist",
+  "team": "Accounts Receivable",
+  "work": "Bills customers, follows up and matches cash received to invoices.",
+  "job": "Checks incoming payments, matches deposits to open customer invoices and follows up on remaining balances.",
+  "owns": "A current list of what each customer still owes and which payments remain unmatched.",
+  "limit": "May need payment details from the customer or bank before assigning a combined deposit.",
+  "measure": "Unapplied cash is money received that has yet to be matched to the appropriate customer balances.",
+  "friction": "We reminded a customer to pay even though their deposit was already sitting in our account.",
+  "probe": "What made that payment hard to match?",
+  "partner": "treas",
+  "handoff": "Shares the unmatched deposit and asks for bank details that help identify the payment.",
+  "bridge": "What came through with that deposit?",
+  "test": "A wholesaler paid several invoices in one transfer and is still getting reminders. Who would apply the deposit to the individual balances?",
+  "distractors": [
+   "treas",
+   "ap"
+  ],
+  "why": "AR applies incoming cash to customer balances. Treasury sees the bank movement, and AP handles money owed to suppliers."
+ },
+ "mkt": {
+  "title": "Marketing Director",
+  "team": "Marketing",
+  "work": "Chooses campaigns and manages a department budget.",
+  "job": "Plans a launch, compares agency proposals and checks how much campaign budget is still available.",
+  "owns": "The business case, timing and tradeoffs for a campaign within the department budget.",
+  "limit": "Needs the appropriate reviewers to confirm contract terms and spending authority before committing.",
+  "measure": "Campaign budget remaining is the approved amount less costs already incurred and outstanding commitments, counted once.",
+  "friction": "If I wait another week for an answer, the agency may give our launch slot to someone else.",
+  "probe": "When did you need an answer to keep the launch on schedule?",
+  "partner": "buyer",
+  "handoff": "Sends the proposal, business need, budget and deadline for purchasing review.",
+  "bridge": "What was the last day you could’ve changed that agency deal?",
+  "test": "A campaign has to shrink to fit the remaining budget. Who can say which creative work to cut while protecting the launch objective?",
+  "distractors": [
+   "vp",
+   "buyer"
+  ],
+  "why": "Marketing owns the campaign outcome. The VP can explain wider budget constraints, while Procurement can negotiate revised terms."
+ },
+ "buyer": {
+  "title": "Procurement Manager",
+  "team": "Procurement",
+  "work": "Coordinates requests, purchase orders, vendor terms and renewals.",
+  "job": "Collects purchase requests, compares supplier terms and coordinates reviews before the company commits.",
+  "owns": "The purchasing process, negotiated terms and record of what the company agreed to buy.",
+  "limit": "Needs the business owner to justify the purchase and Legal to interpret unusual contract obligations.",
+  "measure": "Advance review coverage is the share of eligible purchases reviewed before commitment.",
+  "friction": "By the time I saw the agency’s price, the proposal was signed and the work had already started.",
+  "probe": "What was still open when the last proposal reached you?",
+  "partner": "legal",
+  "handoff": "Routes the proposal and proposed changes for contract review before signature.",
+  "bridge": "What would you have changed while it was still open?",
+  "test": "A team has chosen a supplier but has yet to sign. Who would coordinate the reviews, negotiate the price and arrange a purchase order?",
+  "distractors": [
+   "legal",
+   "ap"
+  ],
+  "why": "Procurement coordinates the purchase. Legal assesses obligations, and AP checks the bill when it arrives."
+ },
+ "it": {
+  "title": "IT Manager",
+  "team": "IT",
+  "work": "Looks after systems, software access and technology reviews.",
+  "job": "Reviews application access and checks which employees are actually using paid software before renewal.",
+  "owns": "An inventory of software access, assigned licenses and available usage evidence.",
+  "limit": "Usage data alone cannot establish whether a little used application is essential or whether the contract can be canceled.",
+  "measure": "License utilization is the share of paid seats used during an agreed time window.",
+  "friction": "The contract renewed before anyone asked me whether those seats were still active.",
+  "probe": "Who was still using it when it renewed?",
+  "partner": "buyer",
+  "handoff": "Sends seat counts and usage patterns so Procurement can challenge the renewal quantity.",
+  "bridge": "How early do you need those numbers to change it?",
+  "test": "A software vendor proposes renewing every paid seat. Who can check access records and recent sign ins to identify licenses worth reviewing?",
+  "distractors": [
+   "buyer",
+   "legal"
+  ],
+  "why": "IT can verify technical usage. Procurement negotiates quantity and price, while Legal checks the contractual right to change them."
+ },
+ "wh": {
+  "title": "Receiving Lead",
+  "team": "Operations",
+  "work": "Verifies what physically arrived and flags short shipments.",
+  "job": "Counts delivered cartons, checks for damage and records shortages against the expected shipment.",
+  "owns": "The record of what physically arrived, when it arrived and what was accepted.",
+  "limit": "Needs Procurement or AP to determine what the agreement allows the company to pay for a partial delivery.",
+  "measure": "Receiving lag is the time between physical delivery and recording the accepted quantity.",
+  "friction": "Two bags arrived on Friday. The paperwork still showed all three.",
+  "probe": "Who could see that you were short?",
+  "partner": "ap",
+  "handoff": "Provides the delivery record and any discrepancies for comparison with the supplier bill.",
+  "bridge": "What did you check that bill against?",
+  "test": "An order says a pallet was due and the invoice bills for it. Who could confirm whether the pallet actually reached the loading dock?",
+  "distractors": [
+   "buyer",
+   "ap"
+  ],
+  "why": "Receiving verifies the physical delivery. Procurement knows what was ordered, and AP knows what was billed."
+ },
+ "sales": {
+  "title": "Sales Manager",
+  "team": "Field Sales",
+  "work": "Approves travel and spending for a team visiting customers.",
+  "job": "Plans customer visits, reviews the team’s travel requests and checks exceptions against the team budget.",
+  "owns": "The business justification and manager review for a proposed trip or team expense.",
+  "limit": "May need Finance to authorize exceptions above the team’s delegated spending limit.",
+  "measure": "Late exception rate is the share of travel exceptions first reviewed after booking.",
+  "friction": "By the time I saw the hotel rate, my rep had already checked out.",
+  "probe": "What options did you still have when the hotel exception reached you?",
+  "partner": "rep",
+  "handoff": "Shares the travel guidelines and asks the traveler to explain when they first saw the limit.",
+  "bridge": "What did you know about the limit when you booked it?",
+  "test": "A field employee needs a hotel near a key customer. Who would weigh the customer visit against the team’s trip budget during the first management review?",
+  "distractors": [
+   "rep",
+   "am"
+  ],
+  "why": "The sales manager balances team priorities and trip cost. The rep explains the need, and Accounting checks how the expense was documented."
+ },
+ "treas": {
+  "title": "Treasury Manager",
+  "team": "Treasury",
+  "work": "Makes sure the right accounts have cash for upcoming payments.",
+  "job": "Checks available bank balances, looks ahead to scheduled payments and coordinates transfers to fund the right account.",
+  "owns": "A view of available cash by account and a funding plan for upcoming obligations.",
+  "limit": "Needs AP to confirm which bills are due and the appropriate authorization before moving funds.",
+  "measure": "Funding shortfall is the amount due by a deadline that available funds in the payment account cannot cover.",
+  "friction": "We have the cash. The risk is that it’s sitting in the wrong account when the payment run starts.",
+  "probe": "How do you work out how much needs to move?",
+  "partner": "ap",
+  "handoff": "Confirms available funding and checks the payment amount and deadline with AP.",
+  "bridge": "What happens to the payments if the money shows up late?",
+  "test": "The business has enough cash overall, but the paying account may come up short. Who would compare bank balances and plan funding before the payment cutoff?",
+  "distractors": [
+   "ap",
+   "ar"
+  ],
+  "why": "Treasury coordinates liquidity across accounts. AP knows outgoing obligations, and AR tracks customer balances and incoming payments."
+ },
+ "cfo": {
+  "title": "CFO",
+  "team": "Finance",
+  "work": "Oversees company finances and decides where to put capital and people.",
+  "job": "Reviews cash and growth plans, weighs requests for additional staff and explains investment priorities to leadership.",
+  "owns": "The financial recommendation on where to commit company resources and how to judge the return.",
+  "limit": "Needs operating evidence before treating time saved as a hiring change or a reduction in cash cost.",
+  "measure": "Incremental cost is the additional cash spending required under one staffing plan compared with another.",
+  "friction": "I keep hearing that automation saves hours. I need to know whether it changes the hiring plan.",
+  "probe": "What would you need to see before you moved that hire?",
+  "partner": "vp",
+  "handoff": "Asks Finance to compare the staffing forecast under current and improved invoice processing.",
+  "bridge": "What would you do first with those hours?",
+  "test": "The team has proved it can process bills faster. Who would weigh a hiring delay against other investments and defend the companywide tradeoff to the board?",
+  "distractors": [
+   "vp",
+   "ctrl"
+  ],
+  "why": "The CFO weighs the investment across the company. The VP builds the forecast, and the controller checks whether the team can maintain sound controls."
+ },
+ "rep": {
+  "title": "Sales Representative",
+  "team": "Field Sales",
+  "work": "Visits customers, books travel and submits business expenses.",
+  "job": "Visits customers, buys samples when needed and submits claims for approved expenses paid with personal funds.",
+  "owns": "The claim, its supporting evidence and the account of how delays affected field work.",
+  "limit": "Needs the manager and Accounting to confirm approval and expected repayment timing.",
+  "measure": "Days out of pocket counts the time from personal purchase until funds reach the employee.",
+  "friction": "I’m still waiting on the last sample run. I’d rather wait than put another one on my own card.",
+  "probe": "What happened to your next customer visit while you waited to be paid back?",
+  "partner": "sales",
+  "handoff": "Submits the claim and business purpose so the manager can review the purchase.",
+  "bridge": "How long had it been sitting when it got to you?",
+  "test": "A sample run was postponed because someone was still carrying the previous cost personally. Who can describe the effect on the customer visit firsthand?",
+  "distractors": [
+   "sales",
+   "am"
+  ],
+  "why": "The field rep made the purchase and changed the visit. The sales manager sees the claim, and Accounting can trace repayment status."
+ },
+ "legal": {
+  "title": "Legal Counsel",
+  "team": "Legal",
+  "work": "Reviews obligations, cancellation terms and contract changes.",
+  "job": "Reads vendor agreements, checks cancellation language and explains what the company must do to change a renewal.",
+  "owns": "An interpretation of contract obligations, including notice dates and required steps.",
+  "limit": "Needs the business owner to decide whether the service is worth keeping and Procurement to negotiate commercial changes.",
+  "measure": "Notice lead time is the time remaining before the last valid date for giving notice.",
+  "friction": "Everyone was watching the billing date. The contract required notice much earlier.",
+  "probe": "What did the company have to do by that date?",
+  "partner": "buyer",
+  "handoff": "Shares the verified notice terms so Procurement can assign an owner and plan the renewal review.",
+  "bridge": "Who has to decide before that date?",
+  "test": "The contract lists an end date and a separate notice period. Who should interpret the clause and verify how a cancellation must be delivered?",
+  "distractors": [
+   "it",
+   "buyer"
+  ],
+  "why": "Legal interprets the obligation. IT supplies usage evidence, and Procurement coordinates the vendor discussion and timing."
+ }
+};
+// Role profiles above are adapted from the public Customer Lab project.
+// Each role has one example, one consequence, and a response from the next person.
+const replies = {
+ am:["The event charge first showed up under Sales when we imported the card activity. I checked the receipt and moved the cost to Marketing.","I had to fix it again the following month. The books still balanced, but the wrong department looked like it had money left.","I had allowed for another event. I paused the approval until I saw how much of that budget was really left."],
+ vp:["We had to hold a decision about booking the next event. I could see the budget, but I couldn’t tell whether the agency fee was in it yet.","Marketing had to wait for an answer while I asked Accounting to verify the total. We still got the slot.","I look for late card charges and check which department each one belongs to. That’s what changed the last report."],
+ emp:["I left the paper receipt in my travel bag. I thought swiping the card was enough.","Accounting had to ask twice. By then I had forgotten which event the supplies were for.","I still needed the name of the event and the department. A receipt alone didn’t answer either question."],
+ ctrl:["When the actual charge appears we reverse the estimate. Then we check that the cost shows up just once.","If the estimate stays on the books, the report can show the cost twice even though we only paid once.","We found the original estimate, reversed it and checked that the final cost appeared only once."],
+ ap:["I need Receiving to confirm the count. The order says three bags and the bill says three. I can only verify two so far.","I held the $30 bill and checked with the warehouse. We still owe the supplier once the order is complete. We have not saved $10.","I entered two bags in our receiving record. I can show you the count and the time we unloaded them."],
+ ar:["The customer paid several invoices with one deposit. The bank description didn’t say which ones.","We sent a reminder for a bill the customer had already paid. I had to call them to clear it up.","I can see the amount and date at the bank. There are no invoice numbers in the deposit description."],
+ mkt:["I needed approval before the agency released its booking on Friday.","We had to hold off on announcing the launch. I can tell you when the decision came, but Procurement has the contract.","We could still change the dates until the agreement was signed on Thursday."],
+ buyer:["The agency agreement was already signed. I could check the invoice, but I could no longer negotiate the original rates.","We missed the opportunity to compare quotes. I can’t claim another agency would have been cheaper.","I would have checked the cancellation terms before anyone agreed to the renewal."],
+ it:["Some of the team was still using the software. The list also included people who had left.","We renewed before reviewing those accounts. I can show usage, but only the contract can tell us if we can reduce the seat count.","I need that list before the last day we can give notice. Legal can verify that date."],
+ wh:["The warehouse team saw my count right away. The buyer was looking at the original order and had to ask me about the missing bag.","I counted the shipment again for Accounting. I know what arrived. The buyer can confirm whether there’s another truck.","I checked the order, the warehouse count and the invoice. The invoice listed three and the receiving record showed two."],
+ sales:["The trip was over. I could review the exception and coach the rep, but I couldn’t change that hotel booking.","The room cost more than planned. Now I ask the rep to check with me before booking a higher rate.","I saw a suggested rate. I didn’t realize I needed approval before I booked."],
+ treas:["I compare the bills due today with what’s in the account that sends the payments.","We needed a transfer before the payment cutoff. That creates a timing risk even when the company has enough money overall.","If funds arrive after the cutoff I have to reschedule the payment and check the supplier’s due date."],
+ cfo:["Show me the workload by week and which work the new hire would cover. I want to know if the same team can handle peak weeks.","So far I’m keeping the hire in the plan. Fewer manual hours alone don’t mean payroll will go down.","I’d put the time into reviewing exceptions earlier. Then we could check whether the backlog actually shrinks."],
+ rep:["I delayed the next sample visit because I was still waiting to get my money back.","The visit happened later. I can’t say it cost us a sale.","I saw the claim after the trip. Accounting can tell you when the repayment went out."],
+ legal:["We needed to give written notice before the contract’s cutoff. The invoice arrived later.","By the time I saw the bill the notice window was closed. We had fewer options for the renewal.","The department owner needs to tell me whether to keep the service. I then take that decision to the supplier."]
+};
+// Each step pairs the operation with a discovery question and the reason to ask it.
+const step=(title,who,kind,ico,phase,story,ask,q,why,fit,role,short)=>({title,who,kind,ico,phase,story,ask,q,why,fit,role,short:short||who});
+const plan='Before the order',order='Placing the order',after='After the order',review='After payment';
+const orderSteps=[
+step('Estimate demand','Inventory Planner','plan','trend',plan,
+'The planner expects to sell three bags. The warehouse has none left, so the planner asks to buy three.',vp,
+'When the team asks for more inventory, what do you need to know before you say yes?',
+'Find out who decides how many to buy and who checks whether the business can afford it. Those can be different people.',
+'The planner estimates demand. If the request gets lost on its way to Finance, explore how Ramp Procurement could collect and route the request.','vp'),
+step('Check the budget',vp,'money','wallet',plan,
+'The supplier quotes $10 per bag. Finance checks whether spending $30 fits the plan and leaves enough for other bills. Approval gives the buyer permission to order.',vp,
+'How do you see what else you’ve already agreed to spend?',
+'The bank can show $100 even when some of it is already spoken for. Listen for how they check open orders.',
+'Ramp Budgets can show recorded spending and open purchase commitments against a budget. The bank still shows the cash on hand.','vp'),
+step('Place the order','Procurement Manager','plan','send',order,
+'The buyer sends a purchase order (PO) for three bags at $10 each. The supplier accepts it. The bank still shows $100. Finance now treats $30 as spoken for.',vp,
+'When this order goes out, how does it get into your cash plan?',
+'You want to know when Finance first sees the $30. If they only see it when the bill arrives, ask what decisions they make in between.',
+'Ramp Procurement can turn an approved request into a purchase order. Ask where their inventory orders live before proposing a change.','buyer','Procurement'),
+step('Receive the bags','Receiving Lead','outside','box',after,
+'The warehouse counts three bags and records what arrived. This receiving record is how Accounting can check what the supplier actually delivered.',acct,
+'How does your team find out what arrived?',
+'Learn whether Accounting can see the warehouse count directly or has to contact someone for it.',
+'Where supported, Ramp can use receiving records to help compare deliveries with bills. Check who enters the count.','wh'),
+step('Get the invoice','Accounts Payable Specialist','record','bill',after,
+'The supplier sends a $30 bill. Accounts payable is the team that handles bills owed to suppliers. The invoice is for the same $30 already ordered. It can arrive before or after the bags.',acct,
+'When a bill comes in, how do you find the order it belongs to?',
+'Look for an actual example. Searching email becomes a problem only if it takes time or causes mistakes.',
+'Ramp Bill Pay can collect bills for review. Ask how the team identifies the right purchase order.','ap','Accounts Payable'),
+step('Check the bill','Accounts Payable Specialist','record','match',after,
+'The team checks three records. The order says three bags, the warehouse counted three and the invoice bills for three at the agreed price. This is a three way match.',acct,
+'What happened the last time the bill and the delivery didn’t match?',
+'Learn who investigated, how long it took and whether anything was actually delayed.',
+'With the right setup, Ramp can compare a purchase order, a receiving record and an invoice. People still investigate discrepancies.','ap','Accounts Payable'),
+step('Pay the supplier','Treasury Manager','money','bank','Payment',
+'After approval, the payment clears. The bank balance drops from $100 to $70. The $30 that was spoken for is now paid. The company still has $70 for other things.',vp,
+'How do you decide when to pay an approved bill?',
+'Ask whether they are managing cash timing, payment deadlines or both. Waiting longer to pay does not make the purchase cheaper.',
+'Ramp Bill Pay can route bills for approval and schedule payments. Ask which person can release the payment.','treas'),
+step('Check the books',acct,'record','book',review,
+'Accounting compares the $30 bank withdrawal to the payment recorded in its books. This comparison is called reconciliation. The team investigates anything missing or counted twice.',acct,
+'The last time those records differed, how did you track it down?',
+'Identify what needed correcting, who fixed it and whether it delayed the monthly report.',
+'If the team enters the same payment twice, explore how approved bills and payment records sync with their accounting system.','am','Accounting Manager'),
+step('Update the plan',vp,'money','trend',review,
+'Finance updates its plan with the actual payment. The company has $70 in the bank and three bags to sell. The next decision is how much cash to keep for other needs.',vp,
+'What decision depended on getting the final number?',
+'Connect the work in Accounting to a decision in Finance. If the answer is none, explore another priority.',
+'If open orders are hard to see, compare Ramp Budgets with the way Finance plans spending today. Their demand forecast stays with the planning team.','vp')
+];
+let delivered=2;
+const matchSteps=()=>[
+ step('3 bags ordered','Procurement Manager','plan','order','Order',
+ 'The purchase order records what the buyer agreed to buy. Three bags at $10 each add up to $30.',acct,'Where can you see the price the buyer agreed to?','A bill tells you what the supplier wants to collect. You need the original terms to check it.','A purchase order in Ramp Procurement can carry the agreed quantities and prices.','buyer','Procurement'),
+ step(delivered+' bags received','Receiving Lead',delivered===2?'issue':'money','box','Delivery',
+ 'The warehouse recorded '+delivered+' bags. '+(delivered===2?'The missing bag could be on another truck, or someone might need to correct the count.':'The delivery count now agrees with the order.'),acct,'How do you verify whether a missing item is still on its way?','Separate a physical shortage from a missing entry. They have different fixes.','Receiving information can support matching when the accounting system and workflow are compatible.','wh'),
+ step('3 bags billed','Supplier','outside','bill','Invoice',
+ 'The supplier billed $30 for three bags. The invoice shows what they want to be paid. It cannot confirm how many bags the warehouse received.',acct,'How do you handle a bill that arrives before the shipment?','Find out whether a bill is waiting for evidence, approval or its payment date.','Bill Pay can put incoming bills in a review workflow. Confirm what must happen before payment.','ap'),
+ step('Do they match?','Accounts Payable Specialist','record','match','Decision',
+ delivered===2?'The order and invoice both say three. The warehouse counted two. That leaves one bag worth $10 to investigate. No cash has moved.':'The buyer ordered three bags, the warehouse counted three and the supplier billed three at $10 each. This bill can go to the approver.',acct,
+ 'Who checks the difference when those three records disagree?',
+ 'Learn who can verify the delivery, who can change the order and who can authorize payment.',
+ 'Ramp supports comparing the order, item receipt and bill in eligible setups. Confirm how exceptions are routed.','ap','Accounts Payable'),
+ step('Hold and check','Accounts Payable Specialist','issue','pause','If they differ',
+ 'In this example the team holds the full bill. Receiving checks the count. Procurement asks the supplier about a second truck. If the last bag arrives, update the count and check again.',acct,
+ 'The last time you put a bill on hold, what were you waiting for?',
+ 'Holding the bill can be the right control. Ask whether waiting caused any extra work or missed deadline.',
+ 'A flagged difference can tell the reviewer what needs checking. People decide how to resolve it under company policy.','ap','Accounts Payable'),
+ step('Send for approval','Authorized Approver','money','check','If they match',
+ 'With all three bags accounted for, the team sends the $30 bill for approval. The bank balance stays at $100 until the payment clears.',vp,'After approval, how do you decide which day to pay?','A clean match settles the amount. Payment timing is a separate decision.','Bill Pay can route eligible bills for approval before scheduling a payment.','treas','Approver')
+];
+const cashSteps=[
+ step('Before the order',vp,'money','wallet','Cash plan','There’s $100 in the bank. In this example nothing else is due, so all $100 is free to use.',vp,'When you check what you can spend, where do you look first?','Listen for the distinction between the bank balance and money already promised.','A budget view can help track spending commitments. A bank balance answers a different question.','vp'),
+ {...orderSteps[2],title:'Order accepted'},
+ {...orderSteps[4],title:'Invoice received'},
+ {...orderSteps[6],title:'Payment cleared'}
+];
+const cardSteps=[
+ step('Buy supplies','Cardholder','plan','card','Purchase','In a separate example, an employee uses a company credit card for event supplies. The card provider records the charge. The company settles with the provider later.',acct,'What goes on each company card today?','Find out why each card exists. Different cards may be useful to different teams.','If the team wants to control future purchases, ask how card limits and spending rules work today.','emp'),
+ step('Send the receipt','Cardholder','plan','bill','Evidence','The employee supplies a receipt and explains which event it was for. A card statement alone might only show the store name.',acct,'What do you still have to ask employees for?','A missing receipt and a missing business reason are different problems.','Ramp can collect receipts and remind people about missing information for eligible expenses.','emp'),
+ step('Review the cost','Marketing Director','outside','check','Review','The manager checks whether the event supplies were an approved business purchase. A missing explanation can send this back to the employee.',acct,'What happened the last time a purchase came back for review?','Look for who needed more information and whether the wait mattered.','Ramp expense policies and review rules can route transactions for attention.','mkt'),
+ step('Assign a category',acct,'record','order','Coding','Accounting marks the charge as event supplies for Marketing. Choosing the kind of cost and team is called coding. A receipt can be attached and the department can still be wrong.',acct,'Which charges do you find yourself correcting more than once?','Find the source of repeat work before suggesting an automatic rule.','Ramp accounting rules may help with repeated coding decisions. Check what the accounting software requires.','am','Accounting Manager'),
+ step('Record the charge',acct,'record','book','Accounting','Accounting sends the reviewed charge to the books, the company’s record of transactions. The team checks that it showed up once.',acct,'How do you catch a charge that never made it into the books?','Approval and recording are separate events. Learn where missing entries get noticed.','Explore the supported connection to their accounting software and how they review sync errors.','am','Accounting Manager'),
+ step('Compare records','Controller','record','match','Reconciliation','The team compares each provider’s statement with what it recorded. It explains any differences and confirms the amount due.',acct,'How does checking the second card provider compare with checking the first?','More than one card provider can work well. Ask what, if anything, needs extra attention.','If combining card spending would reduce work, first identify the terms or benefits they would need to keep.','ctrl'),
+ step('Pay the card bill','Treasury Manager','money','bank','Payment','The company pays the card provider. Cash leaves the bank. This settles what it owes for the purchases already recorded. It does not create another supplies expense.',vp,'How do card payment dates affect your other cash needs?','Ask whether payment timing creates a real tradeoff.','Review statement timing and existing payment arrangements before proposing any change.','treas'),
+ step('Close the month',acct,'record','book','Monthly review','Accounting checks the records for the month and resolves missing items. A card bill can be settled before or after this review.',acct,'What was the last item your team had to chase before finishing the month?','Find the last unresolved issue. Saving time earlier might have no effect on when reports are ready.','Check whether receipt collection or accounting automation would address that specific delay.','am','Accounting Manager'),
+ step('Review the budget',vp,'money','trend','Decision','Finance checks how much Marketing spent. If a charge landed under the wrong team, the campaign could appear to have more money left than it does.',vp,'Did the corrected number change what you approved next?','A correction can be annoying without changing a business decision. Check the impact directly.','If managers need earlier visibility, explore how their budgets are set up and which costs are included.','vp')
+];
+const sections=[
+ ['order','Purchase order','Order','One luggage order','3 bags at $10 each · $100 in the bank'],
+ ['match','Bill check','Bill check','Does the bill match?','3 ordered · 3 billed · $10 per bag'],
+ ['cash','Cash flow','Cash','Where did the $100 go?','Follow the same $30 from order to payment.'],
+ ['card','Company cards','Cards','A company card purchase','A separate example with event supplies.']
+];
+const scene=$('scene'),world=$('world');
+let tab=0,selected=0,steps=[],positions=[],nodes=[],zoom=1,origin={x:0,y:0},W=206,H=112,small=false;
+const pressed=(el,b)=>el.setAttribute('aria-pressed',String(b));
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const emblem=(key,ico)=>'<span class="emblem" style="'+tone(key)+'">'+icon(ico,19)+'</span>';
+const snapshots=[[100,0,0],[70,30,0],[70,30,0],[70,0,30]];
+const paint=['#087e71','#ffc45c','#5f7494'], meanings=['Free to use','Spoken for','Paid'];
+const cashIndex=[0,0,1,1,2,2,3,3,3];
+function bars(row,label=false){
+ let desc=row.map((n,i)=>meanings[i]+' $'+n).join(', ');
+ return '<div class="trail" role="img" aria-label="'+desc+'">'+row.map((n,i)=>'<i style="width:'+n+'%;background:'+paint[i]+';color:'+(i===1?'#553000':'white')+'">'+(n&&label?'$'+n:'')+'</i>').join('')+'</div>'
+}
+const keys=row=>'<div class="meter">'+meanings.map((title,i)=>'<span class="key" style="--color:'+paint[i]+'">'+title+(row?' <b>$'+row[i]+'</b>':'')+'</span>').join('')+'</div>';
+function cashChart(){
+ $('cash').innerHTML='<div class="chart"><h2>How the original $100 is split</h2>'+keys()+cashSteps.map((s,i)=>'<button class="stage" aria-pressed="'+(selected===i)+'" data-stage="'+i+'"><span class="line">'+s.title+'<span>Bank $'+(100-snapshots[i][2])+'</span></span>'+bars(snapshots[i],true)+'</button>').join('')+'<p>Select a row to see what changed. Only the last row shows cash leaving the bank.</p></div>';
+ document.querySelectorAll('.stage').forEach(b=>b.onclick=()=>selectStep(+b.dataset.stage))
+}
+// The map stores node coordinates separately for small and large screens.
+function screenKey(){return 'flowLab.v2.'+tab+'.'+(small?'phone':'wide')+'.'+W}
+function saveLayout(){try{localStorage.setItem(screenKey(),JSON.stringify(positions))}catch{}}
+function initialLayout(){
+ const w=scene.clientWidth,h=scene.clientHeight;
+ small=w<508;
+ W=innerWidth<=1120?180:206;H=W===180?92:112;
+ if(tab===1){
+  const dx=W+clamp((w-3*W-62)/2,36,129),dy=H+clamp((h-3*H-60)/2,54,122);
+  return [[0,0],[dx,0],[dx*2,0],[dx,dy],[dx*.36,dy*2],[dx*1.64,dy*2]].map(([x,y])=>({x,y}))
+ }
+ const cols=small?2:3,dx=W+clamp((w-W*cols-66)/(cols-1),small?33:46,130),
+ dy=H+clamp((h-3*H-56)/2,small?34:46,120);
+ return steps.map((s,i)=>{const row=Math.floor(i/cols);return {x:dx*(row%2?cols-1-i%cols:i%cols),y:dy*row}})
+}
+function view(){
+ world.style.transform='translate('+origin.x+'px,'+origin.y+'px) scale('+zoom+')';
+ scene.style.backgroundPosition=origin.x+'px '+origin.y+'px';
+ $('fit').textContent=Math.round(100*zoom)+'%';
+ $('out').disabled=zoom<=.16;$('in').disabled=zoom>=2.4;
+}
+function fit(readable=false){
+ const xs=positions.map(p=>p.x),ys=positions.map(p=>p.y),l=Math.min(...xs),t=Math.min(...ys),w=Math.max(...xs)+W-l,h=Math.max(...ys)+H-t;
+ const cw=scene.clientWidth,ch=scene.clientHeight;
+ zoom=clamp(Math.min((cw-34)/w,(ch-30)/h),.16,1.2);
+ if(readable&&small)zoom=Math.max(zoom,Math.min(.96,(cw-22)/(2*W+33)));
+ origin={x:(cw-w*zoom)/2-l*zoom,y:(ch-h*zoom)/2-t*zoom};
+ if(readable&&small&&tab!==1)origin.y=15;
+ if(readable)reveal(selected);else view()
+}
+function reveal(i){
+ if(!positions[i])return;
+ const p=positions[i],l=p.x*zoom+origin.x,t=p.y*zoom+origin.y,r=l+W*zoom,b=t+H*zoom;
+ const x=scene.clientWidth,y=scene.clientHeight;
+ if(l<10||r>x-10)origin.x+=W*zoom>x-20?(x-W*zoom)/2-l:l<10?14-l:x-14-r;
+ if(t<10||b>y-10)origin.y+=H*zoom>y-20?(y-H*zoom)/2-t:t<10?14-t:y-14-b;
+ view()
+}
+function scale(z,x=scene.clientWidth/2,y=scene.clientHeight/2){
+ let q=clamp(z,.16,2.4);origin={x:x-(x-origin.x)*q/zoom,y:y-(y-origin.y)*q/zoom};zoom=q;view()
+}
+function edges(){
+ const defs=['#8396b1','#2561d5','#b16a16','#087e71'];
+ let svg='<defs>'+defs.map((c,i)=>'<marker id="arr'+i+'" orient="auto" markerWidth="9" markerHeight="10" refX="8" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0L9 5 0 10Z" fill="'+c+'"/></marker>').join('')+'</defs>';
+ const links=tab===1?[[0,3],[1,3],[2,3],[3,4],[3,5]]:steps.slice(1).map((_,i)=>[i,i+1]);
+ links.forEach(([i,j])=>{
+  const p=positions[i],q=positions[j],dx=q.x-p.x,dy=q.y-p.y;
+  const side=(tab!==1||Math.abs(dy)<H*.9)&&Math.abs(dx)/W>Math.abs(dy)/H;
+  const u=side?Math.sign(dx):0,v=side?0:Math.sign(dy);
+  let x=p.x+W/2+u*(W/2+3),y=p.y+H/2+v*(H/2+3);
+  let a=q.x+W/2-u*(W/2+5),b=q.y+H/2-v*(H/2+5);
+  if(tab===1&&!side){if(j===3)a+=(i-1)*W*.31;if(i===3)x+=(j===4?-1:1)*W*.22}
+  const mid=side?(a+x)/2:(b+y)/2;
+  let c=tab===1?(j===4?(delivered===2?2:0):j===5?(delivered===3?3:0):1):(i===selected||j===selected?1:0);
+  const d='M'+x+' '+y+' C'+(side?[mid,y,mid,b]:[x,mid,a,mid]).join(' ')+' '+a+' '+b;
+  svg+='<path d="'+d+'" fill="none" stroke="'+defs[c]+'" stroke-width="'+(c?2.6:2)+'" '+(tab===1&&!c?'stroke-dasharray="6 5" opacity=".72"':'')+' marker-end="url(#arr'+c+')"/>';
+ });
+ $('lines').innerHTML=svg
+}
+function move(i){
+ const p=positions[i];nodes[i].style.transform='translate('+p.x+'px,'+p.y+'px)';
+}
+function graph(reset=false){
+ nodes.forEach(n=>n.remove());positions=initialLayout();
+ if(!reset)try{
+  const kept=JSON.parse(localStorage.getItem(screenKey()));
+  if(Array.isArray(kept)&&kept.length===positions.length&&kept.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)))positions=kept;
+ }catch{}
+ if(reset)try{localStorage.removeItem(screenKey())}catch{}
+ nodes=steps.map((s,i)=>{
+ const n=document.createElement('button');n.className='node'+(W===180?' compact':'');
+ const badge=tab===1?['ORDER','DELIVERY','BILL','CHECK','NO','YES'][i]:'STEP '+(i+1);
+ n.innerHTML='<span class="lead">'+emblem(s.kind,s.ico)+'<span class="index">'+badge+'</span>'+grip+'</span><b>'+s.title+'</b><small>'+s.short+'</small>';
+ n.dataset.step=i;n.style.cssText=tone(s.kind);
+ n.classList.toggle('activeRoute',tab===1&&i===(delivered===2?4:5));
+ n.setAttribute('aria-label',badge+', '+s.title+', '+s.who);world.append(n);
+ n.onclick=e=>{if(e.detail===0||!cancelClick)selectStep(i)};
+ n.onfocus=()=>{if(!pointers.size)reveal(i)};
+ n.onkeydown=e=>{
+ const offsets={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(!offsets)return;e.preventDefault();positions[i].x+=offsets[0]*12;positions[i].y+=offsets[1]*12;
+ move(i);edges();saveLayout();reveal(i)
+ };return n
+ });
+ nodes.forEach((n,i)=>move(i));edges();fit(true)
+}
+const pointers=new Map();
+let drag=null,pinch=null,cancelClick=false;
+function pair(){
+ let [a,b]=Array.from(pointers.values());
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+}
+function point(e){let r=scene.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+scene.onpointerdown=e=>{
+ if(e.button!==0)return;
+ const n=e.target.closest('.node'),p=point(e);pointers.set(e.pointerId,p);
+ (n||scene).setPointerCapture(e.pointerId);
+ if(pointers.size>1){
+  if(drag?.node){drag.node.classList.remove('picked');saveLayout()}
+  pinch=pair();drag=null;cancelClick=true;return
+ }
+ cancelClick=false;const idx=n?+n.dataset.step:-1;
+ drag={start:p,id:e.pointerId,node:n,i:idx,base:{...(n?positions[idx]:origin)}};
+ if(n)n.classList.add('picked')
+};
+scene.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;
+ const p=point(e);pointers.set(e.pointerId,p);
+ if(pinch&&pointers.size>=2){let now=pair();origin.x+=now.x-pinch.x;origin.y+=now.y-pinch.y;scale(zoom*now.d/pinch.d,now.x,now.y);pinch=now;return}
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=p.x-drag.start.x,dy=p.y-drag.start.y;
+ if(!cancelClick&&Math.hypot(dx,dy)<4)return;
+ cancelClick=true;scene.classList.add('holding');
+ if(drag.node){positions[drag.i]={x:drag.base.x+dx/zoom,y:drag.base.y+dy/zoom};move(drag.i);edges()}
+ else {origin={x:drag.base.x+dx,y:drag.base.y+dy};view()}
+};
+function up(e){
+ if(!pointers.has(e.pointerId))return;
+ pointers.delete(e.pointerId);
+ if(pointers.size<2)pinch=null;
+ if(drag?.node){drag.node.classList.remove('picked');if(cancelClick)saveLayout()}
+ drag=null;scene.classList.remove('holding')
+}
+scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=up;
+scene.addEventListener('wheel',e=>{
+ if(!e.ctrlKey&&!e.metaKey&&innerWidth<=800)return;
+ e.preventDefault();let p=point(e);scale(zoom*Math.exp(-clamp(e.deltaY,-140,140)*.002),p.x,p.y)
+},{passive:false});
+const orderAnswers=[
+ 'I ask the planner for a count and a quote. Then I check what other purchases we’ve promised to pay for.',
+ 'I check a list of approved orders with our buyer. I also look for bills we have already received so I don’t count the same order twice.',
+ 'The buyer sends me the accepted order. I set aside $30 in my plan even though I still see $100 at the bank.',
+ 'Receiving records a count when the truck unloads. We look for that count before clearing the bill.',
+ 'I use the order number on the bill. If the supplier leaves it off, I ask the buyer which order the bill belongs to.',
+ 'On another delivery, one bag came on a later truck. We held the bill, asked Receiving to verify the count and still paid on time.',
+ 'We check the agreed due date and what other payments are due that week. Treasury confirms which account to use.',
+ 'A payment had already cleared the bank. I checked the payment reference and found we had entered it twice in the books.',
+ 'I wanted to know if we had enough cash for another order. Once we confirmed the payment, I knew we still had $70 available.'
+];
+const cardAnswers=[
+ 'Our field team uses one provider for travel. Marketing uses another for supplies. The teams have different limits.',
+ 'The store name tells us very little. I still need to know which event the supplies were for.',
+ 'The manager wanted to confirm the event. We got the answer that afternoon, so the review didn’t hold up the monthly report.',
+ 'Event purchases keep showing up under Sales when they belong to Marketing. I have to move them each month.',
+ 'I compare the approved charges with the entries in the books. Last month a charge was missing because its department code had changed.',
+ 'The first statement matches automatically most days. We compare the other one line by line. It takes time, but we still close on schedule.',
+ 'We plan for each statement date. Keeping two providers has been useful and the timing works for us.',
+ 'I was waiting for the purpose of one event charge. The receipt was there, but I couldn’t tell which department to assign.',
+ 'It reduced the Marketing balance. I checked the next event proposal again and it still fit.'
+];
+function answer(){
+ if(tab===0)return orderAnswers[selected];
+ if(tab===3)return cardAnswers[selected];
+ if(tab===2)return ['I check the bank first. Then I take out what we’ve promised, including orders that haven’t turned into bills yet.',orderAnswers[2],orderAnswers[4],orderAnswers[6]][selected];
+ return ['I start with the agreed price on the buyer’s purchase order.',
+ delivered===2?'Receiving confirmed two. I asked the buyer whether the supplier split the shipment.':'Receiving now shows three. I can see the final bag has arrived.',
+ 'I record the invoice and wait for confirmation from the warehouse before sending it for approval.',
+ delivered===2?'I can see the bill for three and proof for two. Receiving has to verify the count. The buyer can call the supplier.':'I compared all three records. Everything agrees, so I sent the bill for approval.',
+ 'The last bag was on another truck. We held the full bill until the warehouse confirmed the delivery.',
+ 'We compare the due date with our other payments for the week before scheduling it.'][selected]
+}
+function foot(){
+ if(tab===0){
+ let row=snapshots[cashIndex[selected]];
+ $('foot').innerHTML='<div class="moneyrow"><strong>In the bank &nbsp; $'+(100-row[2])+'</strong><button class="link" id="seeCash">'+icon('cash',17)+' See cash flow</button></div>'+bars(row)+keys(row);
+ $('seeCash').onclick=()=>switchTab(2,cashIndex[selected])
+ }else if(tab===1){
+ $('foot').innerHTML='<div class="textfoot">'+emblem(delivered===2?'issue':'money',delivered===2?'pause':'check')+'<span>'+(delivered===2?'<b>Hold the bill.</b> One bag is unconfirmed. The $30 is still spoken for.':'<b>Ready for approval.</b> All three bags are confirmed. No cash has left yet.')+'</span></div>'
+ }else $('foot').innerHTML='<div class="textfoot">'+emblem('plan','card')+'<span><b>Card purchase</b> · The employee buys supplies first. The business pays the card provider later.</span></div>'
+}
+function stopVoice(){if(window.speechSynthesis)window.speechSynthesis.cancel()}
+function audioButton(){return window.speechSynthesis?'<button class="link say" aria-label="Read response aloud">'+icon('audio',18)+' Listen</button>':''}
+function wireAudio(root){
+ root.querySelectorAll('.say').forEach(b=>b.onclick=()=>{
+ const was=b.dataset.playing==='1';stopVoice();root.querySelectorAll('.say').forEach(t=>{t.dataset.playing='0';t.innerHTML=icon('audio',18)+' Listen'});
+ if(was)return;
+ const u=new SpeechSynthesisUtterance(b.parentElement.querySelector('p').textContent);
+ u.lang='en-US';u.rate=.83;const voices=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase()==='en-us'&&v.localService);
+ if(voices.length)u.voice=voices[b.parentElement.dataset.speaker==='vp'?1%voices.length:0];
+ u.onend=()=>{b.innerHTML=icon('audio',18)+' Listen';b.dataset.playing='0'};
+ u.onerror=()=>{b.innerHTML='Audio unavailable';b.dataset.playing='0'};
+ b.innerHTML=icon('pause',18)+' Stop';b.dataset.playing='1';speechSynthesis.speak(u)
+ })
+}
+function selectStep(i,keep=false){
+ stopVoice();selected=i;const s=steps[i],notes=$('notes');
+ if(tab!==2){nodes.forEach((n,j)=>pressed(n,i===j));edges();if(!keep)reveal(i);foot()}
+ else cashChart();
+ const intro=tab===1?'Record '+(i+1):'Step '+(i+1)+' of '+steps.length;
+ const last=i===steps.length-1;
+ const shortcut=tab===0&&i===5?'Try a short delivery':tab===1&&i===4?'Receive the third bag':tab===2?'Find this step on the map':'';
+ const who=s.ask===vp?'vp':'am';
+ notes.innerHTML='<div class="line"><span class="caption">'+(tab===1?['Record 1','Record 2','Record 3','Three records','If short','If complete'][i]:intro)+'</span><span class="phase">'+s.phase+'</span></div>'+
+ '<div class="progress">'+steps.map((_,j)=>'<i class="'+((tab===1?j===i:j<=i)?'done':'')+'"></i>').join('')+'</div>'+
+ '<h2>'+s.title+'</h2><div class="who" style="'+tone(s.kind)+'">'+emblem(s.kind,s.ico)+s.who+'</div><p>'+s.story+'</p>'+
+ (shortcut?'<button id="shortcut" class="extra">'+shortcut+'</button>':'')+
+ '<div class="prompt"><h3>'+icon('chat',18)+' Ask the '+s.ask+'</h3><p>“'+s.q+'”</p>'+
+ '<details><summary>Hear their answer</summary><div data-speaker="'+who+'"><p>“'+answer()+'”</p>'+audioButton()+'</div></details>'+
+ '<details><summary>Why ask this?</summary><p>'+s.why+'</p></details></div>'+
+ '<details><summary>'+icon('link',17)+' Where Ramp could help</summary><p>'+s.fit+'</p></details>'+
+ '<button id="talk" style="width:100%;margin:8px 0">'+icon('people',18)+' Practice with the '+profiles[s.role].title+'</button>';
+ notes.scrollTop=0;
+ wireAudio(notes);
+ $('talk').onclick=()=>openPeople(s.role);
+ if(shortcut)$('shortcut').onclick=()=>{if(tab===0){delivered=2;switchTab(1,3)}else if(tab===1)changeDelivery(3);else switchTab(0,[0,2,4,6][i])};
+ $('prev').disabled=i===0;$('mobileCount').textContent=(i+1)+' of '+steps.length;
+ $('next').textContent=tab===1&&i>=4?'Back to order':tab===1&&i===3?'Follow path':last?'Start again':'Next step'
+}
+function next(){if(tab===1&&selected>=4){switchTab(0,5);return}selectStep(tab===1&&selected===3?(delivered===2?4:5):(selected+1)%steps.length)}
+function changeDelivery(n){delivered=n;switchTab(1,3)}
+function switchTab(k,i=0){
+ tab=k;selected=i;steps=[orderSteps,matchSteps(),cashSteps,cardSteps][k];const menu=sections[k];
+ $('heading').textContent=menu[3];$('sub').textContent=menu[4];
+ $('art').innerHTML=tab===0?caseArt:icon(menu[0],34);
+ $('workspace').className=tab===2?'tabcash':'';$('tools').hidden=tab===2;$('lab').hidden=tab===2;$('cash').hidden=tab!==2;
+ $('choice').hidden=k!==1;pressed($('two'),delivered===2);pressed($('three'),delivered===3);
+ document.querySelectorAll('[data-tab]').forEach((b,j)=>pressed(b,j===k));
+ if(tab!==2){foot();graph()}selectStep(i,true);
+ if(innerWidth<=800&&window.scrollY>60)window.scrollTo(0,0)
+}
+$('tabs').innerHTML=sections.map((s,i)=>'<button data-tab="'+i+'">'+icon(s[0],18)+'<span class="long">'+s[1]+'</span><span class="short">'+s[2]+'</span></button>').join('')+'<button id="people">'+icon('people',18)+'People</button>';
+document.querySelectorAll('[data-tab]').forEach((b,j)=>b.onclick=()=>switchTab(j,j===1?3:0));
+$('prev').onclick=()=>selectStep(tab===1&&selected>=4?3:selected-1);$('next').onclick=next;
+$('in').innerHTML=icon('plus');$('out').innerHTML=icon('minus');$('reset').innerHTML=icon('reset');$('close').innerHTML=icon('close');
+$('help').insertAdjacentHTML('afterbegin',icon('book',18));$('help').onclick=()=>{stopVoice();$('guide').showModal()};
+$('tip').innerHTML=icon('move',16)+' Tap a step to explore. Drag to move.';
+$('in').onclick=()=>scale(zoom*1.22);$('out').onclick=()=>scale(zoom/1.22);$('fit').onclick=()=>fit();
+$('reset').onclick=()=>{graph(true);selectStep(selected,true)};
+$('two').onclick=()=>changeDelivery(2);$('three').onclick=()=>changeDelivery(3);
+let resizeTime;
+window.addEventListener('resize',()=>{clearTimeout(resizeTime);resizeTime=setTimeout(()=>{if(tab!==2){graph();selectStep(selected,true)}},180)});
+
+const people=document.createElement('dialog');
+people.id='roles';people.setAttribute('aria-labelledby','whoTitle');document.body.append(people);
+people.onclose=stopVoice;
+function openPeople(id){
+ stopVoice();
+ let html='<div class="drawhead"><h2 id="whoTitle">'+(id?profiles[id].title:'Meet the team')+'</h2><form method="dialog"><button class="square" aria-label="Close people">'+icon('close')+'</button></form></div>';
+ if(!id){
+ html+='<p>Pick a character. Hear a complaint, ask a question and follow the issue to the next person. Each character starts a separate fictional case.</p><div id="directory">';
+ for(const [k,p] of Object.entries(profiles))html+='<button data-person="'+k+'">'+emblem(['am','ap','ar','ctrl'].includes(k)?'record':['vp','treas','cfo'].includes(k)?'money':'plan','people')+'<span>'+p.title+'<small>'+p.team+'</small></span></button>';
+ html+='</div>'
+ }else{
+ const p=profiles[id],to=profiles[p.partner],r=replies[id];
+ const bubble=(key,reply)=>'<div class="bubble" data-speaker="'+key+'"><h3>'+profiles[key].title+'</h3><p>“'+reply+'”</p>'+audioButton()+'</div>';
+ const turn=(label,key,reply)=>'<details class="turn"><summary>'+label+'</summary>'+bubble(key,reply)+'</details>';
+ html+='<button class="link" id="allPeople">'+icon('people',18)+' All 15 roles</button><p class="small">Customer Lab · Separate practice case</p><p>'+p.work+'</p>'+
+ bubble(id,p.friction)+'<h3>Choose what to ask</h3>'+turn(p.probe,id,r[0])+turn('What changed because of that?',id,r[1])+
+ '<details class="turn"><summary>Who else can help me check this?</summary><p>'+p.limit+'</p><p><b>Next conversation</b></p><p>'+p.handoff+'</p><h3>Ask the '+to.title+'</h3>'+turn(p.bridge,p.partner,r[2])+'</details>'+
+ '<details><summary>What does this person own?</summary><p>'+p.job+'</p><p><b>Responsible for</b></p><p>'+p.owns+'</p><p><b>What they measure</b></p><p>'+p.measure+'</p></details>'+
+ '<details><summary>Try a role question</summary><p>'+p.test+'</p><div id="quiz">'+[id,...p.distractors].sort((a,b)=>profiles[a].title.localeCompare(profiles[b].title)).map(k=>'<button data-choose="'+k+'">'+profiles[k].title+'</button>').join('')+'</div><p id="feedback" role="status"></p></details>';
+ }
+ people.innerHTML=html;
+ people.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>openPeople(b.dataset.person));
+ if(id){
+ $('allPeople').onclick=()=>openPeople();
+ people.querySelectorAll('[data-choose]').forEach(b=>b.onclick=()=>{let guess=b.dataset.choose;$('feedback').textContent=guess===id?'Correct. '+profiles[id].why:profiles[guess].work+' Try again.'});
+ wireAudio(people)
+ }
+ if(!people.open)people.showModal();people.scrollTop=0
+}
+$('people').onclick=()=>openPeople();
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
+window.addEventListener('pagehide',stopVoice);
+switchTab(0)
+</script>
+</body>
+</html>
