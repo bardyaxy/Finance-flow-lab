@@ -13,7 +13,7 @@ const declared=Array.from(src.matchAll(/^ (?:async )?function (\w+)\(/gm),m=>m[1
 const take=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const model=take('const profiles =','const replies =')+
  take('const roles={};',' // Build a compact reporting tree')+
- take('function question(r,j)','function planFor(r)')+
+ take('function tornAsk(r)','function planFor(r)')+
  take('function stripHtml(html)','async function pdfPages')+
  take('const conditional=','function editFacts(')+
  take(' // Practice calls. Claude makes up',' // Practice screens.')+
@@ -23,7 +23,7 @@ const practice=';const icon=()=>"";globalThis.practiceCase=(props,ids,key)=>{sim
 runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,offMap,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.who=whoIsWho;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.pdfLines=pageLines;globalThis.examplesData=examples;'+
  // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
  'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
- 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()};globalThis.shorter=props=>{simulate(props);return shortPlan(routes.filter(r=>!["ok","ruled"].includes(r.state)))};globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars};globalThis.advise={starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}',context);
+ 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()};globalThis.shorter=props=>{simulate(props);return shortPlan(routes.filter(r=>!["ok","ruled"].includes(r.state)))};globalThis.next={nextAsk,trails,shared,isNew,factsIn,readAs,closest};globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars};globalThis.advise={starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -479,7 +479,7 @@ assert.equal(layerState(dug({impact:'It is annoying.'}),'impact'),'part');assert
 // Impact rises only with what the customer said, and "nothing" does not raise it.
 assert.equal(reachOf({}),0);assert.equal(reachOf({size:'Six hours.'}),0);assert.equal(reachOf({problem:'Charges go missing.'}),1);
 assert.equal(reachOf({problem:'Charges go missing.',consequence:'Nothing really waits.'}),1);
-assert.equal(reachOf({problem:'Charges go missing.',impact:'We delayed a hire.'}),3);assert.equal(reachOf({impact:'We delayed a hire.',urgency:'The board meets in May.'}),4);
+assert.equal(reachOf({problem:'Charges go missing.',impact:'We delayed a hire.'}),3);assert.equal(reachOf({impact:'We delayed a hire.',urgency:'The board meets in May.'}),3);assert.equal(reachOf({impact:'We delayed a hire.',urgency:'We need the plan before the board meets in May.'}),4);
 // Money needs every part. A number is a guess until the customer gave it.
 const sum=moneyOf({people:'2',hours:'3',times:'1',unit:'week',rate:'50',said:['people','hours']});
 assert.equal(sum.total,15600);assert.equal(sum.guesses.join(),'times,rate');assert.equal(dollars(sum.total),'$16,000');
@@ -519,8 +519,8 @@ assert.deepEqual(Array.from(context.simulate({body:hand,answers:{recon:{state:''
 assert.deepEqual(Array.from(context.seen('billpay',context.simulate({body:late,answers:{bills:{state:'',note:'Slow',signature:'',pain:{process:'We tried Ramp Bill Pay',size:'Two days a week'}}}})),x=>x.txt),['We tried Ramp Bill Pay']);
 // The short plan. Three things to ask, and it picks up where the funnel stopped.
 const lines=x=>x.text.split('\n'),many=notes(hand,'We chase missing receipts.','Supplier invoices arrive late.','Marketing is waiting to book an event.');
-let short=context.shorter({body:many});assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,3);assert.equal(lines(short).filter(x=>/^Then /.test(x)).length,2);assert.doesNotMatch(short.html,/layers answered/);
-short=context.shorter({body:hand,answers:deeper.answers});assert.ok(short.text.includes('Ask the Senior Accounting Manager  '+context.pain.funnels.recon[1]));assert.match(short.html,/2 of 7 layers answered/);
+let short=context.shorter({body:many});assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,3);assert.equal(lines(short).filter(x=>/^Then /.test(x)).length,1);assert.ok(lines(short).some(x=>/^If “Caught an error”/.test(x)));assert.doesNotMatch(short.html,/layers answered/);
+short=context.shorter({body:hand,answers:deeper.answers});assert.ok(/^Ask the Senior Accounting Manager  When you matched the last statement, what did you catch, if anything\?$/m.test(short.text));assert.match(short.html,/2 of 7 layers answered/);
 // Claude's idea leads and leaves room for two topics. One with a number that is not in the notes waits in the full plan.
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2])]);short=context.shorter({body:many,reading:got});
 assert.match(short.html,/Claude’s idea\./);assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,2);assert.match(short.text,/Claude’s idea, not confirmed\. Spending is seen too late\nAsk the Controller/);
@@ -533,9 +533,9 @@ got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2],{why:'They lost 
 const plan=(who,minutes,more={})=>context.shorter({body,meeting:{who,minutes},...more}).text,heads=t=>t.split('\n').filter(x=>/^\d\. /.test(x)),asked=t=>t.split('\n').filter(x=>/^(?:Ask|Then bring in) the /.test(x));
 const usual=context.shorter({body}).text;
 for(const odd of [undefined,null,{},{who:'am',minutes:'soon'},{who:['nobody',7],minutes:-5}])assert.equal(context.shorter({body,meeting:odd}).text,usual);
-let t=plan(['vp','am'],25);assert.equal(heads(t).length,2);assert.match(heads(t)[0],/Cost categories/);assert.match(t,/^25 minutes with the VP of Finance and the Senior Accounting Manager$/m);
+let t=plan(['vp','am'],25);assert.equal(heads(t).length,1);assert.match(t,/^Backup if that one is fine\. /m);assert.match(heads(t)[0],/Cost categories/);assert.match(t,/^25 minutes with the VP of Finance and the Senior Accounting Manager$/m);
 assert.match(t,/^Ask the Senior Accounting Manager/m);assert.match(t,/^Then bring in the VP of Finance/m);assert.ok(asked(t).every(x=>/VP of Finance|Senior Accounting Manager/.test(x)));
-for(const n of [10,15,25,30,45,60]){const x=plan(['vp','am'],n);assert.equal([...x.matchAll(/\((\d+) min\)/g)].reduce((a,m)=>a+ +m[1],0),n);assert.equal(heads(x).length,n>30?3:n>15?2:1)}
+for(const n of [10,15,25,30,45,60]){const x=plan(['vp','am'],n);assert.equal([...x.matchAll(/\((\d+) min\)/g)].reduce((a,m)=>a+ +m[1],0),n);assert.equal(heads(x).length,n>30?3:1)}
 // The one who does the work is missing. Someone else is asked, and the plan says so.
 assert.match(plan(['ap'],15),/Supplier invoices/);t=plan(['treas'],15);assert.match(t,/Ask the Treasury Manager/);assert.match(t,/Not in the meeting: the Accounts Payable Specialist/);
 assert.match(plan(['hr'],15),/priorities for the next six months/);
@@ -679,31 +679,93 @@ const key=props=>context.answer(props,()=>({notes:[{n:1,about:['recon'],tone:'pr
 assert.equal(key(named),key({...named,team:{names:{vp:' '}}}));
 // Import offers the lines that say who is who.
 assert.equal(context.extract(['We chase receipts every month. Our card is Amex.','Dana Lee is VP of Finance at Fernway Goods.']).picks[0].people,true);}
+// What to ask next. One place decides it, from what the customer said last. All examples are made up.
+{const {nextAsk,trails,shared,factsIn,readAs,isNew}=context.next,{funnels,layers,stages,reachOf,layerState}=context.pain;
+const at=(body,key,note='',pain={},x={})=>{const r=context.simulate({body,answers:note||Object.keys(pain).length?{[key]:{state:'',note,signature:'',pain}}:{},...x}).routes.find(r=>r.key===key);assert.ok(r,key+' in '+body);return {r,n:nextAsk(r)}};
+// Every answer leads somewhere, every step can be reached, and each topic can end with nothing to fix.
+for(const k of Object.keys(topics)){
+ const t=trails[k];assert.ok(t?.start,k);const seen=new Set(),go=id=>{if(seen.has(id))return;seen.add(id);const s=t[id]||shared[id];assert.ok(s,k+' '+id);assert.match(s.q,/\?$/);assert.ok(s.why&&s.to.length&&s.to.length<6,k+' '+id);for(const [label,,to] of s.to){assert.ok(label);if(to[0]==='>')assert.ok(topics[to.slice(1)]&&to.slice(1)!==k,k+to);else if(to!=='dig')go(to)}};
+ go('start');for(const id of Object.keys(t))assert.ok(seen.has(id),k+' '+id);assert.ok(['works','none','account'].some(x=>seen.has(x)),k);
+}
+// No question that opens a topic, or stands ready for any answer, assumes that something went wrong.
+const loaded=/\b(?:late|chas\w*|missed|wrong|slow|stuck|held up|overdue|too much|did not|would not|could not|didn’t)\b/i;
+for(const [k,t] of Object.entries(trails))assert.doesNotMatch(t.start.q,loaded,k);for(const [k,list] of Object.entries(funnels))for(const q of list)assert.doesNotMatch(q,loaded,k);for(const t of Object.values(topics))for(const q of t.questions)assert.doesNotMatch(q,loaded,t.id);
+// Praise never leads to a question about late bills. A question about waiting needs a note about waiting.
+for(const t of ['Our bill tool works well.','The bill process works well for us.','We use a bill tool.']){const {n}=at(t,'bills');assert.doesNotMatch(n.q,/late|chas|miss|wait/i,t)}
+assert.match(at('Supplier invoices arrive late.','bills').n.q,/waiting for/);assert.match(at('We use a bill tool.','bills','Approvals go smoothly.').n.q,/how did the team know/);
+// The same notes with opposite answers ask different things on every screen.
+{const body='Accounting runs a second check on some invoices.',see=note=>{const {r,n}=at(body,'bills',note),s=context.shorter({body,answers:{bills:{state:'',note,signature:''}}});return [n.q,context.question(r,r.main),s.text.match(/^Ask .*?  (.*)$/m)[1]]};
+const base=at(body,'bills').n;assert.equal(base.at,'check');const kept=see('That is a required approval.'),twice=see('The same data is entered twice.');
+for(const list of [kept,twice])assert.equal(new Set(list).size,1);assert.notEqual(kept[0],twice[0]);assert.match(kept[0],/has to stay/);assert.match(twice[0],/enter again/);
+assert.equal(at(body,'bills','That is a required approval.').n.relies.txt,'That is a required approval.')}
+// A tap in a live call moves the other screens too, until the call is deleted.
+{const body='Accounting runs a second check on some invoices.',live=[{id:'c',at:5,minutes:25,who:[],moves:[{do:'topic',key:'bills'},{t:1,do:'pick',key:'bills',step:'check',to:'control',layer:'cause'}]}];
+assert.equal(at(body,'bills','',{},{live}).n.at,'control');assert.equal(at(body,'bills','',{},{live:[]}).n.at,'check');
+// A step or an answer that no longer exists is skipped.
+for(const m of [{step:'gone',to:'dig'},{step:'check',to:'gone'},{step:'constructor',to:'constructor'}])assert.equal(at(body,'bills','',{},{live:[{...live[0],moves:[{do:'pick',key:'bills',...m}]}]}).n.at,'check')}
+// The last thing they said leads, one sentence answers one question, and older praise does not close what they raise now.
+for(const [note,q] of [['They want fewer tools.',/push for fewer tools/],['We need a plan to present.',/^What decision/],['We are happy with the tools. I want better control.',/purchase you’d want Finance to see earlier/]])assert.match(at('Our priority is a simpler operation.','strategy',note).n.q,q,note);
+for(const [note,q] of [['We worked late.',/^Which task/],['It was inventory that held it up.',/about inventory/],['The department report went out later.',/use that report for/]])assert.match(at('Our close takes six days.','close',note).n.q,q,note);
+assert.match(at('Some people still use personal cards.','repay','They prefer the rewards.').n.q,/^How does Accounting get those expenses/);
+// Counts, hours and dates mean only what they say.
+assert.equal(factsIn('We checked 47 invoices.').checked,'47 invoices');assert.equal(factsIn('We checked 47 invoices and 6 needed a fix.').checked,undefined);
+assert.equal(layerState(at('We use a bill tool.','bills','',{size:'We checked 47 invoices last month.'}).r,'size'),'part');assert.equal(layerState(at('We use a bill tool.','bills','',{size:'Nine invoices needed a fix last month.'}).r,'size'),'got');
+assert.match(readAs('size','We checked 47 invoices.'),/how many needed extra work, and over what period/);
+for(const t of ['We have three departments.','We have 3 departments.']){assert.equal(reachOf({problem:'Totals move around.',impact:t}),1);assert.equal(layerState(at('We use a bill tool.','bills','',{impact:t}).r,'impact'),'part')}
+assert.equal(layerState(at('We use a bill tool.','bills','',{outcome:'I am not sure.'}).r,'outcome'),'open');
+assert.deepEqual([factsIn('The lenders meet in nine weeks.')].map(f=>[!!f.event,f.deadline||''])[0].join(),'true,');assert.equal(factsIn('We need an approved plan before the lenders meet.').deadline,'the plan');
+assert.match(readAs('urgency','The lenders meet in nine weeks.'),/not a deadline/);assert.match(readAs('urgency','We need an approved plan before the lenders meet.'),/for the plan, not for a purchase/);
+const spent=factsIn('Ten hours of work over two days.');assert.equal(spent.effort+' / '+spent.elapsed,'10 hours / 2 days');assert.match(readAs('size','Ten hours of work over two days.'),/capacity, not cash/);
+// A late report that changed nothing can be closed. What waited has a value, and that value is not a loss.
+{const {n}=at('The monthly report went out late.','close','',{impact:'Nothing changed. The estimates held up.'});assert.equal(n.stage,'stop');assert.equal(n.at,'none');assert.doesNotMatch(n.q+n.why,/lost|revenue|\$/i)}
+assert.match(readAs('impact','A $40,000 purchase was held for a week.'),/only if they say so/);assert.equal(readAs('impact','We lost $4,000 in fees while it was held.'),'');
+// Somebody new is not asked about a time before they came.
+{const body='Dana Lee is VP of Finance.\nJoined three weeks ago.\nThe monthly report went out late.',who=['vp'];context.simulate({body});assert.ok(isNew('vp'));
+for(const k of Object.keys(topics)){const r=context.simulate({body,assign:{'The monthly report went out late.':{topic:k}}}).routes.find(r=>r.key===k);if(!r)continue;const n=nextAsk(r,{who});assert.doesNotMatch(n.q,/\blast (?!day)|did you/i,k)}
+context.simulate({body:'Dana Lee is VP of Finance.\nJoined four years ago.'});assert.ok(!isNew('vp'));context.simulate({body:'The VP of Finance wants new cards.'});assert.ok(!isNew('vp'))}
+// They rule out the first idea and raise another. The next question follows it, and the first stays closed until something new comes up.
+{const body='We chase missing receipts.',r=context.simulate({body}).routes[0],answers={receipts:{state:'ruled',note:'Receipts are fine now. Expenses keep landing in the wrong department.',signature:r.sig}},s=context.simulate({body,answers}).routes;
+assert.equal(s.find(x=>x.key==='receipts').state,'ruled');assert.equal(s[0].key,'coding');assert.match(context.shorter({body,answers}).text,/^1\. Cost categories/m);
+assert.equal(nextAsk(s.find(x=>x.key==='receipts')).stage,'stop');assert.notEqual(context.simulate({body:body+' Four receipts were late again.',answers}).routes.find(x=>x.key==='receipts').state,'ruled')}
+// Nobody who does the work is there. Someone else is asked only what they have seen.
+{const {r}=at('Supplier invoices arrive late.','bills');assert.match(nextAsk(r,{who:['hr']}).q,/what reaches you, if anything/);assert.equal(nextAsk(r,{who:['hr']}).to.length,0)}}
 // Live call. Taps choose the next question and never become the customer's words.
 {const body='Accounting matches card statements by hand every Friday. We chase missing receipts. Supplier invoices arrive late.',who=['vp','am'];
-runInNewContext(model+take('function saveAnswers(',' // One set of answers, seen three ways.')+';const icon=()=>"";globalThis.live=(props,moves,seconds=0,extra={})=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();const c={id:"c",at:1,minutes:25,who:props.meeting.who,moves,...extra},n=liveNext(c);return {n,nudge:liveNudge(c,n,seconds),plan:livePlan(),touched:liveTouched(c),routes}};globalThis.record=live=>{company().live=live;return liveCalls()};globalThis.asks=stageAsk;globalThis.write=(props,key,x)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();saveAnswers(routes.find(r=>r.key===key),x);parse();return routes.find(r=>r.key===key)}',context.liveBox={});
+runInNewContext(model+take('function saveAnswers(',' // One set of answers, seen three ways.')+';const icon=()=>"";globalThis.live=(props,moves,seconds=0,extra={})=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();const c={id:"c",at:1,minutes:25,who:props.meeting.who,moves,...extra},n=liveNext(c);return {n,nudge:liveNudge(c,n,seconds),idea:who=>liveNext(c,{keys:livePlan().keys,idea:{key:moves[0].key,ask:"What would you change first?",who}}),plan:livePlan(),touched:liveTouched(c),routes}};globalThis.record=live=>{company().live=live;return liveCalls()};globalThis.asks=stageAsk;globalThis.write=(props,key,x)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();saveAnswers(routes.find(r=>r.key===key),x);parse();return routes.find(r=>r.key===key)}',context.liveBox={});
 const box=context.liveBox,props={body,meeting:{who,minutes:25}},go=(moves,s,e)=>box.live(props,moves,s,e),keys=go([]).plan.keys,key=keys[0],start={do:'topic',key};
 assert.equal(go([]).n.phase,'open');assert.equal(keys.length,3);
-let x=go([start]).n;assert.equal(x.layer,'problem');assert.equal(x.who,'am');const first=x.q;
-const tap=(did,x)=>({do:did,key,layer:x.layer,who:x.who});
-// Vague stays on the layer with new words, and gives up after a few tries without calling it covered.
-let moves=[start],said=new Set([first]);
-for(let i=0;i<2;i++){moves=[...moves,tap('vague',go(moves).n)];x=go(moves).n;assert.equal(x.layer,'problem');assert.ok(!said.has(x.q));said.add(x.q)}
-x=go([...moves,tap('vague',x)]).n;assert.equal(x.layer,'cause');assert.equal(x.s.tapped[key].problem,'part');
-// Got it goes deeper, a layer they covered unasked is skipped, and a second tap goes back to it.
-moves=[start,tap('got',go([start]).n)];assert.equal(go(moves).n.layer,'cause');
-moves.push({do:'mark',key,layer:'cause',on:true});assert.equal(go(moves).n.layer,'size');
-assert.equal(go([...moves,{do:'mark',key,layer:'problem',on:false}]).n.layer,'problem');
+// The note already says somebody matches by hand, so the call starts one step in. With nothing in the notes it starts at the beginning.
+let x=go([start]).n;assert.equal(x.at,'hand');assert.equal(x.who,'am');const first=x.q;
+const tap=(did,x)=>({do:did,key,layer:x.layer,who:x.who,...(x.at?{step:x.at}:{})}),pick=(x,label)=>{const {to,more}=x.to.find(b=>b.label===label);return {...tap('pick',x),to,more}};
+// Unsure gets one clearer question. After that the call moves on instead of asking a third time.
+let moves=[start,tap('vague',x)];x=go(moves).n;assert.equal(x.at,'hand');assert.ok(x.again&&x.q!==first);x=go([...moves,tap('vague',x)]).n;assert.equal(x.phase,'stuck');assert.match(x.q,/^Who could show us/);assert.equal(x.s.tapped[key].cause,'part');
+// "Another answer" covers the layer and goes on. A layer they covered unasked is skipped, and a second tap goes back to it.
+moves=[start,tap('got',go([start]).n)];assert.equal(go(moves).n.layer,'size');
+assert.equal(go([start,{do:'mark',key,layer:'cause',on:true}]).n.layer,'size');assert.equal(go([...moves,{do:'mark',key,layer:'cause',on:false}]).n.layer,'cause');
+moves.push(tap('vague',go(moves).n));x=go(moves).n;assert.equal(x.layer,'size');assert.ok(x.again);assert.equal(go([...moves,tap('vague',x)]).n.layer,'impact');
 // Two answers from one person bring up the other, who gets a question of their own.
-moves.push(tap('got',go(moves).n));x=go(moves);assert.equal(x.nudge.who,'vp');x=go([...moves,{do:'ask',key,who:'vp'}]).n;assert.equal(x.who,'vp');assert.equal(x.layer,'impact');
+moves=[start,pick(go([start]).n,'Repeated work')];moves.push(pick(go(moves).n,'The same details'));x=go(moves);const busy=moves;assert.equal(x.nudge.who,'vp');x=go([...moves,{do:'ask',key,who:'vp'}]).n;assert.equal(x.who,'vp');
 assert.equal(go([...moves,{do:'ask',key,who:'vp'},tap('got',x)]).nudge,null);
-// All seven layers lead to a check, then to a next step.
-let all=[start];for(let i=0;i<7;i++)all.push(tap('got',go(all).n));assert.equal(go(all).n.phase,'check');
+// A short call checks whether it matters after a number and an effect. It never needs all seven layers.
+let all=[start];while(go(all).n.phase==='ask')all.push(tap('got',go(all).n));assert.equal(go(all).n.phase,'check');assert.equal(all.length,4);
 assert.equal(go([...all,{do:'worth',key,yes:true}]).n.phase,'close');assert.equal(go([...all,{do:'worth',key,yes:false,to:keys[1]}]).n.r.key,keys[1]);
+let slow=[start];while(go(slow,0,{minutes:60}).n.phase==='ask')slow.push(tap('got',go(slow,0,{minutes:60}).n));assert.equal(slow.length,7);
+// Opposite answers lead to different questions, and Undo is just one move fewer.
+const after=label=>go([start,pick(go([start]).n,label)]).n.q;assert.equal(new Set(['Caught an error','Required control','Repeated work','Nothing'].map(after)).size,4);
+// Nothing changed closes the topic without inventing a loss. They can still ask for the time back.
+moves=[start,tap('got',go([start]).n),tap('got',go([start,tap('got',go([start]).n)]).n)];x=go(moves).n;assert.equal(x.layer,'impact');moves.push(tap('none',x));x=go(moves).n;assert.equal(x.phase,'stop');assert.equal(x.at,'none');
+assert.equal(go([...moves,{do:'pick',key,step:'none',to:'dig'}]).n.phase,'check');assert.ok(go(moves).touched[0].layers.includes('impact'));
+// Words typed in the call steer it at once and still never reach the account by themselves.
+x=go([start,{do:'words',key,layer:'cause',who:'am',txt:'It is a required control.'}]);assert.equal(x.n.at,'control');assert.ok(!Object.keys(x.routes.find(r=>r.key===key).memo).length);
+assert.equal(go([start,{do:'words',key,layer:'cause',txt:'It is a required control.'},{do:'again',key}]).n.q,first);
+// Claude's idea opens its topic, and gives way once they have answered.
+assert.equal(go([start]).idea('vp').q,'What would you change first?');assert.equal(go([start]).idea('vp').who,'vp');assert.notEqual(go([start,pick(go([start]).n,'Repeated work')]).idea('vp').q,'What would you change first?');
+// Closing asks for the result they want, in their words, before the next step.
+assert.match(go([...all,{do:'worth',key,yes:true}]).n.q,/call this fixed/);
 // Not a problem moves on, and does not come back to it.
 x=go([start,{do:'no',key,to:keys[1]}]);assert.equal(x.n.r.key,keys[1]);assert.notEqual(x.n.later,key);assert.ok(x.touched[0].out);
 // The clock wins over the other nudge, and is quiet when no length was set.
-assert.equal(go(moves,22*60).nudge.do,'close');assert.match(go(moves,26*60).nudge.text,/^Time is up/);assert.equal(go(moves,26*60,{minutes:0}).nudge.do,'ask');
+assert.equal(go(busy,22*60).nudge.do,'close');assert.match(go(busy,26*60).nudge.text,/^Time is up/);assert.equal(go(busy,26*60,{minutes:0}).nudge.do,'ask');
 // Nothing tapped changes the account. A topic outside the notes works too.
 assert.ok(go(all).routes.every(r=>r.state!=='yes'&&!Object.keys(r.memo).length));
 for(const k of ['cash','new','gone'])assert.ok(go([{do:'topic',key:k}]).n.q);
@@ -712,7 +774,7 @@ assert.ok(box.live({body:'',meeting:{who:[]}},[],0).n.q);assert.equal(box.live({
 assert.equal(box.write(props,key,{pain:{problem:'It takes all Friday.'},dig:{},yes:false}).state,'ask');assert.equal(box.write(props,key,{pain:{problem:'It takes all Friday.'},dig:{},yes:true}).state,'yes');
 assert.equal(box.write(props,key,{pain:{},dig:{},yes:false,ruled:true,note:'It takes ten minutes.'}).state,'ruled');
 // A damaged record is skipped.
-assert.equal(box.record([null,7,{id:'a'},{id:'b',at:1,moves:[null,{do:'x'},{do:'got',key:'recon',layer:'__proto__'},{do:'topic',key:'recon'}]}])[0].moves.length,1);
+assert.equal(box.record([null,7,{id:'a'},{id:'b',at:1,moves:[null,{do:'x'},{do:'got',key:'recon',layer:'__proto__'},{do:'pick',key:'recon',step:7,to:'dig'},{do:'pick',key:'recon'},{do:'topic',key:'recon'}]}])[0].moves.length,1);
 }
 // Practice calls and live calls are kept in different places, and a practice call saved in the wrong one is put back.
 assert.equal(src.match(/function keepCall\(/g).length,1);assert.equal(src.match(/function keepLive\(/g).length,1);
@@ -720,5 +782,5 @@ assert.equal(src.match(/function keepCall\(/g).length,1);assert.equal(src.match(
 assert.doesNotMatch(page,/#live(?![A-Za-z])/);
 {const box={};runInNewContext(model+take('function keepLive(','function liveView(')+';const icon=()=>"";globalThis.go=()=>{const s={id:"p",at:1,team:[],case:{},turns:[{me:true,t:"Hi"}]};keepCall(s);keepLive({id:"l",at:2,minutes:25,who:[],moves:[]});const a=company(),kept=[a.practice.map(x=>x.id).join(),a.live.map(x=>x.id).join()];a.practice=[];a.live.push(s);const moved=rescueCalls(a);return [...kept,moved,a.practice[0].id,a.live.length,rescueCalls(a)].join(" ")}',box);
 assert.equal(box.go(),'p l true p 1 false')}
-console.log('Passed live call, account, name, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
+console.log('Passed next question, live call, account, name, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
 
