@@ -36,7 +36,7 @@ Files are processed in your browser. Notes, selected passages, layouts and accou
 1. In **Order**, tap **Place the order**. There is $100 in the bank, but $30 is already spoken for.
 2. In **Bill check**, switch between **Only 2** and **All 3**. What would convince Accounting that the bill is ready for approval?
 3. In **Cash**, select **Payment cleared**. The bank balance is now $70. The purchase order and the invoice described the same $30.
-4. Open **People** and choose **AP Specialist**. Ask who can confirm the delivery. Follow the question to the **Receiving Lead**.
+4. Open **Meet the team** and choose **AP Specialist**. Ask who can confirm the delivery. Follow the question to the **Receiving Lead**.
 5. Open **Cards** to try a separate example about an event purchase, receipts and the monthly close.
 
 ## How it works

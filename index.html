@@ -1923,7 +1923,7 @@ const D=(()=>{
   $('org').onclick=()=>{mode='org';focus='cfo';render()};
   $('prods').onclick=()=>openProduct();
   $('scope').onchange=e=>{if(isProd()){openProduct(e.target.value);return}if(isOrg()){focus=e.target.value;mode='org'}else{choice=e.target.value;group=0}render()};
-  $('accounts').onclick=accounts;$('brief').onclick=brief;$('pathPractice').onclick=()=>startPractice();
+  $('accounts').onclick=accounts;$('brief').onclick=brief;$('pathPractice').onclick=()=>practiceCall();
   $('pathNotes').onclick=()=>a.sample?editFacts(false,false,true):editFacts();
   $('pathMap').onclick=()=>{mode='work';group=0;choice='all';render();toMap()};
   $('tip').innerHTML=counts();
@@ -1949,7 +1949,7 @@ const D=(()=>{
   render()
  }
  // The last step of the path. It opens the practice conversations.
- function startPractice(){dialog.close();openPeople()}
+ function practiceCall(){dialog.close();openPeople()}
  function follow(r){
   mode='work';choice=r.key;group=0;render(r.key);toMap()
  }
@@ -2437,7 +2437,7 @@ const D=(()=>{
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const txt=plan.join('\n');
   modal('Call plan · '+a.name,'<p class="small">Start with one topic. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall','Practice this call','primary')+'</div>');
-  bind('practiceCall',()=>startPractice());
+  bind('practiceCall',()=>practiceCall());
   bind('printPlan',()=>window.print());
   bind('copyPlan',async()=>{try{await navigator.clipboard.writeText(txt);$('copyPlan').textContent='Copied'}catch{$('planText').open=true;let r=document.createRange();r.selectNodeContents($('dPlan'));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);$('copyPlan').textContent='Text selected'}});
   bind('savePlan',()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));link.download='Call_plan.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)})
