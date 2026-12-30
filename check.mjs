@@ -275,6 +275,9 @@ reads('The warehouse says the invoices are wrong.',{bills:'ask'});reads('The pay
 reads('Accounting runs the monthly close. The CFO says it happens in the second week.',{close:'clue'});
 reads('Approvals are slow. We needed photos, so I can’t promise I’d have said no.',{requests:'ask',unplaced:'unknown'});
 reads('IT tells Procurement about unused software seats after renewal deadlines.',{vendors:'ask'});
+// One line can lead two topics. The short plan shows it once, unless somebody told the second one differently.
+for(const [more,want] of [['',['Shared costs','Receipts','Supplier invoices']],['Accounting says the close finishes on time.',['Shared costs','Monthly close','Receipts']]])
+ assert.deepEqual(Array.from(context.shorter({body:'Three way splits take ten hours each month, so the CFO gets the report two days late.\n'+more+'\nWe chase missing receipts.\nSupplier invoices arrive late.'}).text.matchAll(/^\d\. (.+) · /gm),m=>m[1]),want);
 // No practice account starts with a disagreement.
 for(const x of context.examplesData)assert.equal(torn(x[1]).length,0,x[0]);
 

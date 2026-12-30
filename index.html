@@ -2149,6 +2149,8 @@ const D=(()=>{
  const reachedBy=id=>routes.find(r=>r.ids.some((k,j)=>k===id&&reaches(r,j)));
  function stateFor(id){const r=mainFor(id);return r&&!(['ok','ruled'].includes(r.state)&&reachedBy(id))?r.state:reachedBy(id)?'context':''}
  function signal(r){return r.state==='unknown'?r.facts[0]:[...r.facts].reverse().find(f=>f.v===r.auto)||r.facts[r.facts.length-1]}
+ // The notes to show first. When two of them disagree, both lead.
+ const firstUp=r=>r.torn||(r.state==='unknown'?r.facts:[signal(r)]),others=r=>r.facts.filter(f=>!firstUp(r).includes(f));
  function getSet(){return choice==='all'?routes.slice(group*3,group*3+3):routes.filter(r=>r.key===choice)}
 
  // Ramp's public product, pricing and help pages, read in December 2026. Recheck before a call.
@@ -2581,8 +2583,6 @@ const D=(()=>{
  function factBlock(f){
   return '<div class="dquote'+(f.side?' '+f.v:'')+'"><span>'+esc(f.source||'Account note')+(f.by==='claude'?' · Filed by Claude':'')+(f.side||'')+'</span><p>“'+esc(f.txt)+'”</p></div>'
  }
- // The notes to show first. When two of them disagree, both lead.
- const firstUp=r=>r.torn||(r.state==='unknown'?r.facts:[signal(r)]),others=r=>r.facts.filter(f=>!firstUp(r).includes(f));
  const sideOf=(r,f)=>r.torn&&new Set(r.torn.map(x=>x.v)).size>1&&r.torn.every(x=>x.v!=='clue')?f.v==='ok'?' · Says it works':' · Sees a problem':'';
  const shorten=t=>t.length>240?t.slice(0,240).replace(/\s+\S*$/,'')+'…':t;
  function ideaBlock(x,lead){
@@ -3828,7 +3828,7 @@ const D=(()=>{
  // What to glance at during the call: one opening, three things to ask about with one question each, and one close.
  // Claude's strongest idea comes first when there is one, because it joins several notes. One with a number that is not in the notes waits in the full plan.
  function shortPlan(priority){
-  const ideas=ideasFor(),idea=ideas.find(x=>!x.odd?.length),known=priority.filter(r=>r.state!=='unknown'),fresh=known.filter((r,i)=>!idea?.facts.includes(signal(r).txt)&&!known.slice(0,i).some(x=>signal(x).txt===signal(r).txt));
+  const ideas=ideasFor(),idea=ideas.find(x=>!x.odd?.length),known=priority.filter(r=>r.state!=='unknown'),fresh=known.filter((r,i)=>!firstUp(r).every(f=>idea?.facts.includes(f.txt)||known.slice(0,i).some(x=>firstUp(x).some(y=>y.txt===f.txt))));
   // One sentence can raise several topics. Three cards should cover three different things.
   const pick=[...fresh,...known.filter(r=>!fresh.includes(r))].slice(0,idea?2:3),more=priority.length-pick.length+ideas.length-!!idea;
   const open='Does the time still work? What would be most useful to cover today?',close='What feels worth fixing, and who should look at one example with us?',last='Is this worth fixing now, and who should be part of that?';
