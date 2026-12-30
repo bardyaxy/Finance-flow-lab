@@ -11,7 +11,7 @@ const model=take('const profiles =','const replies =')+
  take('function stripHtml(html)','async function pdfPages')+
  take('const conditional=','function editFacts(');
 const context={};
-runInNewContext(model+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples',context);
+runInNewContext(model+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -168,5 +168,31 @@ const passage=text=>Array.from(context.extract([text]).all,x=>x.txt);
 assert.equal(passage('The blue card has a balance of $900. There is $4,000 of available credit.\nThe red card has a balance of $20.').length,2);
 assert.equal(passage('The company has $2 million in cash. This may decrease.').length,2);
 assert.equal(cases('The auditor added interest accruals on debt.').routes.some(r=>r.key==='close'),false);
+
+// Company size, industry and team. An account without them keeps all 27 roles, as before.
+const crew=(team,body='',extra={})=>context.simulate({body,team,...extra}),here=r=>Object.keys(r.people).sort().join(' ');
+const rooted=r=>{for(const k of Object.keys(r.people)){let p=k,n=0;while(p){assert.ok(r.people[p]&&n++<30,k+' reports to '+p);p=r.parents[p]}}};
+assert.equal(Object.keys(crew({}).people).length,27);
+for(const size of ['','tiny','small','mid','large'])for(const industry of ['','goods','software','services','sites','field','nonprofit']){
+ const r=crew({size,industry},context.examplesData.map(x=>x[1]).join('\n'));rooted(r);
+ for(const x of r.routes){assert.ok(x.ids.every(k=>r.people[k]),size+industry+x.key);assert.ok(x.ids[x.main]);assert.equal(x.at.flat().length,x.source?x.at.flat().length:3)}
+}
+const tiny=crew({size:'tiny'},'Accounting matches card statements by hand.');
+assert.equal(tiny.people.gl.title,'Bookkeeper');assert.equal(tiny.people.ctrl,undefined);assert.equal(tiny.parents.vp,'ceo');assert.equal(tiny.parents.gl,'vp');
+// The bookkeeper covers all three steps here, so they become one box with every question.
+assert.deepEqual(JSON.parse(JSON.stringify(tiny.routes[0].ids)),['gl','vp']);assert.deepEqual(JSON.parse(JSON.stringify(tiny.routes[0].at)),[[1,0],[2]]);
+// Your choices win, then your notes, then the starting point.
+assert.ok(crew({size:'tiny'},'Our Controller closes the books in nine days.').people.ctrl);
+assert.equal(crew({size:'tiny',roles:{ctrl:false}},'Our Controller closes the books in nine days.').people.ctrl,undefined);
+for(const t of ['We do not have a Controller.','We are hiring a Controller.','Accounting is slow.','A Controller may join us.'])assert.equal(crew({size:'tiny'},t).people.ctrl,undefined,t);
+const line=crew({size:'tiny'},'Procurement reports to the CFO.');assert.equal(line.parents.buyer,'cfo');rooted(line);
+const cut=crew({roles:{buyer:false,cfo:false},cover:{buyer:'store'}},'Procurement reports to the CFO.\nPurchase requests wait for approval.');
+assert.equal(cut.people.buyer,undefined);assert.equal(cut.parents.ctrl,'vp');assert.ok(cut.routes[0].ids.includes('store'));rooted(cut);
+assert.ok(context.simulate({team:{size:'tiny',names:{gl:'Dana Lee'}},body:'Dana Lee asked Marketing about a missing number.'}).routes[0].ids.includes('gl'));
+assert.equal(Object.keys(crew({roles:Object.fromEntries(Object.keys(roles).map(k=>[k,false]))}).people).length,27);
+// Changing the team never undoes a recorded answer.
+assert.equal(seen(hand,{team:{size:'tiny'},answers:reply('No, the bank feed handles it.')}).recon,'ruled');
+for(const [t,n] of [['The company has 11 employees.',11],['We had 1,250 full-time employees in May.',1250],['A 40-person company.',40],['We hired 30 employees last year.',0],['We have 12 employees in Finance.',0],['We serve 300 people.',0]])assert.equal(context.count(t),n,t);
+
 console.log('Passed account, workflow, role, disqualification, source, product and customer answer tests.');
 
