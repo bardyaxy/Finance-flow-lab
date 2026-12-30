@@ -172,7 +172,7 @@ for(const f of Object.values(frames))for(const k of f.groups.flatMap(g=>g[1]))as
 const deep=(pain,extra={},body=hand)=>context.simulate({body,answers:{recon:{state:'',note:'',signature:'',pain,...extra}}}).routes;
 const dug=(...x)=>deep(...x).find(r=>r.key==='recon');
 const top=dug({size:'Six hours every Friday.'});
-assert.equal(learned(top).join(),'size');assert.equal(stageWho(top,'problem'),'am');assert.equal(stageWho(top,'consequence'),'ctrl');assert.equal(stageWho(top,'impact'),'vp');
+assert.equal(learned(top).join(),'size');assert.equal(stageWho(top,'problem'),'am');assert.equal(stageWho(top,'consequence'),'am');assert.equal(stageWho(top,'impact'),'vp');
 // A thin answer is partly answered and comes first. You can overrule that.
 assert.equal(layerState(dug({size:'A lot.'}),'size'),'part');assert.equal(nextStage(dug({size:'A lot.'})),'size');
 assert.equal(layerState(dug({size:'A lot.'},{dig:{size:false}}),'size'),'got');

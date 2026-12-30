@@ -19,7 +19,7 @@ Prepare a customer call using company notes, selected filing excerpts and a map 
 
 1. Every open lead shows a **Pain funnel** with seven layers. They are problem, root cause, magnitude, consequence, business impact, urgency and desired outcome. Take them in any order. Each workflow has its own question for each layer and names who to ask.
 2. Tap a layer and write down what the customer said. Solid blue means answered, striped means there is more to dig and white means open. The app marks an answer as partly done when, for example, magnitude has no number. You can overrule it. A note is offered as an answer but never counts until you accept it.
-3. **Level of impact** rises from one person's work to another team, the business and a priority now. It follows only what the customer said, and stays dashed until they confirm the problem.
+3. **Level of impact** rises from one person's work to other work that waits, the business and a priority now. It follows only what the customer said, and stays dashed until they confirm the problem.
 4. Under **Business impact**, open **Put a number on it** to turn time into money. Tick each number the customer gave you. The rest count as your guess, and the total stays an estimate.
 5. Switch to **Command of the Message** or **MEDDPICC** to see the same answers arranged that way. Nothing has to be entered twice. Short cues from Modern Discovery, Sandler and NEPQ sit beside the layers they help with. These are plain summaries, not official material from those methods.
 
