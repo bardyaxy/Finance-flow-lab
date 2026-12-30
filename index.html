@@ -3342,6 +3342,13 @@ const D=(()=>{
  // Keep the last few calls. Unfinished ones with nothing said are not worth keeping.
  function keepCall(s){company().practice=[s,...calls().filter(x=>x.id!==s.id&&x.turns.some(t=>t.me))].slice(0,6);save()}
 
+ // For part of December 30, 2026 practice calls were saved among the live calls. Put any that are still there back.
+ function rescueCalls(a){
+  const lost=(Array.isArray(a.live)?a.live:[]).filter(c=>Array.isArray(c?.turns)&&c.turns.some(t=>t?.me)&&c.case);if(!lost.length)return false;
+  a.practice=[...lost.reverse(),...(a.practice||[]).filter(c=>!lost.some(x=>x.id===c.id))].slice(0,6);a.live=a.live.filter(c=>!Array.isArray(c?.turns));if(!a.live.length)delete a.live;return true
+ }
+ if(data.accounts.filter(rescueCalls).length)save();
+
  // Practice screens.
  const barred=e=>/^(?:not_granted|sampling_disabled|not_declared|capability_)/.test(e?.code);
  const callTrouble=e=>e?.code==='refused'?'Claude declined to continue this call. Try different words, or start a new call.':e?.code==='prompt_too_large'?'This account has too much text for a practice call. Remove some excerpts, then try again.':trouble(e);
@@ -4344,7 +4351,7 @@ const D=(()=>{
  }
  // The live call screen. Three choices, always in the same place, and nothing to type.
  const liveOpen=()=>liveCalls().filter(c=>c.end===undefined&&Date.now()-c.at<(c.minutes+60)*6e4).pop();
- function keepCall(call){
+ function keepLive(call){
   const a=company(),list=liveCalls().filter(c=>c.id!==call.id);a.live=[...list,call].sort((x,y)=>x.at-y.at).slice(-30);save()
  }
  function liveView(call=null){
@@ -4356,13 +4363,13 @@ const D=(()=>{
    box.innerHTML=roomRow(room)+'<ol class="lhow"><li>Ask the big question.</li><li>Tap how they answered. The next question changes right away.</li><li>Tap a layer when they cover it on their own.</li></ol><p class="small">'+(room.minutes?'':'Without a length, the clock counts up and won’t tell you when to wrap up. ')+(room.who.length?'':'Pick who is there to be reminded of anyone you haven’t heard from. ')+'Nothing is recorded or sent. If you share your screen, share only the window you want them to see.</p><div class="dactions">'+button('liveGo','Start the clock','primary')+button('liveBack','Back to the plan')+'</div>';
    wireRoom(room,()=>false,()=>liveView());
    bind('liveBack',()=>brief());
-   bind('liveGo',()=>{call={id:uid(),at:Date.now(),minutes:room.minutes,who:room.who,moves:[]};keepCall(call);liveView(call)});return
+   bind('liveGo',()=>{call={id:uid(),at:Date.now(),minutes:room.minutes,who:room.who,moves:[]};keepLive(call);liveView(call)});return
   }
   // Keeps a phone or laptop from going dark in the middle of the call, where the browser allows it.
   let awake=null,over=false;
   const stay=()=>{if(document.visibilityState==='visible')navigator.wakeLock?.request('screen').then(x=>{if(over)x.release();else awake=x}).catch(()=>{});};
-  const move=m=>{call.moves.push({t:Math.round(since()),...m});keepCall(call);draw()};
-  const finish=()=>{call.end=Math.round(since());keepCall(call);liveNotes(call)};
+  const move=m=>{call.moves.push({t:Math.round(since()),...m});keepLive(call);draw()};
+  const finish=()=>{call.end=Math.round(since());keepLive(call);liveNotes(call)};
   const nudge=at=>{
    const n=liveNudge(call,at,since()),left=call.minutes?call.minutes*60-since():since(),el=$('liveClock');
    el.textContent=clockText(call.minutes?left:since());el.className=n?.late||left<0?'late':'';
@@ -4393,7 +4400,7 @@ const D=(()=>{
    if(r)layers.forEach(k=>bind('ll_'+k,()=>move({do:'mark',key:r.key,layer:k,on:!['got','known'].includes(layerNow(s,r,k))})));
    box.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>r&&move({do:'ask',key:r.key,who:b.dataset.ask}));
    if($('liveTopic'))$('liveTopic').onchange=e=>e.target.value&&move({do:'topic',key:e.target.value});
-   $('liveUndo').disabled=!call.moves.length;bind('liveUndo',()=>{call.moves.pop();keepCall(call);draw()});
+   $('liveUndo').disabled=!call.moves.length;bind('liveUndo',()=>{call.moves.pop();keepLive(call);draw()});
    bind('liveClose',()=>move({do:'close'}));bind('liveEnd',finish);
    shown='-';nudge(at);if(focus&&$(focus)&&box.contains($(focus)))$(focus).focus({preventScroll:true})
   }
@@ -4427,7 +4434,7 @@ const D=(()=>{
     if(same&&note===(r.memo.note||'')&&(x.out?!x.yes:x.yes===(r.state==='yes')))continue;
     saveAnswers(r,{pain,dig:r.memo.dig||{},money:r.memo.money,yes:x.yes&&!x.out,ruled:x.yes&&x.out,note})
    }
-   call.next=val('lnNext');call.noted=true;keepCall(call);parse();
+   call.next=val('lnNext');call.noted=true;keepLive(call);parse();
    commit(()=>{parse();mode='work';render(list.find(x=>!x.r.added)?.r.key||'')})
   })
  }
