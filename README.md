@@ -15,6 +15,14 @@ Prepare a customer call using company notes, selected filing excerpts and a map 
 5. Switch between **Handoffs** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles and lets you change reporting lines or add a role. Use the selector to see all roles, focus on one person or choose a different lead.
 6. Select **Record answer** after a conversation. A new source can reopen a prior decision. Select **Call plan** to copy or save evidence, questions and a possible next step.
 
+## Track Ramp products
+
+1. In **Discovery**, choose **Products**, then **Record products**. Mark what the account has and say where that comes from. Leave the rest as not checked.
+2. Pick a product to see the evidence from your notes, what is still unknown and one question to ask. **Fix first** means they already have it and something is wrong. **Ask first** means the notes touch work it supports. **No signal** means there is no reason to bring it up.
+3. **Worth raising** appears only when the customer has confirmed the problem and you have recorded how they work today, what it costs them and why the product would help. Not having a product is never treated as a reason. New evidence reopens your decision.
+
+The product details were read from Ramp's public pages in December 2026. Plans change, so confirm them before a call. Each product links to its page.
+
 ## How to interpret it
 
 Local rules match language against 23 workflows. The app suggests relationships for you to verify. A role assignment is an example until you verify it with the customer. **Edit mapping** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
@@ -37,6 +45,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching rules.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching and product rules.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.
