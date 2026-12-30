@@ -15,6 +15,14 @@ Prepare a customer call using company notes, selected filing excerpts and a map 
 5. Switch between **Handoffs** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles and lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different lead.
 6. Select **Record answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own lead and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** to see the call laid out in five steps, with one lead open and the rest folded. Copy it, save it as text or print it.
 
+## Dig into one problem
+
+1. Every open lead shows a **Pain funnel** with seven layers. They are problem, root cause, magnitude, consequence, business impact, urgency and desired outcome. Take them in any order. Each workflow has its own question for each layer and names who to ask.
+2. Tap a layer and write down what the customer said. Solid blue means answered, striped means there is more to dig and white means open. The app marks an answer as partly done when, for example, magnitude has no number. You can overrule it. A note is offered as an answer but never counts until you accept it.
+3. **Level of impact** rises from one person's work to another team, the business and a priority now. It follows only what the customer said, and stays dashed until they confirm the problem.
+4. Under **Business impact**, open **Put a number on it** to turn time into money. Tick each number the customer gave you. The rest count as your guess, and the total stays an estimate.
+5. Switch to **Command of the Message** or **MEDDPICC** to see the same answers arranged that way. Nothing has to be entered twice. Short cues from Modern Discovery, Sandler and NEPQ sit beside the layers they help with. These are plain summaries, not official material from those methods.
+
 ## Track Ramp products
 
 1. In **Discovery**, choose **Products**, then **Record products**. Mark what the account has and say where that comes from. Leave the rest as not checked.
@@ -45,6 +53,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer and product rules.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel and product rules.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.

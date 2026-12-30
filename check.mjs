@@ -11,7 +11,7 @@ const model=take('const profiles =','const replies =')+
  take('function stripHtml(html)','async function pdfPages')+
  take('const conditional=','function editFacts(');
 const context={};
-runInNewContext(model+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples',context);
+runInNewContext(model+';globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;globalThis.pain={stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars}',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -163,5 +163,41 @@ const passage=text=>Array.from(context.extract([text]).all,x=>x.txt);
 assert.equal(passage('The blue card has a balance of $900. There is $4,000 of available credit.\nThe red card has a balance of $20.').length,2);
 assert.equal(passage('The company has $2 million in cash. This may decrease.').length,2);
 assert.equal(cases('The auditor added interest accruals on debt.').routes.some(r=>r.key==='close'),false);
-console.log('Passed account, workflow, role, disqualification, source, product and customer answer tests.');
+
+// The pain funnel. Every topic has its own question for the background, each layer and what they tried.
+const {stages,layers,funnels,frames,dealSteps,background,stageAsk,stageWho,noteFor,learned,layerState,nextStage,reachOf,moneyOf,dollars}=context.pain;
+for(const k of Object.keys(topics)){assert.equal(funnels[k]?.length,layers.length+2,k);assert.equal(new Set(funnels[k]).size,layers.length+2,k)}
+// Every framework reads the same answers.
+for(const f of Object.values(frames))for(const k of f.groups.flatMap(g=>g[1]))assert.ok(stages[k]||dealSteps[k]||background[k],k);
+const deep=(pain,extra={},body=hand)=>context.simulate({body,answers:{recon:{state:'',note:'',signature:'',pain,...extra}}}).routes;
+const dug=(...x)=>deep(...x).find(r=>r.key==='recon');
+const top=dug({size:'Six hours every Friday.'});
+assert.equal(learned(top).join(),'size');assert.equal(stageWho(top,'problem'),'am');assert.equal(stageWho(top,'consequence'),'ctrl');assert.equal(stageWho(top,'impact'),'vp');
+// A thin answer is partly answered and comes first. You can overrule that.
+assert.equal(layerState(dug({size:'A lot.'}),'size'),'part');assert.equal(nextStage(dug({size:'A lot.'})),'size');
+assert.equal(layerState(dug({size:'A lot.'},{dig:{size:false}}),'size'),'got');
+assert.equal(layerState(dug({impact:'It is annoying.'}),'impact'),'part');assert.equal(layerState(dug({impact:'We paused a campaign.'}),'impact'),'got');
+// Impact rises only with what the customer said, and "nothing" does not raise it.
+assert.equal(reachOf({}),0);assert.equal(reachOf({size:'Six hours.'}),0);assert.equal(reachOf({problem:'Charges go missing.'}),1);
+assert.equal(reachOf({problem:'Charges go missing.',consequence:'Nothing really waits.'}),1);
+assert.equal(reachOf({problem:'Charges go missing.',impact:'We delayed a hire.'}),3);assert.equal(reachOf({impact:'We delayed a hire.',urgency:'The board meets in May.'}),4);
+// Money needs every part. A number is a guess until the customer gave it.
+const sum=moneyOf({people:'2',hours:'3',times:'1',unit:'week',rate:'50',said:['people','hours']});
+assert.equal(sum.total,15600);assert.equal(sum.guesses.join(),'times,rate');assert.equal(dollars(sum.total),'$16,000');
+assert.equal(moneyOf({people:'2',hours:'3'}).total,0);assert.equal(moneyOf({people:'2',hours:'3'}).missing.join(),'times,rate');
+assert.equal(moneyOf({other:'500',said:['other']}).total,500);assert.equal(moneyOf(undefined).total,0);
+// A note is offered as an answer, never counted as one. An assumption is not offered.
+const weekly=cases('Accounting matches statements by hand every Friday.').routes[0];
+assert.equal(learned(weekly).length,0);assert.ok(noteFor(weekly,'size')&&noteFor(weekly,'problem'));assert.equal(noteFor(weekly,'impact'),'');
+assert.equal(noteFor(context.simulate({assume:'We match statements by hand every Friday.'}).routes[0],'size'),'');
+// A new problem inside a funnel answer gets its own topic. A passing mention does not.
+assert.equal(deep({cause:'Receipts are always missing.'}).find(r=>r.key==='receipts')?.state,'ask');
+assert.equal(deep({process:'We download the file from the Amex card site.'}).some(r=>r.key==='cards'),false);
+// Recording an outcome keeps the funnel.
+assert.equal(context.decide(top,'yes','Confirmed').pain.size,'Six hours every Friday.');
+// Funnel answers count toward product fit. They never replace the confirmation.
+const known={bills:{state:'yes',note:'Slow',signature:route.sig,pain:{process:'Email and a sheet',impact:'Late fees'}}};
+const gaps=answers=>context.fits({body:late,products:{billpay:{status:'none'}},answers}).billpay.missing.map(m=>m[0]).join();
+assert.equal(gaps(known),'decision');assert.equal(gaps({bills:{...known.bills,state:''}}),'problem,decision');
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer and pain funnel tests.');
 

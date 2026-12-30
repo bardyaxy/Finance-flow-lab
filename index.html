@@ -278,6 +278,44 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 .dsub #claudeRead:before{content:"✦";color:#80eed7}
 @media(max-width:480px){.dsub{gap:5px!important}.dsub button.link{padding:0 7px;flex:auto;gap:4px;font-size:.83rem}.dsub button svg{display:none}}
 @media(max-width:350px){.dsub{flex-wrap:wrap}}
+/* Pain funnel. Blue shows how much is known and navy shows how far it reaches. The other colors each mean a status. */
+.fcard{border:1px solid var(--line);border-radius:13px;padding:15px 16px 16px;margin:0 0 17px}
+.fcard h3{font-size:1rem;margin:0 0 9px}
+#notes .fcard p{margin-bottom:12px;line-height:1.45;font-size:.97rem}
+.fcard>button{width:100%;min-height:42px}
+.fhead{display:block;font-size:.825rem;font-weight:620;color:#4a627f;margin-bottom:6px}
+.fart{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(98px,1fr);gap:14px;margin-bottom:11px}
+.ffunnel{display:grid;gap:3px}
+.ffunnel button{--a:calc(var(--i)*2.4%);--b:calc(var(--i)*2.4% + 2.4%);position:relative;border:0;border-radius:0;padding:0;min-height:31px;width:100%;background:#a9bdd9;clip-path:polygon(var(--a) 0,calc(100% - var(--a)) 0,calc(100% - var(--b)) 100%,var(--b) 100%);font-size:.835rem;font-weight:620;color:#36506f}
+.ffunnel button:before{content:"";position:absolute;inset:1.5px;background:#fff;clip-path:polygon(calc(var(--a) + 1px) 0,calc(100% - var(--a) - 1px) 0,calc(100% - var(--b) - 1px) 100%,calc(var(--b) + 1px) 100%)}
+.ffunnel button span{position:relative}
+.ffunnel .part{background:#7fa3ea;color:#173f8c}.ffunnel .part:before{background:repeating-linear-gradient(135deg,#cfdefa 0 6px,#e9f0fe 6px 12px)}
+.ffunnel .got{background:var(--primary);color:#fff}.ffunnel .got:before{background:var(--primary)}
+.ffunnel button[aria-pressed=true]{background:var(--ink)}.ffunnel button[aria-pressed=true] span{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.ffunnel button:focus-visible{outline:none}.ffunnel button:focus-visible span{outline:3px solid #4797ff;outline-offset:2px;border-radius:3px}
+.freach{list-style:none;margin:0;padding:0;display:grid;gap:3px;grid-auto-rows:1fr;height:calc(100% - 25px)}
+.freach li{display:flex;align-items:center;padding:4px 9px;border-radius:7px;border:1.5px solid var(--line);font-size:.835rem;line-height:1.2;color:#536780}
+.freach .on{border:1.5px dashed #8397b3;background:#edf1f7;color:#213752}.freach .now{font-weight:680;border-color:#40536c}
+.freach.sure .on{border-style:solid;border-color:#40536c;background:#40536c;color:#fff}.freach.sure .now{background:var(--ink);border-color:var(--ink)}
+#dm .fsum,.fsum{font-size:.92rem;line-height:1.42;margin:0}
+#dm:has(#fBoard){width:min(96vw,900px)}
+.fviews{display:flex;flex-wrap:wrap;gap:6px}.fviews button{flex:auto;min-height:38px}.fviews button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:#fff}
+#fBoard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;margin:14px 0 18px;align-items:start}
+#fEdit h3{margin:0;font-size:1.13rem}#fEdit h3 small{font-size:.92rem;font-weight:450;color:var(--muted)}
+#dm #fEdit .say{margin:10px 0}#fNav .ffunnel button{min-height:38px;font-size:.9rem}
+.fitem{width:100%;justify-content:space-between;text-align:left;margin-bottom:6px;min-height:40px}
+.fitem small{font-weight:450;color:var(--muted)}.fitem.got{background:#eff5ff;border-color:#b9cdf0}.fitem[aria-pressed=true]{background:#fff;color:inherit;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#fNav>.fhead{margin-top:10px}
+#dm .fgap,#dm .fsaid{display:flex;align-items:flex-start;gap:8px;font-weight:450;font-size:.92rem;margin:9px 0 0;line-height:1.35}
+#dm .fgap[hidden]{display:none}
+#dm :is(.fgap,.fsaid) input{appearance:auto;width:17px;height:17px;flex:none;margin:1px 0 0;accent-color:#205bdb}
+#fEdit details{margin-top:14px}
+#dm .fmoney label:not(.fsaid){margin:9px 0 4px;font-size:.9rem}
+.fmoney>div>div{display:flex;align-items:center;gap:8px}.fmoney input[type=number]{width:84px;flex:none}.fmoney select{width:auto;padding:9px 6px;font:inherit;font-size:.92rem;border:1px solid var(--line);border-radius:8px;background:#fff}#dm .fmoney .fsaid{margin:0}
+.ftotal{border:1.5px dashed #8397b3;border-radius:10px;padding:11px 13px;font-size:.92rem;line-height:1.42}.ftotal.sure{border-style:solid;border-color:var(--ink)}.ftotal b{display:block;font-size:1.13rem}
+.fstrip{display:flex;gap:4px;margin-top:14px}.fstrip i{height:7px;flex:1;border-radius:3px;background:#e4ebf4}.fstrip .got{background:var(--primary)}.fstrip .part{background:repeating-linear-gradient(135deg,#7fa3ea 0 4px,#d7e3fb 4px 8px)}
+.flist{margin:10px 0 0;padding-left:22px;font-size:.94rem;line-height:1.42}.flist li{margin-bottom:8px}.flist small{color:var(--muted)}
+@media(max-width:700px){#fBoard{grid-template-columns:minmax(0,1fr);gap:16px}.fviews button{padding:8px;font-size:.84rem}.fmoney>div>div{flex-wrap:wrap}}
 /* Call plan */
 #dm:has(#planView){width:min(96vw,1000px)}
 #planView{margin-top:20px}
@@ -376,6 +414,7 @@ Finance Flow Lab</div>
 <dialog id="guide" aria-labelledby="guidetitle">
 <div class="drawhead"><h2 id="guidetitle">How to use the lab</h2><form method="dialog"><button class="square" aria-label="Close guide" id="close"></button></form></div>
 <p><b>Discovery</b> is called <b>Map</b> on a phone. Select <b>Accounts</b> to start a new company. Enter one fact per line, or import a report and select the passages that matter. You can enter assumptions separately.</p>
+<p><b>Pain funnel</b> follows one problem through seven layers, in any order. Solid blue is answered, striped is partly answered and white is still open. The scale beside it shows how far the effect reaches, and stays dashed until the customer confirms the problem.</p>
 <p>Light red means ask about a possible issue. Solid red means the customer confirmed it, and only you can mark that, with evidence. Amber means explore a clue. Blue marks the person the work reaches next, who may feel the effect. Purple means the note needs an owner. Green means the process seems to work or a concern was ruled out.</p>
 <p>The map uses local rules to match words to likely workflows. Always check the excerpt. A risk disclosure is a possibility. You can edit the match, assign a custom handoff, and record the answer. The map reads your recorded answers too. If one raises a different problem, that problem gets its own lead. The org chart shows example reporting lines. Use Edit role to correct them. Each map highlights up to three leads. Use Next lead or choose from the list to see the rest.</p>
 <p>Try “Procurement reports to the CFO” as a fact. <b>Org chart</b> lets you focus on a team or zoom out to see everyone. Select a person to explore cross team handoffs. <b>Call plan</b> lays out the call step by step, with who to ask first, the evidence and what would rule each lead out.</p>
@@ -1457,10 +1496,115 @@ const D=(()=>{
   if(/^(?!(?:The|Our|Their|An?|Each|Every|All)\b)(?:[A-Z][\w.'’-]*\s+){2,3}(?:is|was|became|serves as|joined as)\s+(?:(?:the|our|an?|new|first|interim|now)\s+)*(?:head|director|vp|vice president|president|manager|chief|controller|treasurer|c[efot]o|coo)\b[^,;:]*$/i.test(txt)&&/^[A-Z][^\s]*\s+[A-Z]/.test(txt)&&status(l)==='clue')hits=[];
   return hits
  }
+ // Seven layers of discovery, explored in any order. A layer holds only what the customer said.
+ // One set of answers feeds every framework, so nothing is written down twice.
+ const stages={
+  problem:{name:'Problem',about:'What is happening?',who:'main',listen:'One real, recent example in their words.',tip:['Modern Discovery','Lead with a guess they can correct.']},
+  cause:{name:'Root cause',about:'Why is it happening?',who:'main',listen:'The reason behind it. You may need to ask why more than once.',tip:['Sandler','Keep going down before you offer an answer.']},
+  size:{name:'Magnitude',about:'How often and how much?',who:'main',listen:'A number, and how often it repeats.',tip:['Modern Discovery','Stay on the last example and count it together.']},
+  consequence:{name:'Consequence',about:'What happens as a result?',who:'last',listen:'Work that waits, gets redone or gets skipped.',tip:['NEPQ','Ask slowly and sound curious. Then leave them room to think.']},
+  impact:{name:'Business impact',about:'Who else is affected and what decisions change?',who:'lead',listen:'Money, risk or a decision that changed. Use their number, not yours.',tip:['Ping Pong Discovery','Carry the same problem from the team to Finance.']},
+  urgency:{name:'Urgency',about:'What happens if nothing changes?',who:'lead',listen:'A date, a goal or a limit. Without one it may not be worth pursuing.',tip:['Sandler','Give them an easy way to say it does not matter.']},
+  outcome:{name:'Desired outcome',about:'What would success look like?',who:'lead',listen:'A result they would measure. Repeat these words if you suggest a change.',tip:['Command of the Message','Tie any product to this outcome, not to a feature.']}
+ };
+ const layers=Object.keys(stages);
+ // Useful to know, but not a layer.
+ const background={process:{name:'How it works today',who:'main',listen:'Steps, people and tools. Let them describe it before you name a problem.'}};
+ // How the customer buys. The same for every topic, so it is saved once for the account.
+ const dealSteps={
+  buyer:{name:'Economic buyer',ask:'If you decided to fix this, who would have the final say on the money?',listen:'A name, and whether you have met them.'},
+  criteria:{name:'Decision criteria',ask:'What would a better way have to do for you to choose it?',listen:'Must haves, in their order of importance.'},
+  decision:{name:'Decision process',ask:'How did you decide on the last tool your team bought?',listen:'The steps, the people and the dates.'},
+  paper:{name:'Paper process',ask:'After everyone agrees, what still has to happen before you can start?',listen:'Legal, security or procurement review, and how long each takes.'},
+  champion:{name:'Champion',ask:'Who feels this most, and who would they need to convince?',listen:'Someone with influence who gains if it is fixed and will speak up when you are not there.'},
+  rivals:{name:'Competition',ask:'What else are you considering, including leaving things as they are?',listen:'Other tools, building it themselves or doing nothing.'}
+ };
+ const frames={
+  layers:{name:'Seven layers',note:'Explore the layers in any order. Follow the one they open up about.',groups:[['',['process']],['',layers]]},
+  command:{name:'Command of the Message',note:'The same answers arranged as a value story, from where they are to where they want to be.',groups:[
+   ['Before',['process','problem','cause']],['Negative consequences',['consequence','impact','urgency']],['Positive business outcomes',['outcome']],['Required capabilities',['criteria']],['Metrics',['size']]]},
+  medd:{name:'MEDDPICC',note:'Tests whether a real problem could become a decision. Ask how they buy only after they confirm the problem. Those six answers apply to the whole account.',groups:[
+   ['Metrics',['size','impact']],['Economic buyer',['buyer']],['Decision criteria',['criteria']],['Decision process',['decision']],['Paper process',['paper']],['Identify pain',['problem','cause','consequence']],['Champion',['champion']],['Competition',['rivals']]]}
+ };
+ // One question for each funnel step, in the order above.
+ const funnels=Object.fromEntries(Object.entries({
+  cards:'Can you walk me through how a card gets issued and how its charges reach the books?|What was the last thing that took more work than it should have?|What makes one provider harder to handle than another?|How many statements do you work through, and how long does a normal month take?|What do you not know about spending until all the charges are in?|What has that cost you, in fees, time or a decision that waited?|If you keep the same cards for another year, what gets harder?|What would you like to see at month end that you cannot see now?|What have you done to make it easier, and how did that go?',
+  receipts:'What happens between someone buying something and the receipt reaching you?|Tell me about the last receipt you had to chase.|When one is missing, what usually got in the way?|How many are missing in a normal month, and how long do you spend on them?|What can you not finish while a receipt is missing?|What does the chasing cost you, or what risk does a missing receipt leave?|What happens at year end if the missing ones stay missing?|What would good look like for receipts, and how would you measure it?|What have you tried to get them in sooner, and what changed?',
+  recon:'How do you match the statement to the books today, from start to finish?|Walk me through the last difference that was hard to explain.|Where do those differences usually start?|How many items fail to match, and how long do they take to clear?|What has to wait until the differences are cleared?|What does that time cost you, or what have you had to correct later?|If volume grows and the matching stays the same, what happens?|What would a good Friday look like for the team?|What have you changed to cut them down, and did it hold?',
+  coding:'How does a purchase get its category and department today?|Tell me about the last charge that landed in the wrong place.|What did you need to know that was missing at the time?|How many do you correct each month, and how long does one take?|When a cost moves, what do you have to look at again?|Has a wrong number ever led to a decision you would have made differently?|What happens to the next budget if costs keep landing in the wrong place?|How would you know the numbers were right the first time?|What have you done to get it right the first time?',
+  close:'What are the steps between the last day of the month and signoff?|What held up the last close?|What tends to arrive last, and why?|How many days did it take, and how many of those were spent waiting?|What are you waiting to do while the books are open?|What has a later report cost you, if anything?|Which date coming up makes the length of the close matter?|How long should a close take, and what would you do with the extra days?|What have you tried to shorten it, and what happened?',
+  sync:'How does an entry get from one system to the other today?|What happened the last time something did not arrive as expected?|What was different about the entries that failed?|How often does that happen, and how long does a fix take?|How do you know the numbers are complete while a transfer is being fixed?|What does keeping it working cost you in time, contractors or corrections?|What are you planning that will not work if this stays as it is?|What would you need to see to trust the transfer without checking it?|What have you or the vendor already tried?',
+  requests:'How does a purchase go from an idea to a yes?|Tell me about the last request that did not go the way you wanted.|What leads people to go around the process?|How long does a normal request wait, and how often is money committed first?|What can you still change by the time a request reaches you?|What did the last purchase you saw too late cost you?|What is the next large purchase that could go the same way?|At what point would you like to see a request, and what would you do with it?|What have you changed about approvals, and what did people do?',
+  order:'How does an accepted order get recorded, and who can see it?|Tell me about the last bill you could not tie to an order.|What was missing between the order and the bill?|How often does that happen, and how long does it take to sort out?|When do you find out about an order you had not planned for?|What did the last unplanned order do to your cash or budget?|What decision is coming up that depends on knowing what is committed?|What would you want to see the moment an order is placed?|What have you tried so orders are visible sooner?',
+  stock:'How do you decide what to order, how much and when?|Tell me about the last order you would size differently today.|What did you not know when you placed it?|How much stock is that, and how long does it take to sell through?|When does a large order show up in the cash plan?|What did you put off because the cash was in stock?|What happens to cash if the next order goes the same way?|What would the right amount of stock look like for you?|What have you changed about ordering since then?',
+  delivery:'What happens from the truck arriving to the bill being approved?|Tell me about the last delivery that did not match the bill.|What makes the count and the bill disagree?|How often does that happen, and how long does one stay open?|What do you have to sort out with the supplier while it is open?|What have you paid for that did not arrive, or paid late because of it?|What happens in your busiest month if nothing changes?|What would a clean delivery look like, from truck to payment?|What have you tried with the supplier or the warehouse?',
+  bills:'Walk me through the last bill, from the moment it arrived to approval.|Where did the last slow one get stuck?|Why did it wait there?|How many bills come in each month, and how many need chasing?|What happens to the payment schedule when a bill is late to you?|What have slow bills cost you, in fees, lost discounts or supplier trust?|What happens if the number of bills doubles and the process stays the same?|How long should a bill take, and what would that change?|What have you tried to move bills along, and what stuck?',
+  pay:'How does an approved bill become a payment?|Tell me about the last payment that went out later than you wanted.|What usually causes a payment to move?|How often do payments move, and by how many days?|What do you have to rework when a payment moves?|What have late payments cost you, in fees or supplier terms?|Which supplier or date worries you most if payments keep moving?|What would a payment run you never had to think about look like?|What have you done to keep payments on schedule?',
+  travel:'How does a trip get booked and approved today?|Tell me about the last trip that went outside the rules.|What did the traveler know about the rules when they booked?|How often does that happen, and by how much?|What is left for your team to fix after the trip?|How far over plan did travel run last quarter, if at all?|What travel is coming up, and what happens if the rules stay as they are?|What would you want a traveler to know before they book?|What have you tried to get people to book within the rules?',
+  repay:'What happens between someone filing a claim and getting paid?|Tell me about the last person who asked where their money was.|Which step holds a claim the longest, and why?|How long does repayment usually take, and how many claims are open now?|What do you have to do again when a claim comes in incomplete?|What has it cost you, in staff time or in people unwilling to spend their own money?|What happens if people keep waiting this long to be repaid?|How soon should someone be repaid, and what would that take?|What have you tried to pay people back sooner?',
+  vendors:'How does a renewal get noticed, reviewed and decided?|Tell me about the last renewal that surprised you.|What did you not know before the deadline passed?|How many contracts renew this year, and how many have you reviewed?|How much time do you usually have left when a contract reaches you?|What did you pay for that nobody was using?|Which large renewal is next, and when is the last day to change it?|When would you want to know about a renewal, and what would you do then?|What do you use to keep track, and where does it fall short?',
+  budget:'How does a planned cost get into the forecast?|Tell me about the last cost that surprised you.|Why did you not see it sooner?|How often do the numbers move after you share them, and by how much?|What do you have to redo when a late cost appears?|Which decision went the wrong way or waited because of it?|What are you deciding this quarter that depends on this number?|What would make you confident enough in the number to act on it?|What have you tried to catch costs earlier?',
+  cash:'How do you work out how much cash is free to use?|Tell me about the last time the balance gave you the wrong idea.|What is hardest to see when you put it together?|How often do you rebuild that view, and how long does it take?|What do you hold back on when you are not sure?|What has holding extra cash, or being short, cost you?|What happens in the next tight month if the view stays the same?|If you were sure of the number, what would you fund first?|What have you tried to get a clearer view?',
+  ar:'What happens between sending an invoice and applying the payment?|Tell me about the last payment you could not match.|What was missing when the payment arrived?|How many payments are unmatched right now, and how old is the oldest?|What can you not plan until a deposit is matched?|How much cash is tied up in invoices that may already be paid?|What happens to your plans if this cash arrives a month later?|What would you do with that cash if it arrived sooner?|What have you tried with customers or the bank?',
+  growth:'What happens between someone accepting a job and being able to spend?|What went wrong or took too long with the last new starter?|What makes the setup slow?|How many people are joining, and how long does each one take to set up?|What work has grown faster than the team?|What has growth added to your costs that you did not expect?|When does the next group start, and what breaks first if nothing changes?|What would a smooth first day look like, for them and for you?|What have you changed to keep up with new people?',
+  staffing:'What does the team spend its hours on in a busy week?|Which work would you take off the team first, and why?|What makes that work take so long?|How many hours is that, and in which weeks?|What gets put off when the team is full?|What would the hire cost, and what would it need to deliver?|When do you have to decide on the hire, and what if you wait?|What would the team be doing a year from now if this went well?|What have you tried besides hiring?',
+  entities:'How do the numbers from each location come together?|What was hard to reconcile the last time you combined them?|What does each location do differently?|How many places report, and how long does combining them take?|What can you not compare between locations today?|What has that cost you, in time, audit work or a slow decision?|What new location or entity is coming that would add to this?|What would you like to compare across locations on day one of the month?|What have you tried to make them consistent?',
+  review:'How do you put together the records a reviewer asks for?|Which request took the most back and forth last time?|Why was that record hard to find?|How many requests come in, and how long do they take to answer?|What happens on your side while you wait for a record?|What did it add to the audit bill or to the team’s hours?|When is the next review, and what happens if it goes like the last one?|What would an easy review look like?|What have you done to have records ready sooner?',
+  payroll:'How does a pay change get from HR to the pay run?|Tell me about the last correction you had to make.|Why did that change arrive late?|How many late changes come in each cycle, and how long does each take?|When do you find out that the funding amount has changed?|What have corrections or rushed funding cost you?|What is changing on the team that would make this harder?|What would a pay run with no surprises look like?|What have you tried to get changes in earlier?',
+  strategy:'How do you decide what gets funded first?|Which goal is furthest from where you wanted it to be?|What is holding it back?|How far off is it, in dollars or time?|Which plans are waiting on it?|What does another quarter like the last one cost you?|What happens if next quarter looks like this one?|What has to be true at the end of the year for you to call it a success?|What have you already tried?',
+  other:'Can you walk me through how this works today?|Tell me about the last time it did not go as planned.|Why do you think it happens?|How often does that happen, and how long does it take to put right?|Who else is affected, and what do they have to wait for?|What has it cost, in money, time or a decision that waited?|What happens if this stays the way it is for another year?|If this were fixed, what would be different for you?|What have you tried, and what happened?'
+ }).map(([k,v])=>[k,v.split('|')]));
+ const painOf=r=>r?.memo?.pain||{};
+ const stageAsk=(r,id)=>funnels[r.source||!funnels[r.topic.id]?'other':r.topic.id][['process',...layers,'tried'].indexOf(id)];
+ // The person who does the work knows the first layers. The next person feels the effect. Finance weighs it.
+ function stageWho(r,id){
+  const last=r.ids[r.ids.length-1],who=(stages[id]||background[id]).who;
+  return who==='main'?r.ids[r.main]:who==='last'||['vp','cfo','ceo'].includes(last)?last:'vp'
+ }
+ // What an answer still lacks. A rule can only see the words, so you can overrule it.
+ const amount=/\b(?:(?:every|each|per|a|once|twice) (?:day|week|month|quarter|year|(?:mon|tues|wednes|thurs|fri)day)|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|several|few) (?:\w+ )?(?:minutes?|hours?|days?|weeks?|months?|times)|daily|weekly|\d+%)/i;
+ const thin={
+  problem:t=>t.split(/\s+/).length<5&&'Ask for a real example.',
+  cause:t=>t.split(/\s+/).length<4&&'Ask why once more.',
+  size:t=>!amount.test(t)&&'There is no number or time in this answer.',
+  consequence:t=>t.split(/\s+/).length<4&&'Ask who had to wait and for what.',
+  impact:t=>!/\$|\d|\b(?:decid\w*|decision|delay\w*|postpon\w*|paus\w*|cancel\w*|hir\w+|cost\w*|fees?|risk\w*|cash|budget|revenue|audit\w*|customers?|board|invest\w*|approv\w*)\b/i.test(t)&&'There is no money, risk or decision in this answer.',
+  urgency:t=>!/\d|\b(?:before|by|until|when|next|this|deadline|quarter|month|year|week|soon|board|audit|january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(t)&&'There is no date or event behind this.',
+  outcome:t=>t.split(/\s+/).length<4&&'Ask how they would measure it.'
+ };
+ // got, part or open. Nothing in your notes counts until you accept it as the customer’s answer.
+ const depthOf=(pain,dig,id)=>!pain[id]?'open':(dig?.[id]??!!thin[id]?.(pain[id]))?'part':'got';
+ const layerState=(r,id)=>depthOf(painOf(r),r.memo?.dig,id);
+ const learned=r=>layers.filter(k=>layerState(r,k)==='got');
+ const nextStage=r=>layers.find(k=>layerState(r,k)==='part')||layers.find(k=>layerState(r,k)==='open');
+ // "Nothing waits for it" answers the question and raises nothing.
+ const weighs=t=>!!t&&!/^(?:no|none|nope|nothing|nobody|no one|not (?:really|much|a|any)|never|it (?:doesn['’]t|does not|didn['’]t))\b/i.test(t.trim())&&status(normalized(t))!=='ok';
+ // How far the effect reaches, by what the customer said. It stays unconfirmed until they confirm the problem.
+ const reachLevels=['Not known yet','One person’s work','Another team','The business','A priority now'];
+ function reachOf(pain){
+  const has=k=>weighs(pain[k]);
+  return !has('problem')&&!has('consequence')&&!has('impact')?0:has('impact')?has('urgency')?4:3:has('consequence')?2:1
+ }
+ // Time and money. Each number says whether the customer gave it or it is a guess.
+ const perYear={week:52,month:12,quarter:4,year:1};
+ const moneyParts={people:'People doing it',hours:'Hours each time, per person',times:'Times it happens',rate:'Cost of one hour ($)',other:'Other cost per year ($)'};
+ function moneyOf(m={}){
+  const v=k=>Math.max(0,Number(m[k])||0),work=['people','hours','times','rate'],timed=work.every(k=>v(k)>0);
+  const used=[...(timed?work:[]),...(v('other')?['other']:[])],hours=timed?v('people')*v('hours')*v('times')*(perYear[m.unit]||52):0;
+  return {total:hours*v('rate')+v('other'),hours,used,guesses:used.filter(k=>!m.said?.includes(k)),missing:timed||!work.some(k=>v(k))?[]:work.filter(k=>!v(k))}
+ }
+ // Two digits are as much as an estimate can carry.
+ const dollars=n=>{const p=10**Math.max(0,Math.floor(Math.log10(n||1))-1);return '$'+(Math.round(n/p)*p).toLocaleString('en-US')};
+ // A note may already answer a step. It is offered for you to accept, because a note is not always the customer speaking.
+ function noteFor(r,id){
+  const used=Object.values(painOf(r)).join('\\n'),fits=f=>!f.maybe&&f.source!=='Your assumption'&&!used.includes(f.txt)&&f.v!=='ok';
+  return (id==='problem'?r.facts.find(f=>fits(f)&&f.v==='ask'):id==='size'?r.facts.find(f=>fits(f)&&amount.test(f.txt)):null)?.txt||''
+ }
+ const saidIn=memo=>[memo.note||'',...Object.values(memo.pain||{})].filter(Boolean).join('\\n');
  const HEARD='Customer answer · ';
  // Raise this number when a rule change cuts or files the same notes differently.
  const RULES=2;
- const decide=(r,state,note)=>({state,note,signature:r.now,rules:RULES});
+ const decide=(r,state,note)=>({...Object.fromEntries(['pain','dig','money'].filter(k=>r.memo?.[k]).map(k=>[k,r.memo[k]])),state,note,signature:r.now,rules:RULES});
  const overlap=(a,b)=>a.includes(b)||b.includes(a);
  // A new note reopens a decision. A later answer reopens it only if it disagrees.
  // A decision made under older rules saw the same notes cut or filed another way, so only disagreement reopens it.
@@ -1568,10 +1712,10 @@ const D=(()=>{
    more=false;
    for(const [key,memo] of Object.entries(a.answers)){
     const own=bundles.get(key);
-    if(!own||!memo.note||done.has(key))continue;
+    if(!own||!saidIn(memo)||done.has(key))continue;
     done.add(key);more=true;
     let current=[];
-    const mine=own.topic.id,said=read(memo.note).filter(x=>!entries.includes(x.txt)&&!heard.has(x.txt)).map(x=>{
+    const mine=own.topic.id,said=[...read(memo.note||'').map(x=>({...x,noted:true})),...Object.values(memo.pain||{}).flatMap(t=>read(t))].filter(x=>!entries.includes(x.txt)&&!heard.has(x.txt)).map(x=>{
      const l=normalized(x.txt),maybe=hedged.test(x.txt),v=maybe?'clue':x.turn?'ask':status(l),on=topicsIn(x.txt);
      // "It's the memos" after ruling out receipts is still a problem somebody has to place.
      const redirect=memo.state==='ruled'&&v==='ask'&&(x.turn||elsewhere.test(l));
@@ -1580,11 +1724,13 @@ const D=(()=>{
      const about=!redirect&&!back.length&&(on.includes(mine)||!on.length&&!elsewhere.test(l)&&(v==='ok'||/^(?:it|this|that|they|these|those)\b/.test(l)||v==='clue'&&/\b(?:it|this|that)\b/.test(l)&&l.split(' ').length<7));
      current=back.length?back:on.includes(mine)?[]:on;
      heard.set(x.txt,{source:HEARD+(mine==='other'?'Custom handoff':own.topic.name),maybe,turn:x.turn,from:key});
-     return {txt:x.txt,v,on:on.filter(k=>k!==mine),back,about}
+     return {txt:x.txt,v,on:on.filter(k=>k!==mine),back,about,noted:x.noted}
     });
     const about=v=>said.some(x=>x.about&&x.v===v),cleared=memo.state==='ruled'||!memo.state&&about('ok')&&!about('ask');
     for(const x of said){
      last=[];
+     // Funnel answers describe how work moves, so they name other topics often. Only a problem opens one.
+     if(!x.noted&&x.v!=='ask'&&!x.about&&!Object.hasOwn(a.assign,x.txt))continue;
      if(Object.hasOwn(a.assign,x.txt)||subject(x.txt).subs?.length){place(x.txt);continue}
      for(const k of x.back)add(k,x.txt,k);
      if(x.back.length)continue;
@@ -1595,7 +1741,7 @@ const D=(()=>{
    // Never lose a recorded answer. Its lead stays when the answer that raised it is reworded,
    // or when these rules would now file the same note under another topic.
    if(!more)for(const [key,memo] of Object.entries(a.answers)){
-    if(bundles.has(key)||!memo.state&&!memo.note)continue;
+    if(bundles.has(key)||!memo.state&&!saidIn(memo))continue;
     let was=[];try{was=JSON.parse(memo.signature)}catch{}
     for(const [txt,source,v] of was){
      const said=String(source).startsWith(HEARD);
@@ -1717,6 +1863,8 @@ const D=(()=>{
   const lead=open.find(r=>r.state==='yes')||open.find(r=>r.state==='ask')||open[0];
   const sig=JSON.stringify(rel.map(r=>r.sig).sort()),has=!!st&&st!=='none';
   const decision=u.decision&&u.sig===sig?u.decision:'',changed=!!u.decision&&!decision,missing=[];
+  // What the customer said in the pain funnel counts here too.
+  const told=painOf(lead),today=u.today||told.process||'',impact=u.impact||told.impact||told.size||'';
   let verdict,why;
   if(decision==='no'){verdict='no';why='You decided this would not help. New evidence on the topic reopens the question.'}
   else if(st==='limited'||has&&lead&&active(lead.state)){verdict='fix';why=st==='idle'?'They already have access and the notes describe a problem it may touch. Learn why it is not used before suggesting anything new.':'They already use this and something is not working. Find the cause before suggesting anything new.'}
@@ -1725,20 +1873,20 @@ const D=(()=>{
   else{
    if(!st)missing.push(['status','Check whether they already have it.']);
    if(lead.state!=='yes')missing.push(['problem','Hear the customer confirm the problem. Record it on the lead.']);
-   if(!u.today)missing.push(['today','Learn how they handle it today.']);
-   if(!u.impact)missing.push(['impact','Learn what it costs them in time, money or decisions.']);
+   if(!today)missing.push(['today','Learn how they handle it today.']);
+   if(!impact)missing.push(['impact','Learn what it costs them in time, money or decisions.']);
    for(const n of p.needs)if(!['using','limited'].includes(usage(n).status))missing.push(['needs','Confirm '+products[n].name+' is in use. This product depends on it.']);
    if(decision!=='yes')missing.push(['decision','Check the plan, country and connections, then decide whether it would improve the result.']);
    verdict=missing.length?'ask':'raise';
    why=missing.length?'The notes touch work this product supports. That is a reason to ask, not a reason to sell.':'The customer confirmed the problem, you know what it costs them and you checked that this could improve it.'
   }
-  return {id,p,u,st,rel,open,lead,sig,decision,changed,missing,verdict,why}
+  return {id,p,u,st,today,impact,rel,open,lead,sig,decision,changed,missing,verdict,why}
  }
  const allFits=()=>Object.keys(products).map(fitFor).sort((a,b)=>verdictOrder.indexOf(a.verdict)-verdictOrder.indexOf(b.verdict));
  // A mention is shown for review. It never sets a status.
  function mentions(id){
   const a=company();
-  return [...(a.sources||[]),...split(a.body).map(txt=>({txt,source:'Account note'})),...Object.values(a.answers).flatMap(x=>split(x.note||'')).map(txt=>({txt,source:'Customer answer'}))].filter(x=>/\bRamp(?:['’]s)?\b(?! up\b)/.test(x.txt)&&products[id].rx.test(x.txt))
+  return [...(a.sources||[]),...split(a.body).map(txt=>({txt,source:'Account note'})),...Object.values(a.answers).flatMap(x=>split(saidIn(x))).map(txt=>({txt,source:'Customer answer'}))].filter(x=>/\bRamp(?:['’]s)?\b(?! up\b)/.test(x.txt)&&products[id].rx.test(x.txt))
  }
  function fitQuestion(x){
   const who=x.lead?x.lead.ids[x.lead.main]:x.p.who[0],gap=x.missing[0]?.[0];
@@ -1980,6 +2128,20 @@ const D=(()=>{
   let [from,mid,to]=r.ids.map(k=>get(k).title);
   return (r.state==='ok'||r.state==='ruled')?'Leave this alone unless a new example emerges.':'If it matters, invite '+from+' and '+mid+' to review one real example. Agree on one measure and who will check it.' 
  }
+ // The funnel drawn. Its fill shows how much is known, and the scale beside it shows how far the effect reaches.
+ const stateWords={got:'Answered',part:'Dig deeper',open:'Open'};
+ function funnelArt(pain,dig,sure,money,at=''){
+  const st=k=>depthOf(pain,dig,k),level=reachOf(pain),sum=moneyOf(money),n=s=>layers.filter(k=>st(k)===s).length;
+  return '<div class="fart"><div><b class="fhead">Layers</b><div class="ffunnel">'+layers.map((k,i)=>'<button data-layer="'+k+'" class="'+st(k)+'" style="--i:'+i+'"'+(at?' aria-pressed="'+(k===at)+'"':'')+' aria-label="'+stages[k].name+'. '+stateWords[st(k)]+'"><span>'+stages[k].name+'</span></button>').join('')+'</div></div>'+
+   '<div><b class="fhead">Level of impact</b><ol class="freach'+(sure?' sure':'')+'" aria-label="Level of impact. '+reachLevels[level]+(level?sure?', confirmed':', not confirmed':'')+'">'+[4,3,2,1].map(i=>'<li class="'+(i<=level?'on':'')+(i===level?' now':'')+'">'+reachLevels[i]+'</li>').join('')+'</ol></div></div>'+
+   '<p class="fsum"><b>'+(n('open')===layers.length?'All '+layers.length+' layers are still open.':n('got')===layers.length?'Every layer is answered.':(layers.length-n('got'))+' of '+layers.length+' layers left to dig.')+'</b> '+(n('open')===layers.length||n('got')===layers.length?'':[[n('got'),'answered'],[n('part'),'partly'],[n('open'),'open']].filter(x=>x[0]).map(x=>x.join(' ')).join(', ')+'. ')+
+   (level?(sure?'The customer confirmed the problem.':'Impact is not confirmed yet.'):'')+(sum.total?' About '+dollars(sum.total)+' a year'+(sum.guesses.length?', an estimate.':'.'):'')+'</p>'
+ }
+ function funnelCard(r,shown=''){
+  const k=nextStage(r),q=k&&stageAsk(r,k);
+  return '<div class="fcard"><h3>Pain funnel</h3>'+funnelArt(painOf(r),r.memo.dig,r.state==='yes',r.memo.money)+
+   (k?'<p><b>Dig next. '+stages[k].name+'</b>'+(q===shown?'':'<br>Ask the '+esc(get(stageWho(r,k)).title)+'. “'+esc(q)+'”')+'</p>':'<p>Agree on one next step.</p>')+button('openFunnel','Open the funnel')+'</div>'
+ }
  function workPanel(s){
   let r=s.r,p=s.p,m=r.memo,ix=routes.indexOf(r),t=r.topic,e=signal(r);
   let h=line('<span class="caption">Lead '+(ix+1)+' of '+routes.length+'</span>',tag(r.state))+'<h2>'+esc(r.name)+'</h2>';
@@ -1991,12 +2153,11 @@ const D=(()=>{
   if(r.state!=='unknown'){
    let q=question(r,s.j);
    h+='<div class="prompt"><h3>'+icon('chat')+' Ask the '+esc(p.title)+'</h3><p>“'+esc(q)+'”</p>'+
-     section('Go deeper','<p>What did you have to do next?</p><p>How often does that happen? How much time did it take last time?</p><p>What, if anything, was delayed because of it?</p>')+
      section('Ask the other people',r.ids.map((id,j)=>j===s.j?'':'<p><b>'+esc(get(id).title)+'</b><br>'+esc(question(r,j))+'</p>').join(''))+'</div>';
+   if(!['ok','ruled'].includes(r.state)||learned(r).length)h+=funnelCard(r,q);
    const joint=connection(r);
    if(joint)h+=section('Check a related handoff',factBlock(signal(joint.other))+'<p>'+esc(joint.q)+'</p>'+button('relatedLead','See '+joint.other.name,'link'),true);
    h+=section('What would rule this out?','<p>'+esc(t.disprove)+'</p>');
-   h+=section('Connect Accounting to Finance','<p><b>Senior Accounting Manager</b><br>What did your team have to check or correct on the last example?</p><p><b>VP of Finance</b><br>Which decision, if any, had to wait for that work?</p>');
   }
   if(r.state!=='unknown')h+='<div class="dactions">'+button('outcome','Record answer','primary')+button('reassign2','Edit mapping')+'</div>';
   if(m.note)h+=factBlock({source:'Your follow up',txt:m.note});
@@ -2017,7 +2178,7 @@ const D=(()=>{
   $('prev').textContent=isOrg()?'Back':'Call plan';$('prev').disabled=false;
   $('mobileCount').textContent=isOrg()?(i+1)+' of '+spec.length:(routes.indexOf(s.r)+1)+' of '+routes.length;
   bind('relatedLead',()=>follow(connection(s.r).other));bind('focusPerson',()=>jump(s.person));bind('changeRole',()=>roleForm(s.person));bind('viewPerson',()=>jump(s.person));
-  bind('reassign',()=>routeDialog(s.r));bind('reassign2',()=>routeDialog(s.r));
+  bind('openFunnel',()=>funnel(s.r));n.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>funnel(s.r,b.dataset.layer));bind('reassign',()=>routeDialog(s.r));bind('reassign2',()=>routeDialog(s.r));
   bind('customerRole',()=>openPeople(s.person));bind('outcome',()=>record(s.r));bind('returnFacts',()=>editFacts());
   n.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>follow(routes[+b.dataset.route]));
   n.querySelectorAll('[data-product]').forEach(b=>b.onclick=()=>openProduct(b.dataset.product));
@@ -2083,6 +2244,71 @@ const D=(()=>{
    const next=fresh('ask')||['ok','ruled'].includes(routes.find(x=>x.key===r.key)?.state)&&fresh('clue');
    commit(next&&(()=>follow(next)))})
  }
+ // One line in the spirit of each method, built from this topic where it can be.
+ function sayIt(r,id,pain){
+  const heard=pain.consequence||pain.problem;
+  if(id==='problem'&&!r.source&&r.topic.id!=='other')return 'I could be wrong, but here is my guess. '+r.topic.problem+' How close is that?';
+  if(id==='cause')return stageAsk(r,'tried');
+  if(id==='impact'&&heard)return 'The team told me this. '+heard.replace(/([^.!?])$/,'$1.')+' What does that change for you?';
+  if(id==='urgency')return 'It sounds like you could live with this. Is it worth fixing at all?';
+  return ''
+ }
+ // One set of answers, seen three ways. Text typed in one view stays when the view changes.
+ function funnel(r,at='',frame='layers'){
+  const a=company(),draft={...painOf(r),...a.deal},dig={...r.memo.dig},money={...r.memo.money,said:[...(r.memo.money?.said||[])]},steps={...background,...stages,...dealSteps};
+  const direct=!!at;at=at||nextStage(r)||'outcome';
+  modal('Pain funnel · '+r.name,'<div class="fviews" role="group" aria-label="Framework">'+Object.entries(frames).map(([k,f])=>'<button data-frame="'+k+'">'+f.name+'</button>').join('')+'</div><p class="small" id="fNote"></p><div id="fBoard"><div id="fNav"></div><div id="fEdit"></div></div>'+
+   '<label class="excerpt"><input type="checkbox" id="fYes"'+(r.state==='yes'?' checked':'')+'><span>The customer confirmed this is a problem worth fixing</span></label>'+
+   '<div class="dactions actionEnd">'+button('saveFunnel','Save answers','primary')+'</div>');
+  const st=k=>stages[k]?depthOf(draft,dig,k):draft[k]?'got':'open';
+  function nav(){
+   const item=k=>'<button data-layer="'+k+'" class="fitem '+st(k)+'" aria-pressed="'+(k===at)+'"><span>'+steps[k].name+'</span><small>'+stateWords[st(k)]+'</small></button>';
+   $('fNote').textContent=frames[frame].note;
+   $('fNav').innerHTML=frame==='layers'?item('process')+funnelArt(draft,dig,$('fYes').checked,money,at):frames[frame].groups.map(([name,ks])=>(ks.length===1&&steps[ks[0]].name===name?'':'<b class="fhead">'+name+'</b>')+ks.map(item).join('')).join('');
+   dialog.querySelectorAll('[data-frame]').forEach(b=>pressed(b,b.dataset.frame===frame));
+   $('fNav').querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{at=b.dataset.layer;nav();edit();if(innerWidth<=700)$('fEdit').scrollIntoView({block:'nearest'});$('fNav').querySelector('[data-layer="'+at+'"]').focus({preventScroll:true})})
+  }
+  function gap(){
+   if(!stages[at])return;
+   const why=draft[at]&&thin[at](draft[at]);
+   $('fGap').hidden=!draft[at];$('fDig').checked=st(at)==='part';$('fWhy').textContent=why?' '+why:''
+  }
+  function edit(){
+   const x=steps[at],deal=!!dealSteps[at],hint=!draft[at]&&stages[at]&&noteFor(r,at),line2=sayIt(r,at,draft);
+   $('fEdit').innerHTML='<h3>'+x.name+(x.about?' <small>'+x.about+'</small>':'')+'</h3><p class="small">'+(deal?'Applies to the whole account':'Ask the '+esc(get(stageWho(r,at)).title))+'</p><p class="say">“'+esc(deal?x.ask:stageAsk(r,at))+'”</p>'+
+    '<p class="small"><b>Listen for.</b> '+x.listen+'</p>'+(x.tip?'<p class="small"><b>'+x.tip[0]+'.</b> '+x.tip[1]+(line2?' “'+esc(line2)+'”':'')+'</p>':'')+
+    (hint?'<p class="notice">Your notes say “'+esc(hint)+'” <button class="link" id="fUse">Use this as the answer</button></p>':'')+
+    '<label for="fText">What the customer said</label><textarea id="fText" rows="3">'+esc(draft[at]||'')+'</textarea>'+
+    (stages[at]?'<label class="fgap" id="fGap"><input type="checkbox" id="fDig"><span>There is more to dig here.<span id="fWhy"></span></span></label>':'')+
+    (at==='impact'?section('Put a number on it','<div class="fmoney">'+Object.entries(moneyParts).map(([k,label])=>'<div><label for="m_'+k+'">'+label+'</label><div><input id="m_'+k+'" type="number" min="0" step="any" inputmode="decimal" value="'+esc(money[k]??'')+'">'+(k==='times'?'<select id="m_unit" aria-label="How often">'+Object.keys(perYear).map(u=>tselect(u,'a '+u,money.unit||'week')).join('')+'</select>':'')+'<label class="fsaid"><input type="checkbox" id="s_'+k+'"'+(money.said.includes(k)?' checked':'')+'>Customer said this</label></div></div>').join('')+'</div><div id="fTotal" role="status"></div>',moneyOf(money).total>0):'');
+   gap();
+   $('fText').oninput=()=>{draft[at]=$('fText').value.trim();delete dig[at];gap();nav()};
+   if($('fDig'))$('fDig').onchange=()=>{dig[at]=$('fDig').checked;nav()};
+   bind('fUse',()=>{draft[at]=hint;edit();nav();$('fText').focus()});
+   if(at!=='impact')return;
+   const total=()=>{
+    const s=moneyOf(money),num=k=>Number(money[k]).toLocaleString('en-US');
+    $('fTotal').innerHTML=!s.total?'<p class="small">'+(s.missing.length?'Still needed: '+s.missing.map(k=>moneyParts[k].toLowerCase()).join(', ')+'.':'Fill in what you know. Leave a guess unticked.')+'</p>':
+     '<p class="ftotal'+(s.guesses.length?'':' sure')+'"><b>About '+dollars(s.total)+' a year</b>'+(s.hours?num('people')+' × '+num('hours')+' hours × '+num('times')+' a '+(money.unit||'week')+' × $'+num('rate')+' an hour'+(s.used.includes('other')?', plus $'+num('other'):'')+'. ':'')+(s.guesses.length?'Estimate. Your guess: '+s.guesses.map(k=>moneyParts[k].toLowerCase()).join(', ')+'.':'Every number came from the customer.')+(s.missing.length?' Not counted yet: '+s.missing.map(k=>moneyParts[k].toLowerCase()).join(', ')+'.':'')+'</p>'+
+     '<p class="small">Check it with them. “I get about '+dollars(s.total)+' a year. What would you change in that?”'+(s.hours?' Hours only become savings if the team would do something else with them.':'')+'</p>'
+   };
+   for(const k of Object.keys(moneyParts)){
+    $('m_'+k).oninput=()=>{money[k]=$('m_'+k).value;total();nav()};
+    $('s_'+k).onchange=()=>{money.said=$('s_'+k).checked?[...money.said,k]:money.said.filter(x=>x!==k);total();nav()}
+   }
+   $('m_unit').onchange=()=>{money.unit=$('m_unit').value;total();nav()};total()
+  }
+  dialog.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>{frame=b.dataset.frame;const all=frames[frame].groups.flatMap(g=>g[1]);if(!all.includes(at))at=all.find(k=>!draft[k])||all[0];nav();edit()});
+  $('fYes').onchange=nav;nav();edit();if(direct&&innerWidth<=700)$('fEdit').scrollIntoView();
+  bind('saveFunnel',()=>{
+   const pick=from=>Object.fromEntries(Object.keys(from).filter(k=>draft[k]).map(k=>[k,draft[k]])),pain=pick({...background,...stages}),yes=$('fYes').checked;
+   if(yes&&!pain.problem&&!r.memo.note){frame='layers';at='problem';nav();edit();return error('Write down the problem in the customer’s words before you mark it confirmed.')}
+   // A decision that still holds stays as it was. Otherwise the box decides.
+   const state=yes?'yes':r.state==='yes'?'':r.memo.state||'',keep=!yes&&r.state!=='yes'&&r.memo.state;
+   a.answers[r.key]={...(keep?r.memo:decide(r,state,r.memo.note||'')),pain,dig:Object.fromEntries(Object.entries(dig).filter(([k])=>pain[k])),money};a.deal=pick(dealSteps);
+   commit(()=>{parse();const now=routes.find(x=>x.key===r.key);if(now)follow(now);else render()})
+  })
+ }
  function accounts(){
   modal('Accounts','<p>Each account keeps its own facts, roles and decisions in this browser.</p><div class="dlist">'+data.accounts.map((a,i)=>'<button data-account="'+i+'">'+esc(a.name)+'<small>'+(a.uid===data.active?'Open':a.sample?'Example':'Saved here')+'</small></button>').join('')+'</div>'+
    '<div class="dactions">'+button('addCo','New account','primary')+button('editCo','Edit this account')+'</div>'+
@@ -2126,8 +2352,8 @@ const D=(()=>{
   if(ask)h+='<div class="prompt"><h3>'+icon('chat')+' Ask the '+esc(get(ask.who).title)+'</h3><p>“'+esc(ask.q)+'”</p></div>';
   h+='<div class="dactions">'+button('editProduct','Update this product','primary')+'</div>';
   if(x.rel.length)h+=section('Evidence from your notes ('+x.rel.length+')',x.rel.map(r=>factBlock(signal(r))+'<div class="dlist"><button data-route="'+routes.indexOf(r)+'">'+esc(r.name)+tag(r.state)+'</button></div>').join(''),true);
-  if(u.today)h+=factBlock({source:'How they handle it today',txt:u.today});
-  if(u.impact)h+=factBlock({source:'What it costs them',txt:u.impact});
+  if(x.today)h+=factBlock({source:'How they handle it today',txt:x.today});
+  if(x.impact)h+=factBlock({source:'What it costs them',txt:x.impact});
   h+=section('Check the setup','<ul class="gaps">'+p.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>',x.verdict==='fix');
   h+=section('When it would not help',(x.lead?'<p>'+esc(x.lead.topic.disprove)+'</p>':'')+'<p>'+esc(p.limits)+'</p>');
   h+=section('Who it could help','<p>'+esc(p.who.map(k=>get(k).title).join(', '))+'</p><p>'+esc(p.outcome)+'</p>');
@@ -2154,7 +2380,7 @@ const D=(()=>{
   modal(x.p.name,dropdown('What does the customer have?','pStatus',statusOptions(x.st))+
    '<div id="pKnown">'+field('Where does this come from?','pSource',u.source||'',0,'For example, account record on December 12')+'</div>'+
    '<div id="pStuck">'+dropdown('What is in the way?','pBlock',Object.entries(blockers).map(([k,v])=>tselect(k,v[0],u.blocker||'')).join(''))+'</div>'+
-   '<div id="pNew">'+field('How do they handle it today?','pToday',u.today||'',2,'What the customer told you, including what works')+field('What does it cost them?','pImpact',u.impact||'',2,'Time, money or a decision that waited')+'</div>'+
+   '<div id="pNew">'+field('How do they handle it today?','pToday',x.today,2,'What the customer told you, including what works')+field('What does it cost them?','pImpact',x.impact,2,'Time, money or a decision that waited')+'</div>'+
    dropdown('Would this product help?','pDecision',tselect('','Not decided yet',x.decision)+tselect('yes','Yes, I checked the plan and setup',x.decision)+tselect('no','No, it is not a fit',x.decision))+
    field('Why?','pReason',u.reason||'',2,'What you checked, or why it would not help')+
    '<p class="small">Saying yes does not make it worth raising. The customer also has to confirm the problem on the lead.</p><div class="dactions actionEnd">'+button('saveP','Save','primary')+'</div>');
@@ -2312,7 +2538,7 @@ const D=(()=>{
    a.sample=!!(a.sample&&a.name===name&&a.body===body&&!sources.length&&!assume);
    if(!a.sample)a.products=Object.fromEntries(Object.entries(a.products||{}).filter(([,u])=>!u.demo));
    Object.assign(a,{name,body,sources,assume});
-   const currentNotes=new Set([...Object.values(a.answers).flatMap(x=>split(x.note||'')),...uncut(body),...uncut(assume),...sources.map(s=>s.txt)]);
+   const currentNotes=new Set([...Object.values(a.answers).flatMap(x=>split(saidIn(x))),...uncut(body),...uncut(assume),...sources.map(s=>s.txt)]);
    a.assign=Object.fromEntries(Object.entries(a.assign).filter(([txt])=>currentNotes.has(txt)));
    focus='cfo';commit()
   });attached();
@@ -2320,6 +2546,8 @@ const D=(()=>{
  }
  // The same plan to look at. Each lead shows who to ask in the order work moves between them.
  // A fact, a guess and what would rule it out look different, so a guess never reads as a finding.
+ // The agreement at the start, as Sandler teaches it. Time, purpose, their questions and an honest ending.
+ const contract='We have 30 minutes. I would like to understand how this works for you, and you can ask me anything. At the end, can we decide together whether a next step makes sense? No is a fine answer.';
  function planView(priority,cleared,inUse,talk){
   const step=(key,ico,title,note,body)=>'<section class="pstep">'+emblem(key,ico)+'<div><h3>'+title+(note?' <small>'+note+'</small>':'')+'</h3>'+body+'</div></section>';
   const say=q=>'<p class="say">“'+esc(q)+'”</p>',plural=(n,one)=>n+' '+one+(n===1?'':'s');
@@ -2333,7 +2561,7 @@ const D=(()=>{
     '<div class="clue"><b>'+icon('chat',17)+'Possible, not confirmed</b>'+esc(hint(r))+'</div>'+
     '<div class="ok"><b>'+icon('check',17)+'What would rule it out</b>'+esc(r.topic.disprove)+'</div></div>'+
     (near?'<p class="plink">'+icon('link')+'<span><b>Links to '+esc(near.other.name)+'.</b> “'+esc(near.q)+'”</span></p>':'')+
-    (r.memo.note?factBlock({source:'Previous answer',txt:r.memo.note}):'')+
+    planFunnel(r)+(r.memo.note?factBlock({source:'Previous answer',txt:r.memo.note}):'')+
     (rest.length?section('More evidence ('+rest.length+')',rest.map(factBlock).join('')):'')+'</div></details>'
   };
   let leads=known.map(lead).join('');
@@ -2352,15 +2580,22 @@ const D=(()=>{
    fix.map(x=>{const q=fitQuestion(x);return '<div class="pfix ask"><div class="line"><b>'+esc(x.p.name)+'</b>'+fitTag(x.verdict)+'</div><p class="small">'+esc(usageLabels[x.st]+' · '+(x.u.source||'source not recorded'))+'</p><p class="small">'+esc(x.why)+'</p>'+(q?say(q.q)+'<p class="small">Ask the '+esc(get(q.who).title)+'. Then check the setup.</p>':'')+'<ul>'+x.p.checks.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></div>'}).join('')+
    (ask.length?'<ol class="pkey">'+checks.map((c,i)=>'<li><span class="pdot">'+(i+1)+'</span>'+c[1]+'</li>').join('')+'</ol>'+ask.map(product).join(''):'');
   return '<div id="planView">'+
-   step('plan','chat','Open','Let them set the agenda',say('What has worked well so far, and what would be most useful to cover today?')+(reports.length?'<div class="plines">'+reports.map(x=>'<span>'+icon('people',18)+esc(x.txt)+'</span>').join('')+'</div>':''))+
+   step('plan','chat','Open','Let them set the agenda',say('What has worked well so far, and what would be most useful to cover today?')+'<p class="plink">'+icon('check')+'<span><b>Agree how the call will run.</b> “'+contract+'”</span></p>'+(reports.length?'<div class="plines">'+reports.map(x=>'<span>'+icon('people',18)+esc(x.txt)+'</span>').join('')+'</div>':''))+
    step('plan','trend','Explore one lead',known.length>1?'Start with the first. The rest are backups':'',leads)+
    step('plan','link','Connect the teams','Follow the work from Accounting to Finance','<div class="pchain">'+person('am','','Could you show me what your team had to correct last time?')+person('vp','','What changed for you while that was being worked out?')+'</div><p class="plink">'+icon('chat')+'<span>How often does that happen? What did it cost in time or missed opportunities?</span></p>')+
    (products?step('plan','card','Ramp products','Only after they describe the problem',products):'')+
    step('plan','check','Close','Agree on one next step','<div class="pclose">'+[['trend','What feels worth fixing?'],['people','Who should review one example with us?'],['order','When can we meet?'],['match','How will we know it helped?']].map(([i,q])=>'<div>'+emblem('plan',i)+q+'</div>').join('')+'</div>')+'</div>'
  }
+ // In the plan the next question is in view. The other layers stay folded.
+ function planFunnel(r){
+  const k=nextStage(r),level=reachOf(painOf(r)),row=id=>'<li><b>'+stages[id].name+'.</b> '+(painOf(r)[id]?esc(painOf(r)[id])+(layerState(r,id)==='part'?' <small>Dig deeper</small>':''):'“'+esc(stageAsk(r,id))+'” <small>'+esc(get(stageWho(r,id)).title)+'</small>')+'</li>';
+  return '<div class="pfunnel"><div class="fstrip" role="img" aria-label="'+learned(r).length+' of '+layers.length+' layers answered">'+layers.map(id=>'<i class="'+layerState(r,id)+'"></i>').join('')+'</div>'+
+   (k?'<p class="plink">'+icon('trend')+'<span><b>Then dig into '+stages[k].name.toLowerCase()+'.</b> “'+esc(stageAsk(r,k))+'”</span></p>':'')+'</div>'+
+   section('Pain funnel, '+learned(r).length+' of '+layers.length+' answered'+(level?' · '+reachLevels[level]+(r.state==='yes'?'':', not confirmed'):''),'<ol class="flist">'+layers.map(row).join('')+'</ol>')
+ }
  function brief(){
   const a=company(),priority=routes.filter(r=>!['ok','ruled'].includes(r.state)),cleared=routes.filter(r=>['ok','ruled'].includes(r.state));
-  const plan=[a.name+' · Call plan','','Open with the customer','What has worked well so far, and what would be most useful to cover today?',''];
+  const plan=[a.name+' · Call plan','','Open with the customer','What has worked well so far, and what would be most useful to cover today?','Agree how the call will run. '+contract,''];
   if(reports.length)plan.push('Reporting lines from your notes',...reports.map(x=>x.txt),'');
   if(!priority.length)plan.push('There are no open issues to assume. Ask about priorities for the next six months.');
   for(const [i,r] of priority.entries()){
@@ -2368,6 +2603,13 @@ const D=(()=>{
    if(r.memo.note)plan.push('Previous answer. '+r.memo.note);
    if(r.state==='unknown')plan.push('Who handles this and who depends on them?');
    else [r.main,...r.ids.map((_,j)=>j).filter(j=>j!==r.main)].forEach(j=>plan.push(get(r.ids[j]).title+'  '+question(r,j)));
+   if(r.state!=='unknown'){
+    // The first topic gets three questions to dig with. The backups get one.
+    const left=layers.filter(k=>layerState(r,k)!=='got'),sum=moneyOf(r.memo.money),heard=layers.filter(k=>painOf(r)[k]);
+    if(heard.length)plan.push('They said',...heard.map(k=>stages[k].name+'  “'+painOf(r)[k]+'”'));
+    if(sum.total)plan.push('Cost  about '+dollars(sum.total)+' a year'+(sum.guesses.length?', an estimate with '+sum.guesses.length+' of '+sum.used.length+' numbers guessed':', all from the customer'));
+    if(left.length)plan.push('Dig next',...left.slice(0,i?1:3).map(k=>stages[k].name+'  '+get(stageWho(r,k)).title+'  '+stageAsk(r,k)))
+   }
    if(connection(r))plan.push('Check the connection. '+connection(r).q);
    plan.push('Listen for what would rule this out. '+r.topic.disprove,'')
   }
@@ -2387,6 +2629,7 @@ const D=(()=>{
    }
    plan.push('')
   }
+  if(Object.keys(a.deal||{}).length)plan.push('How they decide',...Object.entries(a.deal).map(([k,v])=>dealSteps[k].name+'. '+v),'');
   plan.push('Close the conversation','What feels worth fixing? If it matters, who should review one example with us, when can we meet and how will we know it helped?');
   const txt=plan.join('\n');
   modal('Call plan · '+a.name,'<p class="small">Start with one lead. These are prompts to guide the conversation. Verify the account’s priorities before recommending a change.</p><div class="dactions">'+button('copyPlan','Copy plan','primary')+button('savePlan','Save as text')+(window.claude?'':button('printPlan','Print or save as PDF'))+'</div>'+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details>');
