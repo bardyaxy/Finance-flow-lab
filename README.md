@@ -57,7 +57,11 @@ The clock counts words as if they were spoken, so typing slowly costs nothing. E
 
 ## How to interpret it
 
-Local rules match language against 24 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself. A role assignment is an example until you verify it with the customer. **Move this note** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
+Local rules match language against 25 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself.
+
+Say who told you what, such as “Finance says we have 12 overdue invoices” and “Procurement says there are 20.” When two people tell it differently or give different numbers for the same thing, both notes stay in view and the topic stays open, whichever came last. The app catches this only when both notes are about the same workflow. It does not decide who is right.
+
+A role assignment is an example until you verify it with the customer. **Move this note** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
 
 Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices. Use a trusted device and remove customers under **Switch company** when finished.
 
