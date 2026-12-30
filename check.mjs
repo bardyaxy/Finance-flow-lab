@@ -709,5 +709,11 @@ assert.equal(box.write(props,key,{pain:{},dig:{},yes:false,ruled:true,note:'It t
 // A damaged record is skipped.
 assert.equal(box.record([null,7,{id:'a'},{id:'b',at:1,moves:[null,{do:'x'},{do:'got',key:'recon',layer:'__proto__'},{do:'topic',key:'recon'}]}])[0].moves.length,1);
 }
+// Practice calls and live calls are kept in different places, and a practice call saved in the wrong one is put back.
+assert.equal(src.match(/function keepCall\(/g).length,1);assert.equal(src.match(/function keepLive\(/g).length,1);
+// The practice window has its own #live, so the full window styles must not reach it.
+assert.doesNotMatch(page,/#live(?![A-Za-z])/);
+{const box={};runInNewContext(model+take('function keepLive(','function liveView(')+';const icon=()=>"";globalThis.go=()=>{const s={id:"p",at:1,team:[],case:{},turns:[{me:true,t:"Hi"}]};keepCall(s);keepLive({id:"l",at:2,minutes:25,who:[],moves:[]});const a=company(),kept=[a.practice.map(x=>x.id).join(),a.live.map(x=>x.id).join()];a.practice=[];a.live.push(s);const moved=rescueCalls(a);return [...kept,moved,a.practice[0].id,a.live.length,rescueCalls(a)].join(" ")}',box);
+assert.equal(box.go(),'p l true p 1 false')}
 console.log('Passed live call, account, name, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
 
