@@ -9,6 +9,8 @@
 <meta name="claude:search" content="Finance Flow Lab is a call preparation map for account managers who talk to finance teams. Type or import notes about a customer and it sorts them into finance workflows, shows who hands work to whom, suggests questions and builds a call plan. Ask Claude reads the notes by meaning and suggests what could connect them. It also has an org chart, practice conversations and a step by step purchase example.">
 <style>
 *{box-sizing:border-box}
+/* Every color here is chosen for a light page. Without this, a dark device or a dark viewer turns windows and form controls black. */
+:root{color-scheme:only light!important}
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#172840;--muted:#536780;--line:#d9e2ec;--primary:#205bdb;--good:#087366;--warn:#9b5105;--ink:#15243c;--free:#087b70;--held:#eea430;--paid:#788ba7}
 body,h1,h2,h3,p{margin:0}
 body{background:#f6f9fc;font-size:1rem;line-height:1.45}
@@ -119,7 +121,7 @@ details[open]>summary:after{content:"−"}
 .stage .trail{margin:7px 0 0;border-radius:6px;height:31px}
 .stage .trail i{display:grid;place-items:center;font-size:.92rem;font-style:normal;color:white;background:#087b70;font-weight:600}
 .chart p{margin:18px 0 0;color:var(--muted)}
-dialog{width:min(92vw,570px);max-height:88dvh;border:1px solid var(--line);border-radius:20px;padding:26px;color:var(--ink);box-shadow:0 15px 60px #19283e30}
+dialog{width:min(92vw,570px);max-height:88dvh;border:1px solid var(--line);border-radius:20px;padding:26px;background:#fff;color:var(--ink);box-shadow:0 15px 60px #19283e30}
 dialog::backdrop{background:#0d1f3b73;backdrop-filter:blur(3px)}
 dialog h2{font-size:1.4rem}
 dialog h3{margin:19px 0 4px}
