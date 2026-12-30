@@ -369,7 +369,7 @@ aside{border-left:0;border-top:1px solid var(--line);flex-direction:column-rever
 #planRoom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;padding:10px 14px;border-radius:12px;background:#eff5ff;font-weight:600;color:#173f8c}
 #dm #planRoom label{margin:0;font:inherit;color:inherit}#dm #planRoom select{width:auto;max-width:100%;min-height:40px;margin:0;padding:6px 10px;border:1.5px solid var(--line);border-radius:9px;background:#fff;color:var(--primary);font:inherit}
 .pchip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 11px;border:1.5px solid var(--primary);border-radius:20px;background:#fff;color:#173f8c;font-weight:600;text-align:left}
-.pmin{font-size:.85rem;font-weight:600;color:#3d5c8c;white-space:nowrap}.sline .pmin{display:block}
+.pmin{font-size:.85rem;font-weight:600;color:#3d5c8c;white-space:nowrap}.sline .pmin{display:block}.scard .pmin{margin-left:10px}#dm #planRoom .pchip~#roomAdd{width:165px}
 .sline{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:10px}#dm .sline p{margin:0}.sline small{display:block;margin-top:4px;font-size:.92rem;font-weight:450;color:#3d5c8c}
 .scard{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;border:1.5px solid var(--edge);border-radius:14px;padding:14px 16px;margin:12px 0;break-inside:avoid}
 .scard>i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.9rem;font-weight:650;color:#fff;background:var(--status)}
@@ -3834,17 +3834,18 @@ const D=(()=>{
   const m=company().meeting||{},n=Math.round(+m.minutes);
   return {who:[...new Set(Array.isArray(m.who)?m.who:[])].filter(id=>typeof id==='string'&&Object.hasOwn(people,id)).slice(0,4),minutes:n>=5&&n<=240?n:0}
  }
- const financeFor=r=>seat(stageWho(r,'impact'));
+ // Whoever leads finance can weigh the effect, so a CFO stands in for a VP of Finance who is not there.
+ const financeIn=(r,who)=>[seat(stageWho(r,'impact')),'vp','cfo'].find(id=>who.includes(id));
  // What someone can add to a topic. 3 does the work, 2 is in the handoff or manages whoever does it, 1 weighs the effect.
  function partIn(r,id){
   const main=r.ids[r.main];
-  return id===main?3:r.ids.includes(id)||parents[main]===id&&id!==financeFor(r)?2:id===financeFor(r)?1:0
+  return id===main?3:r.ids.includes(id)||parents[main]===id&&!financeIn(r,[id])?2:financeIn(r,[id])?1:0
  }
  // A confirmed problem leads, then one from the notes, then a possible one. Within those, the topic these people can say most about.
  // Two people who disagree are worth asking about only when one of them is there.
  function roomValue(r,who){
-  const parts=who.map(id=>partIn(r,id)),best=Math.max(...parts),there=r.torn?.some(f=>who.includes(f.who));
-  return best||there?({yes:8,ask:3}[r.state]||1)+(heardIt(r)&&r.state==='ask'?1:0)+(r.torn?there?1:-1:0)+(Math.max(best,1)-1)/2+(parts.every(Boolean)?1:0):0
+  const parts=who.map(id=>partIn(r,id)),share=parts.reduce((a,b)=>a+b,0)/who.length,there=!!r.torn?.some(f=>who.includes(f.who));
+  return share||there?({yes:20,ask:10}[r.state]||1)+(heardIt(r)?1:0)+(r.torn?there?1:-1:0)+(parts.every(Boolean)?1:0)+share/2:0
  }
  function forRoom(list,who=roomOf().who){
   if(!who.length)return list;
@@ -3853,14 +3854,15 @@ const D=(()=>{
  }
  // Who opens a topic, who digs, and how everyone else gets a turn. Finance is asked about the effect, the others about the work.
  function roomAsk(r,who,first){
-  const finance=who.find(id=>id===financeFor(r)),order=[...who].sort((a,b)=>partIn(r,b)-partIn(r,a)),team=order.find(id=>id!==finance&&partIn(r,id)>1),opener=team||finance||order[0];
+  const finance=financeIn(r,who),order=[...who].sort((a,b)=>partIn(r,b)-partIn(r,a)),team=order.find(id=>id!==finance&&partIn(r,id)>1),opener=team||finance||order[0];
   const talked=Object.keys(painOf(r)).length>0,custom=r.source||r.topic.id==='other';
   const open=id=>{const j=r.ids.indexOf(id);return r.torn?.some(f=>f.who===id)?question(r,r.main):j>=0?question(r,j):id===team?question(r,r.main):custom?'What, if anything, changed for your team?':'When it comes to '+r.name.toLowerCase()+', what reaches you, if anything?'};
   const owner=k=>stages[k].who==='main'?team||(partIn(r,opener)===3?opener:''):finance;
   const queue=layers.filter(k=>layerState(r,k)!=='got'&&owner(k)).map(k=>[stageAsk(r,k),owner(k)]);
   const ask=!talked?[open(opener),opener]:queue.shift()||['Is this worth fixing now, and who should be part of that?',finance||opener],then=[];
   if(first){
-   const next=queue.find(x=>x[1]===ask[1])||queue[0];if(next)then.push(next);
+   // "Walk me through the last one" already asks for an example, so dig into its cause.
+   const told=!talked&&/\blast\b/.test(ask[0])?stageAsk(r,'problem'):'',next=queue.find(x=>x[1]===ask[1]&&x[0]!==told)||queue.find(x=>x[0]!==told);if(next)then.push(next);
    for(const id of who)if(![ask,...then].some(x=>x[1]===id))then.push(queue.find(x=>x[1]===id)||[r.ids.includes(id)?open(id):'What changed for you while that was being worked out?',id])
   }
   return {ask,then,away:who.includes(r.ids[r.main])?'':r.ids[r.main]}
@@ -3893,16 +3895,16 @@ const D=(()=>{
   const steps=c=>c.then.map(([q,who],i)=>[who===c.who||i&&who===c.then[i-1][1]?'Then dig':here?'Then bring in '+who:'Then dig with '+who,q]);
   // Once there is something to try, the close is about trying it.
   const end=plan?'Who else should be part of that, and which day works for you both?':close;
-  const suggest=!rec?'':plan?'<div class="scard rcard"><i>'+icon('trend',16)+'</i><div><div class="line"><b>Then suggest one change</b>'+mins(time?.change)+'<button class="link" data-rec>Edit</button></div><p class="sask">“'+esc(said('Suggest'))+'”</p>'+['Start small','Agree on the test'].filter(said).map(k=>'<p class="small"><b>'+k+'.</b> “'+esc(said(k))+'”</p>').join('')+(rec.state==='yes'?'':'<p class="small"><b>Only if they confirm the problem.</b></p>')+'</div></div>':
+  const suggest=!rec?'':plan?'<div class="scard rcard"><i>'+icon('trend',16)+'</i><div><div class="line"><b>Then suggest one change'+mins(time?.change)+'</b><button class="link" data-rec>Edit</button></div><p class="sask">“'+esc(said('Suggest'))+'”</p>'+['Start small','Agree on the test'].filter(said).map(k=>'<p class="small"><b>'+k+'.</b> “'+esc(said(k))+'”</p>').join('')+(rec.state==='yes'?'':'<p class="small"><b>Only if they confirm the problem.</b></p>')+'</div></div>':
    '<div class="sline ssuggest"><b>Suggest</b><div><button data-rec>Plan one change to suggest</button><small>For once they confirm a problem. Skip it if they don’t.</small></div></div>';
   const say=(label,q,note='',n=0)=>'<div class="sline"><b>'+label+mins(n)+'</b><div class="say"><p>“'+esc(q)+'”</p>'+(note?'<small>'+note+'</small>':'')+'</div></div>';
   return {html:'<div id="planShort">'+say('Open',open,'Then agree. “'+agree+'”',time?.open)+
-    (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+'</b><span class="state">Not confirmed</span>'+mins(time?.topics[0])+'</div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p></div></div>':'')+
-    (cards.map((c,i)=>'<div class="scard '+c.r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(c.r.name)+'</b>'+tag(c.r.state)+mins(time?.topics[i+!!idea])+'</div><p class="sask">“'+esc(c.ask)+'”</p><p class="small"><b>Ask '+esc(c.who)+'.</b> '+c.heard+' '+esc(c.quotes)+'</p>'+
+    (idea?'<div class="scard pidea"><i>✦</i><div><div class="line"><b>'+esc(idea.title)+mins(time?.topics[0])+'</b><span class="state">Not confirmed</span></div><p class="sask">“'+esc(idea.ask)+'”</p><p class="small"><b>Ask '+esc(titled(idea.who))+'.</b> Claude’s idea. '+esc(idea.why)+'</p></div></div>':'')+
+    (cards.map((c,i)=>'<div class="scard '+c.r.state+'"><i>'+(i+1)+'</i><div><div class="line"><b>'+esc(c.r.name)+mins(time?.topics[i+!!idea])+'</b>'+tag(c.r.state)+'</div><p class="sask">“'+esc(c.ask)+'”</p><p class="small"><b>Ask '+esc(c.who)+'.</b> '+c.heard+' '+esc(c.quotes)+'</p>'+
       steps(c).map(([k,q])=>'<p class="small sthen"><b>'+esc(k)+'.</b> “'+esc(q)+'”</p>').join('')+(c.away?'<p class="small saway">Not in the meeting: '+esc(c.away)+', who does this work.</p>':'')+(c.talked?layerStrip(c.r)+'<p class="small">'+learned(c.r).length+' of '+layers.length+' layers answered</p>':'')+'</div></div>').join('')||(idea?'':say('Ask','What are your priorities for the next six months?',here&&priority.length?'None of your open topics is about their work.':'',time?.topics[0])))+
     suggest+say('Close',end,'',time?.close)+(more?'<p class="small">'+more+' more in the full plan.</p>':'')+'</div>',
    text:[company().name+' · Short call plan',...(here||room.minutes?[roomLine(room)]:[]),'','Open'+tmin(time?.open)+'. '+open,'Then agree. '+agree,'',...(idea?['Claude’s idea, not confirmed. '+idea.title,'Ask '+titled(idea.who)+'  '+idea.ask,idea.why,'']:[]),
-    ...cards.flatMap((c,i)=>[(i+1)+'. '+c.r.name+' · '+labels[c.r.state]+tmin(time?.topics[i+!!idea]),'Ask '+c.who+'  '+c.ask,...(here?steps(c).map(x=>x.join('  ')):c.then.map(([q,who])=>'Then '+who+'  '+q)),...(c.away?['Not in the meeting: '+c.away+', who does this work.']:[]),c.heard+'  '+c.quotes,'']),...(plan?[...recText(rec),'']:[]),...(cards.length||idea?[]:['Ask. What are your priorities for the next six months?','']),'Close'+tmin(time?.close)+'. '+end].join('\n')}
+    ...cards.flatMap((c,i)=>[(i+1)+'. '+c.r.name+' · '+labels[c.r.state]+tmin(time?.topics[i+!!idea]),'Ask '+c.who+'  '+c.ask,...(here?steps(c).map(x=>x.join('  ')):c.then.map(([q,who])=>'Then '+who+'  '+q)),...(c.away?['Not in the meeting: '+c.away+', who does this work.']:[]),c.heard+'  '+c.quotes,'']),...(plan?[...recText(rec),'']:[]),...(cards.length||idea?[]:['Ask'+tmin(time?.topics[0])+'. What are your priorities for the next six months?','']),'Close'+tmin(time?.close)+'. '+end].join('\n')}
  }
  const layerStrip=r=>'<div class="fstrip" role="img" aria-label="'+learned(r).length+' of '+layers.length+' layers answered">'+layers.map(id=>'<i class="'+layerState(r,id)+'"></i>').join('')+'</div>';
  // In the plan the next question is in view. The other layers stay folded.
@@ -3972,7 +3974,7 @@ const D=(()=>{
   modal('Call plan · '+a.name,'<div class="option" id="planSize">'+button('showShort','Short')+button('showFull','Full plan')+'</div>'+roomRow(room)+'<div class="dactions">'+button('copyPlan','Copy plan')+(window.claude&&!saveFile?'':button('savePlan','Save as text'))+(window.claude?'':button('printPlan','Print or save as PDF'))+(askClaude&&(!ideas.length||a.reading.key!==readKey())?button('askPlan','Ask Claude for ideas'):'')+'</div>'+short.html+planView(priority,cleared,inUse,talk)+'<details id="planText"><summary>Plain text version</summary><pre id="dPlan">'+esc(txt)+'</pre></details><div class="dactions">'+button('practiceCall',window.claude?'Practice this call':'Practice on a sample customer','primary')+'</div>');
   // Copy, save and print follow the view on screen.
   const size=all=>{$('planShort').hidden=all;$('planView').hidden=!all;pressed($('showShort'),!all);pressed($('showFull'),all);txt=all?full:short.text;$('dPlan').textContent=txt;$('copyPlan').textContent='Copy plan'};
-  bind('showShort',()=>size(false));bind('showFull',()=>size(true));size(all);
+  bind('showShort',()=>size(false));bind('showFull',()=>size(true));size(all===true);
   wireRoom(room,()=>!$('planView').hidden);
   bind('practiceCall',()=>practiceCall(priority.find(r=>r.state!=='unknown')?.key));
   dialog.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>recommend(recTopic(priority),true));

@@ -452,6 +452,24 @@ short=context.shorter({body:hand,answers:deeper.answers});assert.ok(short.text.i
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2])]);short=context.shorter({body:many,reading:got});
 assert.match(short.html,/Claude’s idea\./);assert.equal(lines(short).filter(x=>/^\d\. /.test(x)).length,2);assert.match(short.text,/Claude’s idea, not confirmed\. Spending is seen too late\nAsk the Controller/);
 got=says({body:many},{[hand]:[['recon'],'problem']},[idea([1,2],{why:'They lost $4,000.'})]);assert.doesNotMatch(context.shorter({body:many,reading:got}).html,/Claude’s idea\./)}
+// Who is in the meeting and for how long. Fewer topics when time is short, everyone gets a question, and only people who are there are asked.
+{const wrong='Expenses keep landing in the wrong department.',body=['Accounting spends every Friday matching statements by hand.','Supplier invoices arrive late.',wrong,'We use four different card providers.'].join('\n');
+const plan=(who,minutes,more={})=>context.shorter({body,meeting:{who,minutes},...more}).text,heads=t=>t.split('\n').filter(x=>/^\d\. /.test(x)),asked=t=>t.split('\n').filter(x=>/^(?:Ask|Then bring in) the /.test(x));
+const usual=context.shorter({body}).text;
+for(const odd of [undefined,null,{},{who:'am',minutes:'soon'},{who:['nobody',7],minutes:-5}])assert.equal(context.shorter({body,meeting:odd}).text,usual);
+let t=plan(['vp','am'],25);assert.equal(heads(t).length,2);assert.match(heads(t)[0],/Cost categories/);assert.match(t,/^25 minutes with the VP of Finance and the Senior Accounting Manager$/m);
+assert.match(t,/^Ask the Senior Accounting Manager/m);assert.match(t,/^Then bring in the VP of Finance/m);assert.ok(asked(t).every(x=>/VP of Finance|Senior Accounting Manager/.test(x)));
+for(const n of [10,15,25,30,45,60]){const x=plan(['vp','am'],n);assert.equal([...x.matchAll(/\((\d+) min\)/g)].reduce((a,m)=>a+ +m[1],0),n);assert.equal(heads(x).length,n>30?3:n>15?2:1)}
+// The one who does the work is missing. Someone else is asked, and the plan says so.
+assert.match(plan(['ap'],15),/Supplier invoices/);t=plan(['treas'],15);assert.match(t,/Ask the Treasury Manager/);assert.match(t,/Not in the meeting: the Accounts Payable Specialist/);
+assert.match(plan(['hr'],15),/priorities for the next six months/);
+// Confirmed comes first, and a possible problem never passes one from the notes.
+const bills=context.simulate({body}).routes.find(r=>r.key==='bills');
+assert.match(heads(plan(['vp','am'],25,{answers:{bills:{state:'yes',note:'Slow',signature:bills.sig}}}))[0],/Supplier invoices/);
+t=plan(['vp','am'],60);assert.doesNotMatch(t,/Card providers/);
+// Once they have talked, it picks up at the first open layer that someone there can answer.
+const pain={problem:'Marketing charges land in Sales every week.',cause:'Nobody asks the buyer which team it is for.',size:'It happens 12 times every month.',consequence:'The team redid the report before it went out.'};
+t=plan(['vp','am'],15,{answers:{coding:{state:'',note:'',signature:'',pain}}});assert.match(t,/Ask the VP of Finance  What did that team’s budget/);assert.match(t,/Then bring in the Senior Accounting Manager/)}
 // Recommending one change. It is the account manager's plan, so it never counts as something the customer said.
 {const {starters,recPeople,recGaps,recAllowed,recLines,recNotes,recTopic,recText,checksFor,recChecks}=context.advise;
 for(const k of Object.keys(topics))assert.ok(starters[k]?.change&&starters[k].start&&starters[k].team,k+' example');
@@ -516,5 +534,5 @@ const bad=(x,why)=>assert.throws(()=>start().readBackup(typeof x==='string'?x:JS
 bad('hello',/not a Finance Flow Lab backup/);bad('null',/not a Finance/);bad({...JSON.parse(file.text),format:2},/newer version/);bad({app:'Finance Flow Lab',format:1,accounts:[]},/no companies/);
 bad({app:'Finance Flow Lab',format:1,accounts:[{name:'A',body:'',answers:{recon:5,bills:null},sources:[null]}]},/could not be read/);
 read=start().readBackup(JSON.stringify({app:'Finance Flow Lab',format:1,accounts:[{name:'Old one',body:hand,uid:'"><b>'},7]}));assert.equal(read.damaged,1);assert.match(read.items[0].a.uid,/^\w+$/)}
-console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup and recommendation tests.');
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer, pain funnel, Ask Claude, practice call, backup, recommendation and meeting tests.');
 
