@@ -6,35 +6,67 @@ Anyone with the link can open it, and no sign in is needed. What you enter stays
 
 Prepare a customer call using company notes, selected filing excerpts and a map of who depends on whom.
 
-## Try the discovery map
+## Prepare a call
 
-1. Open **Discovery** or **Map** on a phone. Start with the fictional Harbor Goods example, or choose **Accounts** and **New account**.
+The steps across the top are the whole job: **Notes**, **Map**, **Call plan**, **Practice**. Lessons on how money moves are under **Learn the basics**.
+
+1. The app opens on a fictional example, Harbor Goods. Choose **Add your customer** to start your own.
 2. Add one fact per line. Try “Accounting matches card statements by hand every Friday.” Add “Procurement reports to the CFO” to move that team in the org chart. Put assumptions in the separate box.
+   Set the **company size** and **industry** to start from a team that fits. A headcount in your notes, such as “We have 14 employees,” picks the size for you. Open **Who is on the team?** to untick roles the company does not have, choose who does that work instead, add names or add a role. The map, questions and call plan follow. The starting teams are examples, so check them with the customer.
 3. Use **Import file** to review a text PDF, HTML filing, Markdown, CSV, SRT transcript or plain text file. Select the passages to keep, then tap **Build my map**. Search the document for a term if the suggested excerpts miss something.
 4. Tap a box and check the source. Light red means a reason to ask. Solid red means a confirmed problem, which takes your own explicit decision and supporting note. Amber means a clue. Blue marks the person the work reaches next. Purple means the note needs an owner. Green means the process appears to work or a customer ruled out the issue.
-5. Switch between **Handoffs** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles and lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different lead.
-6. Select **Record answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own lead and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** to see the call laid out in five steps, with one lead open and the rest folded. Copy it, save it as text or print it.
+5. Use **Next topic** to go through the map one topic at a time. The last topic leads to the call plan. Switch between **What to ask** and **Org chart**. The first shows possible paths for work. The second starts with 27 example roles, or fewer once you set a company size. **Edit team** changes who is on it. It also lets you change reporting lines or add a role. A note such as “The Retail Director reports to the COO” adds that role for you. Use the selector to see all roles, focus on one person or choose a different topic.
+6. Select **Record their answer** after a conversation. The map reads the answer as well. If the customer says one thing is fine and mentions a different problem, that problem gets its own topic and the map takes you to it. A new source can reopen a prior decision. Select **Call plan** for a short view with an opening, three things to ask and a close. Once you have written down answers in the pain funnel, it picks up at the first layer that is still open. **Full plan** lays the call out in five steps. Copy it, save it as text or print it.
+7. **Practice** opens the sample customers, each with a separate made up case. In the private copy it opens a call with people from the account's own team.
+
+## Dig into one problem
+
+1. Every open topic shows a **Pain funnel** with seven layers. They are problem, root cause, magnitude, consequence, business impact, urgency and desired outcome. Take them in any order. Each workflow has its own question for each layer and names who to ask.
+2. Tap a layer and write down what the customer said. Solid blue means answered, striped means there is more to dig and white means open. The app marks an answer as partly done when, for example, magnitude has no number. You can overrule it. A note is offered as an answer but never counts until you accept it.
+3. **Level of impact** rises from one person's work to other work that waits, the business and a priority now. It follows only what the customer said, and stays dashed until they confirm the problem.
+4. Under **Business impact**, open **Put a number on it** to turn time into money. Tick each number the customer gave you. The rest count as your guess, and the total stays an estimate.
+5. Switch to **Command of the Message** or **MEDDPICC** to see the same answers arranged that way. Nothing has to be entered twice. Short cues from Modern Discovery, Sandler and NEPQ sit beside the layers they help with. These are plain summaries, not official material from those methods.
 
 ## Track Ramp products
 
-1. In **Discovery**, choose **Products**, then **Record products**. Mark what the account has and say where that comes from. Leave the rest as not checked.
+1. On the map, choose **Products**, then **Record products**. Mark what the account has and say where that comes from. Leave the rest as not checked.
 2. Pick a product to see the evidence from your notes, what is still unknown and one question to ask. **Fix first** means they already have it and something is wrong. **Ask first** means the notes touch work it supports. **No signal** means there is no reason to bring it up.
 3. **Worth raising** appears only when the customer has confirmed the problem and you have recorded how they work today, what it costs them and why the product would help. Not having a product is never treated as a reason. New evidence reopens your decision.
 
 The product details were read from Ramp's public pages in December 2026. Plans change, so confirm them before a call. Each product links to its page.
 
+## Ask Claude in a private copy
+
+The public page has no AI, and nothing you type there is sent anywhere. The same `index.html` can also be published as a private page inside Claude, where an **Ask Claude** button appears.
+
+1. It reads the whole account by meaning, along with the company size, industry and team you set. It suggests where to file notes that the rules missed, and offers up to three possible explanations. Each one shows the notes behind it, a question to ask and what would rule it out. The strongest one leads the short call plan.
+2. Nothing is sent until you choose it, and the map changes only when you approve it. A mapping you made by hand and a decision you recorded are never overruled.
+3. **Save and ask Claude** appears when you record an answer. Use it when a customer dismisses one concern and mentions another in their own words.
+
+It counts toward the viewer's own Claude usage, so there is no API key. Treat its ideas as questions, not findings. A number that is not in your notes is pointed out, but check the rest yourself. Accounts are saved per browser and per address, so the private copy starts empty.
+
+## Practice a call in the private copy
+
+**Practice** is a call with one or two people at the account, played by Claude, against a clock. It needs the private copy too.
+
+1. Choose who is on the call, what you want to understand, how forthcoming they are and how long you have. Claude makes up what each person knows from their job and your notes. With two people, each sees a different end of the same thing, and one may go quiet unless you bring them in. They hold back what matters until a question earns it, and they say so when someone else would know. Sometimes the problem you expect is not there.
+2. End the call to get coached. It checks whether you went past the first answer, brought in both people, put a number on the problem and agreed a specific next step. It shows who did the talking and how far you got on the same seven layers as the pain funnel. It also shows the signals you missed, the thin answers you accepted, what you assumed and better words to use. Every quote comes from a real line of the call.
+3. After a call with one person, take the same problem to a second person, such as from Accounting to the VP of Finance. The coaching then looks at both calls together.
+
+The clock counts words as if they were spoken, so typing slowly costs nothing. Everything the customer says there is fiction. It stays in the practice record and never reaches your notes, map or call plan. The coaching is Claude's opinion.
+
 ## How to interpret it
 
-Local rules match language against 24 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself. A role assignment is an example until you verify it with the customer. **Edit mapping** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
+Local rules match language against 24 workflows. The app suggests relationships for you to verify. The rules recognize wording, not meaning. In a check on 61 fictional customer lines they had not seen, they placed 32, marked 26 as **Check this note** and misread 3. Assign the marked ones yourself. A role assignment is an example until you verify it with the customer. **Move this note** lets you correct a match or supply a custom handoff. Filing language can be conditional, outdated or ambiguous. Check passages against the original, including the dates. Table layouts may lose context. Scanned documents need text recognition first.
 
-Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices. Use a trusted device and remove accounts under **Accounts** when finished.
+Files are processed in your browser. Notes, selected passages, layouts and account changes are stored locally when storage is available. They are not synced between devices. Use a trusted device and remove customers under **Switch company** when finished.
 
 ## Practice one order
 
 1. In **Order**, tap **Place the order**. There is $100 in the bank, but $30 is already spoken for.
 2. In **Bill check**, switch between **Only 2** and **All 3**. What would convince Accounting that the bill is ready for approval?
 3. In **Cash**, select **Payment cleared**. The bank balance is now $70. The purchase order and the invoice described the same $30.
-4. Open **People** and choose **AP Specialist**. Ask who can confirm the delivery. Follow the question to the **Receiving Lead**.
+4. Open **Meet the team** and choose **AP Specialist**. Ask who can confirm the delivery. Follow the question to the **Receiving Lead**.
 5. Open **Cards** to try a separate example about an event purchase, receipts and the monthly close.
 
 ## How it works
@@ -45,6 +77,6 @@ The 15 fictional characters have different jobs, complaints and handoffs. Their 
 
 ## Run locally
 
-Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer and product rules.
+Download and extract the repository. You can open `index.html` directly for the map, exercises, HTML and text import. For PDF import, serve the folder from a local HTTP server with JavaScript module support. From the project root run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local app](http://127.0.0.1:8000/). There is no build step or API key. Run `node check.mjs` to test the matching, customer answer, funnel and product rules, what the app does with a reply from Claude, and the practice call.
 
 The original fictional profiles and some practice questions come from [Customer Lab](https://github.com/bardyaxy/customer-lab). The PDF reader uses [Mozilla PDF.js](https://github.com/mozilla/pdf.js), version 5.6.205, distributed under the [Apache 2.0 license](pdfjs/LICENSE.txt). The in app Guide links to further reading.
