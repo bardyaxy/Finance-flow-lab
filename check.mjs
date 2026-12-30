@@ -7,11 +7,16 @@ const src=page.split('<script>')[1].split('</script>')[0];
 const take=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
 const model=take('const profiles =','const replies =')+
  take('const roles={};',' // Build a compact reporting tree')+
- take('const bridges=[','function hint(r)')+
+ take('const bridges=[','function planFor(r)')+
  take('function stripHtml(html)','async function pdfPages')+
- take('const conditional=','function editFacts(');
+ take('const conditional=','function editFacts(')+
+ take(' // The seven layers of a discovery',' // Practice screens.');
 const context={};
-runInNewContext(model+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples',context);
+const practice=';globalThis.practiceCase=(props,ids,key)=>{simulate(props);return casePrompt(ids,routes.find(r=>r.key===key),"guarded","real",ids.length>1?"First meeting.":"")};Object.assign(globalThis,{readCase,talkMessages,splitReply,shares,coachPrompt,readCoach,layers,nextPerson,casePrompt,upgrade});';
+runInNewContext(model+practice+';globalThis.count=headcount;globalThis.simulate=(props)=>{data.accounts=[Object.assign(makeAccount("Test",""),props,{uid:data.active})];parse();return {people,parents,reports,warnings,routes,related:routes.map(r=>connection(r)?.other?.key)}};globalThis.fits=(props)=>{simulate(props);return Object.fromEntries(allFits().map(x=>[x.id,x]))};globalThis.seen=mentions;globalThis.split=split;globalThis.decide=decide;globalThis.catalog={products,topics,roles};globalThis.sample=makeAccount;globalThis.extract=(pages)=>snippets(pages,"Test.pdf");globalThis.htmlText=stripHtml;globalThis.examplesData=examples;'+
+ // What Claude is asked, what is kept of its answer, and what the map does once that is approved.
+ 'globalThis.ask=props=>{simulate(props);return readingPrompt(toRead())};globalThis.answer=(props,reply)=>{simulate(props);const list=toRead();company().reading=readAnswer(reply(list.map(x=>x.txt)),list);return {...company().reading,moves:refile(),fresh:company().reading.key===readKey()}};'+
+ 'globalThis.approve=moves=>{fileNotes(moves);parse();return {routes,reports,moves:refile(),fresh:company().reading.key===readKey(),ideas:ideasFor(),assign:company().assign}};globalThis.keep=txt=>{company().reading.kept.push(txt);return refile()}',context);
 const cases=body=>context.simulate({body}), names=r=>r.routes.map(x=>x.key).join(',');
 const [goods,software,supply,travel]=context.examplesData.map(x=>cases(x[1]));
 assert.equal(Object.keys(goods.people).length,27);
@@ -169,7 +174,7 @@ assert.equal(passage('The blue card has a balance of $900. There is $4,000 of av
 assert.equal(passage('The company has $2 million in cash. This may decrease.').length,2);
 assert.equal(cases('The auditor added interest accruals on debt.').routes.some(r=>r.key==='close'),false);
 
-// Company size, industry and team. An account without them keeps all 27 roles, as before.
+{// Company size, industry and team. An account without them keeps all 27 roles, as before.
 const crew=(team,body='',extra={})=>context.simulate({body,team,...extra}),here=r=>Object.keys(r.people).sort().join(' ');
 const rooted=r=>{for(const k of Object.keys(r.people)){let p=k,n=0;while(p){assert.ok(r.people[p]&&n++<30,k+' reports to '+p);p=r.parents[p]}}};
 assert.equal(Object.keys(crew({}).people).length,27);
@@ -192,7 +197,113 @@ assert.ok(context.simulate({team:{size:'tiny',names:{gl:'Dana Lee'}},body:'Dana 
 assert.equal(Object.keys(crew({roles:Object.fromEntries(Object.keys(roles).map(k=>[k,false]))}).people).length,27);
 // Changing the team never undoes a recorded answer.
 assert.equal(seen(hand,{team:{size:'tiny'},answers:reply('No, the bank feed handles it.')}).recon,'ruled');
-for(const [t,n] of [['The company has 11 employees.',11],['We had 1,250 full-time employees in May.',1250],['A 40-person company.',40],['We hired 30 employees last year.',0],['We have 12 employees in Finance.',0],['We serve 300 people.',0]])assert.equal(context.count(t),n,t);
+for(const [t,n] of [['The company has 11 employees.',11],['We had 1,250 full-time employees in May.',1250],['A 40-person company.',40],['We hired 30 employees last year.',0],['We have 12 employees in Finance.',0],['We serve 300 people.',0]])assert.equal(context.count(t),n,t);}
 
-console.log('Passed account, workflow, role, disqualification, source, product and customer answer tests.');
+// Asking Claude. Only the private copy can, so the replies here are written by hand and test what the app does with them.
+const plain=x=>JSON.parse(JSON.stringify(x)),notes=(...rows)=>rows.join('\n');
+const quill=notes(hand,'Department heads keep blowing past their numbers.','Marketing is waiting to book an event.','Procurement reports to the CFO.','Our travel process runs smoothly.');
+const asked=context.ask({name:'Quillback Outfitters',body:quill,assume:'Approvals may be slow.',answers:reply('Fine. The team hates month end.','ruled','recon',quill)});
+assert.match(asked,/\n1\. \[Your assumption\] Approvals may be slow\.\n2\. \[Account note\] Accounting matches card statements by hand\.\n/);
+assert.match(asked,/REPORTING LINES\nProcurement reports to the CFO\.\n/);assert.doesNotMatch(asked,/\d\. \[Account note\] Procurement reports/);
+assert.match(asked,/ALREADY DECIDED\nReconciliation\. The customer ruled this out\./);assert.match(asked,/\[Customer answer · Reconciliation\] The team hates month end\./);
+assert.doesNotMatch(asked,/Quillback/);
+for(const t of Object.values(topics))assert.equal(asked.includes('\n'+t.id+': '),t.id!=='other',t.id);
+// Says what each note is about. Notes that are left out keep their place.
+const says=(props,about,ideas=[])=>context.answer(props,list=>({notes:list.flatMap((txt,i)=>about[txt]?[{n:i+1,about:about[txt][0],tone:about[txt][1]}]:[]),ideas}));
+const moved=x=>x.moves.map(m=>[m.txt,m.was,m.will]),spots=x=>Object.fromEntries(x.routes.map(r=>[r.key.startsWith('note:')?'unplaced':r.key,r.state]));
+const over='Department heads keep blowing past their numbers.';
+let got=says({body:quill},{[over]:[['budget'],'problem'],[hand]:[['recon'],'problem'],'Our travel process runs smoothly.':[['travel'],'working']});
+assert.deepEqual(plain(moved(got)),[[over,'Check this note','Budgets and forecasts · Ask here']]);
+let map=context.approve(got.moves);
+assert.deepEqual(spots(map),{recon:'ask',budget:'ask',travel:'ok'});assert.equal(map.moves.length,0);assert.ok(map.fresh);
+assert.equal(map.routes.find(r=>r.key==='budget').facts.find(f=>f.txt===over).by,'claude');
+// Nothing is invented. Unknown workflows and note numbers are dropped, and so is an idea without a note behind it.
+const idea=(numbers,extra={})=>({title:'Spending is seen too late',why:'Both notes point to late reports.',notes:numbers,who:'the Controller',ask:'What happened last month?',unless:'Reports arrive on time.',...extra});
+const raw=ideas=>context.answer({body:quill,assume:'Approvals may be slow.'},()=>({notes:[{n:1,about:['requests','magic','other']},{n:99,about:['budget']},{n:2,about:'recon'}],ideas}));
+got=raw([idea([2,3]),idea([99]),idea([1]),idea([2],{ask:''}),idea([3],{why:'They lost $4,000 in 3 days.'}),idea([4]),idea([5])]);
+assert.deepEqual(plain(got.notes),[['Approvals may be slow.',['requests'],'']]);
+assert.deepEqual(plain(got.ideas.map(x=>x.facts)),[[hand,over],[over],['Marketing is waiting to book an event.']]);
+assert.equal(got.ideas[0].who,'Controller');assert.deepEqual(plain(got.ideas.map(x=>x.odd)),[[],['4,000','3'],[]]);
+for(const bad of [null,{},[],{notes:'x',ideas:[null,{}]}])assert.throws(()=>context.answer({body:quill},()=>bad),e=>e.code==='invalid_json');
+// A mapping made by hand stays. So does a note that the user chose to leave where it is.
+assert.equal(says({body:quill,assign:{[over]:{topic:'close'}}},{[over]:[['budget'],'problem']}).moves.length,0);
+assert.equal(says({body:quill},{[over]:[['budget'],'problem']}).moves.length,1);assert.equal(context.keep(over).length,0);
+// Two workflows, a change of tone only, and a note that fits nowhere.
+got=says({body:quill},{[over]:[['budget','close'],'problem'],[hand]:[['recon'],'working'],'Our travel process runs smoothly.':[[],'unclear']});
+assert.deepEqual(plain(moved(got)),[[hand,'Reconciliation · Ask here','Reconciliation · Working well'],[over,'Check this note','Budgets and forecasts and Monthly close · Ask here'],['Our travel process runs smoothly.','Business travel','No workflow fits']]);
+assert.deepEqual(spots(context.approve(got.moves)),{budget:'ask',close:'ask',unplaced:'unknown',recon:'ok'});
+// A possible risk or an assumption never becomes a reported problem.
+const risk='Teams may ask for things in a new way next year.';
+got=says({body:risk},{[risk]:[['requests'],'problem']});
+assert.equal(got.moves[0].will,'Purchase approvals');assert.equal(context.approve(got.moves).routes[0].state,'clue');
+// A new problem inside an answer gets its own lead and the decision stands. The rest of the answer is not repeated.
+const part='That part works.';
+got=says({body:hand,answers:reply(part+' '+over)},{[hand]:[['recon'],'problem'],[part]:[['recon'],'working'],[over]:[['budget'],'problem']});
+assert.deepEqual(plain(moved(got)),[[over,'Check this note','Budgets and forecasts · Ask here']]);
+assert.deepEqual(spots(context.approve(got.moves)),{budget:'ask',recon:'ruled'});
+// An answer that contradicts the decision reopens it, and a note never leaves a lead that has a recorded answer.
+const still='It still eats two days a month.';
+got=says({body:hand,answers:reply(still)},{[still]:[['recon'],'problem'],[hand]:[['cards'],'problem']});
+assert.deepEqual(plain(moved(got)),[[hand,'Reconciliation','Reconciliation and Card providers'],[still,'Not on the map','Reconciliation · Ask here']]);
+assert.equal(spots(context.approve(got.moves.filter(m=>m.txt===still))).recon,'ask');
+// A note that also names the outside accountant keeps that reporting line wherever it is filed.
+const cpa='Our outside CPA waits weeks for missing receipts.';
+got=says({body:cpa},{[cpa]:[['review'],'problem']});assert.equal(got.moves.length,1);
+map=context.approve(got.moves);assert.deepEqual(spots(map),{review:'ask'});assert.deepEqual(plain(map.reports),[{who:'cpa',boss:'',txt:cpa}]);
+// An idea goes away with its notes.
+got=says({body:quill},{[hand]:[['recon'],'problem']},[idea([1,2])]);assert.equal(context.approve([]).ideas.length,1);
+got=says({body:quill},{[hand]:[['recon'],'problem']},[idea([1,2])]);context.simulate({body:hand,reading:got});assert.equal(context.approve([]).ideas.length,0);assert.equal(context.approve([]).fresh,false);
+// Practice calls. The replies here are written by hand and test what the app does with them.
+const staff={body:quill,assume:'Approvals may be slow.'},{am,vp}=context.catalog.roles;
+const caseAsk=context.practiceCase(staff,['am'],'recon');
+assert.match(caseAsk,/PERSON 1\nSenior Accounting Manager/);assert.match(caseAsk,/\nReconciliation\. /);assert.match(caseAsk,/\[Your assumption\] Approvals may be slow\./);assert.doesNotMatch(caseAsk,/PERSON 2/);
+assert.doesNotMatch(caseAsk.split('OTHER PEOPLE THERE')[1].split('\n')[1],/Senior Accounting Manager/);
+const pairAsk=context.practiceCase(staff,['am','vp'],'recon');
+assert.match(pairAsk,/PERSON 2\nVP of Finance/);assert.match(pairAsk,/THE CALL\nFirst meeting\./);assert.doesNotMatch(pairAsk.split('OTHER PEOPLE THERE')[1].split('\n')[1],/VP of Finance/);
+const desk=[{kind:'consequence',text:'The close waited two days.',earn:'what waits?'},{kind:'process',text:'We match four statements.',earn:'what happens on Friday'},{kind:'magic',text:'We use a shared sheet.'},{kind:'size',text:'It takes six hours.',earn:'how long'},{text:''}];
+const made={opening:[{who:1,say:'Hi there.'}],people:[{surface:'All fine.',remark:'Fridays, you know.',pushback:'We have no spare time.',facts:desk}],fit:true,why:'The cards arrive in different formats.',unknown:[{what:'Which budgets moved.',who:'VP of Finance'},{what:'x'}]};
+const kase=context.readCase(made,1);
+assert.deepEqual(plain(kase.facts.map(f=>[f.kind,f.earn])),[['process','what happens on Friday'],['process',''],['size','how long'],['consequence','what waits']]);
+assert.equal(kase.unknown.length,1);
+for(const bad of [null,{},{...made,opening:[]},{...made,people:[{facts:[{text:'One.'}]}]}])assert.throws(()=>context.readCase(bad,1),e=>e.code==='invalid_json');
+assert.throws(()=>context.readCase(made,2),e=>e.code==='invalid_json');
+const turn=(me,t,who=0)=>me?{me,t}:{me,who,t};
+const call={team:[{id:'am',...am}],limit:25,about:'',topic:'Reconciliation',style:'guarded',case:kase,turns:[turn(false,'Hi there.'),turn(true,'What happens on Friday?'),turn(false,'We match four statements.'),turn(true,'So that delays the close?'),turn(false,'Sometimes.')]};
+const sent=context.talkMessages(call);
+assert.deepEqual(plain(sent.map(m=>m.role)),['user','assistant','user','assistant','user','assistant']);assert.match(sent[0].content,/It takes six hours\. Comes out when asked: how long\./);assert.doesNotMatch(sent[0].content,/time is up|three minutes/);
+const spent=n=>context.talkMessages({...call,turns:Array.from({length:n},(_,i)=>i%2?turn(true,'word '.repeat(70)):turn(false,'word '.repeat(70)))})[0].content;
+assert.match(spent(41),/about three minutes left/);assert.match(spent(46),/time is up/);
+assert.match(context.coachPrompt(call),/\n4\. \[Account manager\] So that delays the close\?\n/);assert.doesNotMatch(context.coachPrompt(call),/both means/);
+// A comment that points at a missing line, or at the wrong speaker, is dropped. Nothing counts as learned without the customer's own line.
+const coach=(x,s=call)=>context.readCoach({focus:'Follow up.',next:'What happened last Friday?',facts:[{n:1,heard:'full',line:3},{n:2,heard:'full',line:2},{n:3,heard:'full',line:9},{n:4,heard:'hint',line:5}],checks:[{id:'step',result:'yes',line:3},{id:'depth',result:'yes',line:4,why:'You went on.'},{id:'worry',result:'skip'},{id:'both',result:'yes',line:2},{id:'magic',result:'yes',line:2}],moments:[{line:5,kind:'shallow',why:'You accepted it.',better:'What did it hold up?'},{line:4,kind:'leading',why:'It held the answer.',better:'What happens next?'},{line:4,kind:'signal',why:'Wrong side.'},{line:40,kind:'good',why:'No such line.'},{line:2,kind:'good',why:'Open.',better:'x'},{line:3,kind:'magic',why:'x'}],person:{who:'the Controller',why:'They own the close.'},fit:{answer:'maybe'},...x},s);
+const coached=coach();
+assert.deepEqual(plain(coached.facts.map(f=>f.heard)),['full','no','no','hint']);assert.deepEqual(plain(coached.moments.map(m=>[m.line,m.kind,m.better])),[[2,'good',''],[4,'leading','What happens next?'],[5,'shallow','What did it hold up?']]);
+assert.deepEqual(plain(coached.checks.map(x=>[x.id,x.result])),[['depth','yes'],['step','partly']]);
+assert.equal(coached.person.who,'Controller');assert.equal(coached.fit.answer,'unclear');assert.equal(coach({person:null}).person,null);assert.equal(coach({person:{who:'Senior Accounting Manager'}}).person,null);
+for(const bad of [{focus:''},{next:4},{facts:'x'}])assert.throws(()=>coach(bad),e=>e.code==='invalid_json');
+// Two people on one call. Each line keeps its speaker, on the way in and on the way out.
+const duo={...call,team:[{id:'am',...am},{id:'vp',...vp}],about:'First meeting.',case:context.readCase({...made,opening:[{who:2,say:'Hello.'},{who:1,say:'Hi.'}],people:[made.people[0],{surface:'Growing.',remark:'I like to know by day five.',pushback:'Not before launch.',facts:[{kind:'impact',text:'I held back an order.',earn:'what you had to decide'}]}]},2)};
+duo.turns=[...duo.case.opening,turn(true,'Accounting, what happens on Friday? And VP, what waits?'),...context.splitReply('**Senior Accounting Manager:** We match.\nIt is slow.\n\nVP of Finance: I wait.',duo.team)];
+assert.deepEqual(plain(duo.turns.map(t=>[t.me?'me':t.who,t.t])),[[1,'Hello.'],[0,'Hi.'],['me','Accounting, what happens on Friday? And VP, what waits?'],[0,'We match. It is slow.'],[1,'I wait.']]);
+assert.deepEqual(plain(context.splitReply('Fine.',duo.team)),[{me:false,who:0,t:'Fine.'}]);assert.equal(context.splitReply('VP of Finance:\nYes.',duo.team)[0].t,'Yes.');assert.equal(context.splitReply(' ',duo.team).length,0);
+const duoSent=context.talkMessages(duo);
+assert.deepEqual(plain(duoSent.map(m=>m.role)),['user','assistant','user','assistant']);assert.equal(duoSent[1].content,'VP of Finance: Hello.\nSenior Accounting Manager: Hi.');
+assert.match(context.coachPrompt(duo),/\n5\. \[VP of Finance\] I wait\.\n/);assert.match(context.coachPrompt(duo),/both means they/);
+assert.ok(context.shares(duo).every(x=>x.part>0));assert.equal(context.nextPerson(duo),undefined);
+assert.equal(coach({facts:[{n:1,heard:'no'}],checks:[{id:'both',result:'yes',line:3}]},duo).checks[0].id,'both');
+// One problem followed to a second person. Both calls count toward the layers, and the layers nobody there would know say so.
+const first={...call,coach:coached},second={...call,team:[{id:'vp',...vp}],before:first,case:context.readCase({...made,people:[{facts:[{kind:'process',text:'I read the pack.'},{kind:'consequence',text:'I paused a hire.'},{kind:'outcome',text:'Numbers by day three.'}]}]},1)};
+second.coach=context.readCoach({focus:'x',next:'y',facts:[{n:2,heard:'full',line:3},{n:3,heard:'no'}]},second);
+const depth=s=>Object.fromEntries(context.layers(s).map(x=>[x.id,x.state])),blank={problem:'none',cause:'none',impact:'none',urgency:'none'};
+assert.deepEqual(depth(first),{...blank,size:'no',consequence:'hint',outcome:'none'});assert.deepEqual(depth(second),{...blank,size:'no',consequence:'full',outcome:'no'});
+context.simulate(staff);assert.equal(context.nextPerson(first),'vp');assert.equal(context.nextPerson(second),'am');
+assert.match(context.casePrompt(['vp'],null,'open','real','',first),/WHAT THE SENIOR ACCOUNTING MANAGER KNOWS\nWe match four statements\./);
+assert.match(context.coachPrompt(second),/THE CALL BEFORE THIS ONE, WITH THE SENIOR ACCOUNTING MANAGER/);
+// A call saved by the first version still opens.
+const old=context.upgrade({id:'o',who:{id:'am',...am},topic:'',style:'open',case:{opening:'Hi.',surface:'Fine.',remark:'x',facts:[{kind:'size',text:'A day.',earn:''}],unknown:[],fit:false,why:''},turns:[{me:false,t:'Hi.'},{me:true,t:'Hello?'}],coach:null});
+assert.equal(old.team[0].id,'am');assert.equal(context.talkMessages(old).length,3);assert.match(context.coachPrompt(old),/\[Senior Accounting Manager\] Hi\./);
+// A practice call never reaches the notes, the map or what Ask Claude reads.
+assert.deepEqual(spots(context.simulate({...staff,practice:[{...duo,id:'a'}]})),spots(context.simulate(staff)));
+assert.doesNotMatch(context.ask({...staff,practice:[{...call,id:'a',coach:coached}]}),/four statements/);
+console.log('Passed account, workflow, role, disqualification, source, product, customer answer, Ask Claude and practice call tests.');
 
