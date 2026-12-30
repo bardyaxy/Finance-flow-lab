@@ -304,7 +304,8 @@ const spread=laid(brief);
 assert.deepEqual(spread.off,['Company overview','Juniper Lane is a candle maker based in Tulsa.','It sells through its own site and 40 gift shops.','Founded in 2016','Headcount: 85','Your task','Prepare for a 30 minute call with the Controller.','You do not need to know every product.','Current state','Page 1 of 2']);
 assert.deepEqual([...new Set(spread.on.map(x=>x[2]))],['Bills are typed in by hand.','The Controller approves every bill above five thousand dollars before anyone can pay it.','Store managers lose receipts.']);
 for(const t of ['We are a software company.','Next steps:','What we heard','Ramp so far','Who’s who','Who will be on the call:','dana@juniperlane.com','linkedin.com/in/dana-lee','Juniper Lane','You’re a Ramp Account Manager.','The finance team is four people.','Dana joined two years ago from a larger retailer.',
- 'Customer Case Study','Meeting brief: Account Manager','Part 1: Discovery call','Section 2','Customer Call (25 minutes)','Call length: 25 minutes','Hi Dana,','Good luck!','We look forward to meeting you.','Your goal is to uncover pain and secure a next step.','Uncover their priorities and agree on a next step.','Please prepare any questions in advance.'])assert.deepEqual(laid(t),{on:[],off:[t]},t);
+ 'Customer Case Study','Meeting brief: Account Manager','Part 1: Discovery call','Section 2','Customer Call (25 minutes)','Call length: 25 minutes','Hi Dana,','Good luck!','We look forward to meeting you.','Your goal is to uncover pain and secure a next step.','Uncover their priorities and agree on a next step.','Please prepare any questions in advance.','What we are looking for','How we will evaluate you','Thank you for taking the time.','Below you will find the background for this call.','There is no need to prepare slides.'])assert.deepEqual(laid(t),{on:[],off:[t]},t);
+assert.deepEqual(laid('Receipts are missing.\nBest,\nThe Partnerships Team\nTulsa Office').off,['Best,','The Partnerships Team','Tulsa Office']);assert.deepEqual(laid('Best,\nReceipts are missing.').off,['Best,']);
 reads('You are frustrated with the close.',{close:'ask'});reads('Your task is to find out why adoption is slow.',{ramp:'ask'});reads('Goals (close in 5 days)',{close:'clue'});
 // Anything that hints at a change or a problem stays on the map, and so does a line somebody put back or gave a number of their own.
 for(const t of ['The company is losing money on shipping.','They plan to sell the business.','It was a scramble.','Our CFO is new.','Juniper Lane is a candle maker with constant delays.','Juniper Lane is a candle maker looking for a buyer.'])assert.deepEqual(laid(t).off,[],t);
@@ -329,7 +330,12 @@ assert.match(context.shorter({body:'The Controller wants the close done in five 
 // So does "Some wait a week", which is about the bills before it. "He types each one in, then emails it for approval" is about two topics.
 const counts=t=>context.simulate({body:t}).routes.map(r=>r.key+' '+r.state+' '+r.facts.length).join(', ');
 assert.equal(counts('AP receives 200 bills a month. Some wait more than a week.'),'bills ask 2');
-assert.equal(counts('AP gets 200 bills a month. He types each one in, then emails the buyer for approval.'),'bills clue 2, requests clue 1');
+assert.equal(counts('AP gets 200 bills a month. He types each one in, then emails the buyer for approval.'),'bills ask 2, requests ask 1');
+// A promise that did not come true, the old way of working and a tool only some people use are all worth asking about.
+assert.equal(counts('She told the CEO that Ramp is worth it. She has not seen that yet.'),'ramp ask 2');
+assert.equal(counts('They chose Ramp in May. The Controller was not involved in the decision.'),'ramp ask 2');assert.equal(counts('The Controller was not involved in the decision.').startsWith('note:'),true);
+for(const [t,want] of [['The team still exports transactions into Excel.',{sync:'ask'}],['AP keys invoices into NetSuite.',{bills:'ask',sync:'ask'}],['AP no longer keys invoices into NetSuite.',{bills:'clue',sync:'clue'}],['The marketing team still puts ad spend on an old Amex.',{cards:'ask'}],['The books closed on the 14th.',{close:'clue'}],['The CFO is getting a lot of questions about receipts.',{receipts:'ask'}],
+ ['About 60% of employees have activated their cards.',{ramp:'ask'}],['About 95% of employees have activated their cards.',{ramp:'clue'}],['Half the team uses Ramp.',{ramp:'ask'}],['Adoption is at 40 percent.',{ramp:'ask'}],['Their contract includes Ramp cards.',{ramp:'clue'}]])reads(t,want);
 // The topic a sentence names first comes first. "Day to day" is not a handoff.
 assert.equal(context.simulate({body:'Bills are still typed into QuickBooks by hand.'}).routes[0].key,'bills');
 assert.equal(!!context.simulate({body:'The Controller runs the day to day work with one Staff Accountant.'}).routes[0].source,false);
@@ -635,6 +641,10 @@ crew=team({body:'Priya Shah is Senior Accounting Manager. She reports to the CFO
 assert.equal(cases('Procurement reports to the CFO and approves every purchase by email.').routes[0].key,'requests');
 // It takes one person to know who "she" is, and late reports are not a reporting line.
 for(const body of ['Dana Lee is VP of Finance and Priya Shah is Senior Accounting Manager.\nShe reports to the CEO.','Dana Lee is VP of Finance.\nReports to the CEO are late every month.','Dana Lee is VP of Finance.\nThe warehouse counts every delivery.\nReports to the CEO.']){crew=team({body});assert.deepEqual([crew.parents.vp,crew.parents.am],['cfo','ctrl'],body)}
+// A heading ends what is said about a person, also once list marks and tables are cleaned up.
+crew=team({body:'- Dana Lee, VP of Finance\n- Joined last spring\nCompany overview\n- Based in Reno'});assert.deepEqual(Array.from(crew.people.vp.said),['Dana Lee, VP of Finance','Joined last spring']);assert.deepEqual(Array.from(crew.offMap),['Company overview','Based in Reno']);
+crew=team({body:'Dana Lee, VP of Finance\n- Big fan of dashboards\n- Reports to the CEO'});assert.equal(crew.parents.vp,'ceo');
+crew=team({body:'Name\tTitle\tNotes\nDana Lee\tVP of Finance\tNew to the role\nPriya Shah\tSenior Accounting Manager\tFour years here'});assert.deepEqual(crew.names,{vp:'Dana Lee',am:'Priya Shah'});assert.equal(crew.topics,'');
 // The title stays as the notes put it. A short form of the same title changes nothing.
 crew=team({body:'Dana Lee, Head of Finance. Rosa Diaz is our bookkeeper. Nina Patel, Vice President of Sales. Priya Shah, Accounting Manager. The Senior Accounting Manager signs off.'});
 assert.deepEqual(['vp','gl','cro','am'].map(k=>crew.people[k].title),['Head of Finance','Bookkeeper','Vice President of Sales','Senior Accounting Manager']);
